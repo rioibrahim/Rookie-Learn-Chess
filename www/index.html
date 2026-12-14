@@ -1989,17 +1989,257 @@ code.pgn-preview{
 }
 
 /* Import Game & Game Analysis Modals */
-.modal-card.imp-card,.modal-card.an-card,.modal-card.ba-card{
+.modal-card.imp-card,.modal-card.an-card,.modal-card.ba-card,.modal-card.hist-card{
   width:min(480px,100%);
   max-height:calc(100dvh - 24px);
   text-align:left;
   gap:10px;
 }
-.ba-card{
+.ba-card,.hist-card{
   padding:14px 14px 12px;
   display:flex;
   flex-direction:column;
   overflow:hidden;
+}
+.hist-scroll{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  overflow-y:auto;
+  max-height:calc(100dvh - 180px);
+  padding-right:2px;
+  -webkit-overflow-scrolling:touch;
+}
+.hist-stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+}
+.hist-stat{
+  background:var(--pn2);
+  border:1px solid var(--bd);
+  border-radius:10px;
+  padding:6px 4px;
+  text-align:center;
+  font-size:10px;
+  color:var(--mu);
+  line-height:1.25;
+}
+.hist-stat b{
+  display:block;
+  font-size:13.5px;
+  font-weight:800;
+  color:var(--tx);
+  margin-bottom:1px;
+}
+.hist-stat.w b{color:var(--ac-hi)}
+.hist-stat.l b{color:#ef4444}
+.hist-search{
+  width:100%;
+  min-height:38px;
+  border-radius:10px;
+  border:1px solid var(--bd);
+  background:var(--pn2);
+  color:var(--tx);
+  padding:0 10px;
+  font-size:12.5px;
+}
+.hist-chips{
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+}
+.hist-chip{
+  min-height:30px;
+  padding:0 9px;
+  font-size:11px;
+  font-weight:700;
+  border-radius:999px;
+  border:1px solid var(--bd);
+  background:var(--pn2);
+  color:var(--mu);
+}
+.hist-chip.on{
+  border-color:var(--ac);
+  background:var(--ac-soft);
+  color:var(--tx);
+}
+.hist-filter-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+}
+.hist-sel{
+  min-height:34px;
+  border-radius:9px;
+  border:1px solid var(--bd);
+  background:var(--pn2);
+  color:var(--tx);
+  padding:0 8px;
+  font-size:11.5px;
+  font-weight:700;
+}
+.hist-list{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.hist-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 10px;
+  border-radius:12px;
+  background:var(--pn2);
+  border:1px solid var(--bd);
+  cursor:pointer;
+  text-align:left;
+  width:100%;
+}
+.hist-item:active{transform:scale(.99)}
+.hist-res-badge{
+  min-width:44px;
+  text-align:center;
+  font-size:10.5px;
+  font-weight:800;
+  padding:4px 6px;
+  border-radius:8px;
+  text-transform:uppercase;
+  flex-shrink:0;
+}
+.hist-res-badge.win{background:rgba(127,166,80,.22);color:var(--ac-hi);border:1px solid rgba(127,166,80,.42)}
+.hist-res-badge.loss{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.4)}
+.hist-res-badge.draw{background:rgba(148,163,184,.18);color:var(--mu);border:1px solid rgba(148,163,184,.35)}
+.hist-body{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.hist-title{
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--tx);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.hist-sub{
+  font-size:11px;
+  color:var(--mu);
+  line-height:1.25;
+}
+.hist-fav{
+  min-width:34px;
+  min-height:34px;
+  border-radius:9px;
+  font-size:16px;
+  line-height:1;
+  padding:0;
+  background:transparent;
+  border:1px solid transparent;
+  color:var(--mu);
+  flex-shrink:0;
+}
+.hist-fav.on{color:#f59e0b;border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.12)}
+.hist-boards{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.hist-bd-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+.hist-bd-lbl{
+  font-size:10.5px;
+  font-weight:800;
+  color:var(--mu);
+  text-transform:uppercase;
+  letter-spacing:.3px;
+}
+.hist-mini-bd{
+  width:100%;
+  max-width:168px;
+  aspect-ratio:1/1;
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  grid-template-rows:repeat(8,1fr);
+  border-radius:7px;
+  overflow:hidden;
+  border:1.5px solid var(--bd);
+}
+.hist-msq{
+  display:grid;
+  place-items:center;
+}
+.hist-msq.l{background:var(--lt)}
+.hist-msq.d{background:var(--dk)}
+.hist-msq svg{width:88%;height:88%;display:block}
+.hist-moves{
+  background:var(--pn2);
+  border:1px solid var(--bd);
+  border-radius:10px;
+  padding:8px;
+  max-height:150px;
+  overflow-y:auto;
+  display:grid;
+  grid-template-columns:auto 1fr 1fr;
+  gap:2px 8px;
+  font-size:11.5px;
+  font-family:ui-monospace,monospace;
+}
+.hist-mnum{color:var(--mu);font-weight:700}
+.hist-det-meta{
+  background:var(--pn2);
+  border:1px solid var(--bd);
+  border-radius:10px;
+  padding:9px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  font-size:12px;
+}
+.hist-acts{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+}
+.hist-acts button{min-height:40px;font-size:12px;font-weight:800}
+.hist-confirm{
+  background:rgba(239,68,68,.14);
+  border:1px solid rgba(239,68,68,.42);
+  border-radius:10px;
+  padding:8px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--tx);
+}
+.hist-confirm-btns{display:flex;gap:6px}
+.hist-confirm-btns button{flex:1;min-height:36px;font-size:12px;font-weight:800}
+.hist-empty{
+  text-align:center;
+  padding:24px 12px;
+  color:var(--mu);
+  font-size:12.5px;
+  background:var(--pn2);
+  border:1px dashed var(--bd);
+  border-radius:12px;
+}
+.hist-foot{
+  display:flex;
+  gap:8px;
+  padding-top:4px;
+}
+.hist-foot button{flex:1;min-height:40px;font-size:12.5px;font-weight:800}
+@media (max-width:380px){
+  .hist-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .ba-scroll{
   display:flex;
@@ -2610,6 +2850,10 @@ code.pgn-preview{
   <div id="board-app-modal" class="modal-card ba-card" role="dialog" aria-label="Board Appearance"></div>
 </div>
 
+<div id="hist-bg" class="modal-bg" hidden>
+  <div id="hist-modal" class="modal-card hist-card" role="dialog" aria-label="Game History"></div>
+</div>
+
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <audio id="aud-sfx" preload="auto" playsinline></audio>
 
@@ -2909,6 +3153,22 @@ const I18N={
     baPresetsLbl:"Saved Presets",baPresetPlaceholder:"Preset name…",baPresetSave:"Save",baPresetApply:"Apply",baPresetRename:"Rename",baPresetDel:"Delete",
     baPresetEmpty:"No custom presets saved yet.",baPresetSaved:"Preset “{name}” saved",baPresetDeleted:"Preset deleted",baPresetRenamed:"Preset renamed",
     baResetBtn:"Reset Default",baDoneBtn:"Done",
+    ghTitle:"Game History",ghSub:"View saved matches, stats, replays, and PGN exports",
+    ghAll:"All",ghWins:"Wins",ghLosses:"Losses",ghDraws:"Draws",ghFavs:"Favorites",
+    ghAllModes:"All Modes",ghDateAll:"All Time",ghDateToday:"Today",ghDate7:"Last 7 Days",ghDate30:"Last 30 Days",
+    ghSearchPh:"Search opponent, player, mode…",
+    ghEmpty:"No matches saved yet. Finish a game to build your archive!",
+    ghEmptyFilter:"No matches match your current filters.",
+    ghStTotal:"Matches",ghStWins:"Wins",ghStLosses:"Losses",ghStDraws:"Draws",
+    ghStWinRate:"Win Rate",ghStStreak:"Best Streak",ghStFastest:"Fastest Win",ghStLongest:"Longest Match",
+    ghWin:"Win",ghLoss:"Loss",ghDraw:"Draw",ghWhiteWon:"White Win",ghBlackWon:"Black Win",
+    ghMoves:"{n} moves",ghStartPos:"Start Position",ghFinalPos:"Final Position",
+    ghCompleteMoves:"Complete Move History",ghReplayBtn:"Replay Match",ghExportBtn:"Export PGN",
+    ghDeleteBtn:"Delete Match",ghConfirmDel:"Delete this match from history?",
+    ghClearAll:"Clear All",ghConfirmClear:"Clear all saved matches from Game History?",
+    ghYesDelete:"Delete",ghYesClear:"Clear All",ghBack:"Back",ghClose:"Close",
+    ghSavedToast:"Match saved to Game History",ghDeletedToast:"Match deleted",ghClearedToast:"Game History cleared",
+    ghExportedToast:"PGN exported",ghNoMoves:"No moves recorded.",
     heroSub:"{dn} of {tot} lesson steps · {sc}/3 Today’s Dailies · Rating {r}",
     yourStats:"Your Statistics",puzzleRating:"Puzzle Rating",dailyStreak:"Daily Streak",accuracy:"Accuracy",botWdl:"Bot W / D / L",
     dailyPuzzles:"Daily Puzzles · {day} ({sc}/3)",playLv:"Play Lv.{lvl}",lockedToday:"Locked Today",
@@ -3116,6 +3376,22 @@ const I18N={
     baPresetsLbl:"Preset Tersimpan",baPresetPlaceholder:"Nama preset…",baPresetSave:"Simpan",baPresetApply:"Pakai",baPresetRename:"Ubah",baPresetDel:"Hapus",
     baPresetEmpty:"Belum ada preset kustom tersimpan.",baPresetSaved:"Preset “{name}” disimpan",baPresetDeleted:"Preset dihapus",baPresetRenamed:"Preset diubah namanya",
     baResetBtn:"Reset Default",baDoneBtn:"Selesai",
+    ghTitle:"Riwayat Pertandingan",ghSub:"Lihat arsip pertandingan, statistik, replay, dan ekspor PGN",
+    ghAll:"Semua",ghWins:"Menang",ghLosses:"Kalah",ghDraws:"Seri",ghFavs:"Favorit",
+    ghAllModes:"Semua Mode",ghDateAll:"Semua Waktu",ghDateToday:"Hari Ini",ghDate7:"7 Hari Terakhir",ghDate30:"30 Hari Terakhir",
+    ghSearchPh:"Cari lawan, pemain, mode…",
+    ghEmpty:"Belum ada pertandingan tersimpan. Selesaikan permainan untuk mengisi arsip!",
+    ghEmptyFilter:"Tidak ada pertandingan sesuai filter.",
+    ghStTotal:"Total",ghStWins:"Menang",ghStLosses:"Kalah",ghStDraws:"Seri",
+    ghStWinRate:"Rasio Menang",ghStStreak:"Streak Terbaik",ghStFastest:"Menang Tercepat",ghStLongest:"Match Terlama",
+    ghWin:"Menang",ghLoss:"Kalah",ghDraw:"Seri",ghWhiteWon:"Putih Menang",ghBlackWon:"Hitam Menang",
+    ghMoves:"{n} langkah",ghStartPos:"Posisi Awal",ghFinalPos:"Posisi Akhir",
+    ghCompleteMoves:"Riwayat Langkah Lengkap",ghReplayBtn:"Putar Replay",ghExportBtn:"Ekspor PGN",
+    ghDeleteBtn:"Hapus",ghConfirmDel:"Hapus pertandingan ini dari riwayat?",
+    ghClearAll:"Hapus Semua",ghConfirmClear:"Hapus semua riwayat pertandingan?",
+    ghYesDelete:"Hapus",ghYesClear:"Hapus Semua",ghBack:"Kembali",ghClose:"Tutup",
+    ghSavedToast:"Pertandingan disimpan ke Riwayat",ghDeletedToast:"Pertandingan dihapus",ghClearedToast:"Riwayat dikosongkan",
+    ghExportedToast:"PGN diekspor",ghNoMoves:"Tidak ada langkah.",
     heroSub:"{dn} dari {tot} langkah belajar · {sc}/3 Harian · Rating {r}",
     yourStats:"Statistik Kamu",puzzleRating:"Rating Teka-teki",dailyStreak:"Streak Harian",accuracy:"Akurasi",botWdl:"Bot M / S / K",
     dailyPuzzles:"Teka-teki Harian · {day} ({sc}/3)",playLv:"Main Lv.{lvl}",lockedToday:"Selesai Hari Ini",
@@ -3875,116 +4151,146 @@ const PIECE_VB={
   k:"7.5 3.8 30 36"
 };
 const PIECE_MODERN={
-  p:(f,s,a)=>`<circle cx="22.5" cy="14" r="5.5" fill="${f}" stroke="${s}" stroke-width="2.2"/><path d="M16 25c0-3.2 2.9-5.5 6.5-5.5s6.5 2.3 6.5 5.5l2 10.5H14z" fill="${f}" stroke="${s}" stroke-width="2.2" stroke-linejoin="round"/><rect x="11.5" y="34.5" width="22" height="4.2" rx="2.1" fill="${f}" stroke="${s}" stroke-width="2"/>`,
-  r:(f,s,a)=>`<path d="M13 10h4.5v4.5h3V10h4v4.5h3V10H32v9l-3 3v11.5H16V22l-3-3z" fill="${f}" stroke="${s}" stroke-width="2.1" stroke-linejoin="round"/><line x1="16.5" y1="22" x2="28.5" y2="22" stroke="${a}" stroke-width="1.6" opacity=".6"/><rect x="11" y="33.5" width="23" height="5" rx="2.2" fill="${f}" stroke="${s}" stroke-width="2"/>`,
-  n:(f,s,a)=>`<path d="M14.5 34.5l1.5-10c.5-4.5 2.5-8.5 6.5-11l-1-4.5 5 2c4.5 1.8 7 5.8 7 10.5 0 2.5-1.2 4.5-3.2 5.4l-2.8-1.4-2 2.6c2.5 1.2 4.8 3.2 5.8 6.4z" fill="${f}" stroke="${s}" stroke-width="2.1" stroke-linejoin="round"/><circle cx="25.5" cy="17.5" r="1.4" fill="${s}"/><rect x="11.5" y="34" width="22" height="4.5" rx="2.2" fill="${f}" stroke="${s}" stroke-width="2"/>`,
-  b:(f,s,a)=>`<circle cx="22.5" cy="8.5" r="2.6" fill="${f}" stroke="${s}" stroke-width="2"/><path d="M22.5 11.5c5.8 4.2 8 9.2 6.2 14.5-.8 2.4-2.1 4.2-2.7 5.8h-7c-.6-1.6-1.9-3.4-2.7-5.8-1.8-5.3.4-10.3 6.2-14.5z" fill="${f}" stroke="${s}" stroke-width="2.1" stroke-linejoin="round"/><path d="M20.2 18.2l4.6 4.6" stroke="${a}" stroke-width="2" stroke-linecap="round"/><rect x="11.5" y="33.5" width="22" height="5" rx="2.2" fill="${f}" stroke="${s}" stroke-width="2"/>`,
-  q:(f,s,a)=>`<circle cx="9.5" cy="14" r="2.4" fill="${f}" stroke="${s}" stroke-width="1.9"/><circle cx="16" cy="9.8" r="2.4" fill="${f}" stroke="${s}" stroke-width="1.9"/><circle cx="22.5" cy="8" r="2.5" fill="${f}" stroke="${s}" stroke-width="1.9"/><circle cx="29" cy="9.8" r="2.4" fill="${f}" stroke="${s}" stroke-width="1.9"/><circle cx="35.5" cy="14" r="2.4" fill="${f}" stroke="${s}" stroke-width="1.9"/><path d="M12.5 32.5l-2.6-16 6.2 8.2L22.5 11l6.4 13.7 6.2-8.2-2.6 16z" fill="${f}" stroke="${s}" stroke-width="2.1" stroke-linejoin="round"/><rect x="11" y="33.5" width="23" height="5" rx="2.2" fill="${f}" stroke="${s}" stroke-width="2"/>`,
-  k:(f,s,a)=>`<path d="M22.5 6.5v7M19 10h7" stroke="${s}" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 28.5c-3.8-4.5-3.8-10.5 0-12.5 3.2-1.7 6.5.3 8 3 1.5-2.7 4.8-4.7 8-3 3.8 2 3.8 8 0 12.5l-1.5 4.8H16z" fill="${f}" stroke="${s}" stroke-width="2.1" stroke-linejoin="round"/><line x1="22.5" y1="19" x2="22.5" y2="28" stroke="${a}" stroke-width="1.8" opacity=".6"/><rect x="11.5" y="33.5" width="22" height="5" rx="2.2" fill="${f}" stroke="${s}" stroke-width="2"/>`
+  // Clean flat dual-tone minimalist set anchored to the default set's exact proportions & PIECE_VB
+  p:(f,sh,s,ac)=>`<circle cx="22.5" cy="12.5" r="4.6" fill="${f}" stroke="${s}" stroke-width="1.65"/><path d="M16.2 18.4h12.6a1.4 1.4 0 0 1 0 2.8h-1.6c.8 4.2 3 7.6 5.2 11H12.6c2.2-3.4 4.4-6.8 5.2-11h-1.6a1.4 1.4 0 0 1 0-2.8z" fill="${f}" stroke="${s}" stroke-width="1.65" stroke-linejoin="round"/><path d="M22.5 18.4h4.7c.8 4.2 3 7.6 5.2 11h-9.9z" fill="${sh}" opacity=".45"/><rect x="11" y="32.2" width="23" height="5.2" rx="2.6" fill="${sh}" stroke="${s}" stroke-width="1.65"/>${ac?`<path d="M15 34.8h15" stroke="${ac}" stroke-width="1.15" stroke-linecap="round" opacity=".68"/>`:""}`,
+  r:(f,sh,s,ac)=>`<path d="M12.4 9h4v3.4h3.9V9h4.4v3.4h3.9V9h4v6.2l-2.4 2.2v11.6l2.4 3.2v5H12.4v-5l2.4-3.2V17.4L12.4 15.2z" fill="${f}" stroke="${s}" stroke-width="1.65" stroke-linejoin="round"/><path d="M22.5 9h2.2v3.4h3.9V9h4v6.2l-2.4 2.2v11.6l2.4 3.2v5H22.5z" fill="${sh}" opacity=".42"/><rect x="11.2" y="32.4" width="22.6" height="5" rx="2.3" fill="${sh}" stroke="${s}" stroke-width="1.65"/><path d="M15.2 17.4h14.6M15.2 29h14.6" stroke="${ac||s}" stroke-width="1.25" stroke-linecap="round" opacity="${ac?.72:.55}"/>`,
+  b:(f,sh,s,ac)=>`<circle cx="22.5" cy="7.3" r="2.3" fill="${f}" stroke="${s}" stroke-width="1.55"/><path d="M22.5 10c-5.6 3.5-8 9.2-5.1 15.6l-2.2 3.8h14.6l-2.2-3.8C30.5 19.2 28.1 13.5 22.5 10z" fill="${f}" stroke="${s}" stroke-width="1.65" stroke-linejoin="round"/><path d="M22.5 10c5.6 3.5 8 9.2 5.1 15.6l2.2 3.8h-7.3z" fill="${sh}" opacity=".42"/><path d="M25.6 14.8l-6.2 6.2" stroke="${ac||s}" stroke-width="1.8" stroke-linecap="round"/><rect x="14" y="29.4" width="17" height="3.2" rx="1.6" fill="${sh}" stroke="${s}" stroke-width="1.55"/><rect x="11" y="33.4" width="23" height="4.4" rx="2.2" fill="${sh}" stroke="${s}" stroke-width="1.6"/>${ac?`<path d="M14.5 35.6h16" stroke="${ac}" stroke-width="1.15" stroke-linecap="round" opacity=".68"/>`:""}`,
+  n:(f,sh,s,ac)=>`<path d="M13.2 33.4c.6-5.8 4.4-9 7.4-12.8l-4.4 2.2-4.8.8c-2.2.2-3.6-1.5-2.9-3.4l1.7-3.7 5.2-4.7-.9-4.4 4.2 2.4 2.2-3.2 2.6 3.4 4.3 1.4-1.6 1.8 5 2.6-2.1 1.7 4.5 3.9-2.2 1.7 3.4 4.7-.4 5.6z" fill="${f}" stroke="${s}" stroke-width="1.65" stroke-linejoin="round"/><path d="M24.2 12.6c3.8 2.8 5.9 7.6 6.1 17.4v3.4h-7.8l1.2-6c1.4-5.2 1.8-9.8.5-14.8z" fill="${sh}" opacity=".45"/><path d="M14.6 15.1l3.2-1.3-.9 2.2z" fill="${ac||s}"/><rect x="11" y="33.4" width="24.4" height="4.8" rx="2.4" fill="${sh}" stroke="${s}" stroke-width="1.65"/>${ac?`<path d="M14.2 35.8h18" stroke="${ac}" stroke-width="1.15" stroke-linecap="round" opacity=".68"/>`:""}`,
+  q:(f,sh,s,ac)=>`<path d="M10.5 29L7.5 14l4.9 8.8L14.5 10.6l4.1 11.2L22.5 8.8l3.9 13 4.1-11.2 2.1 12.2L37.5 14l-3 15z" fill="${f}" stroke="${s}" stroke-width="1.65" stroke-linejoin="round"/><path d="M22.5 8.8l3.9 13 4.1-11.2 2.1 12.2L37.5 14l-3 15h-12z" fill="${sh}" opacity=".38"/><circle cx="7.1" cy="12.4" r="2" fill="${f}" stroke="${s}" stroke-width="1.45"/><circle cx="14.3" cy="8.9" r="2" fill="${f}" stroke="${s}" stroke-width="1.45"/><circle cx="22.5" cy="7.0" r="2.2" fill="${f}" stroke="${s}" stroke-width="1.45"/><circle cx="30.7" cy="8.9" r="2" fill="${sh}" stroke="${s}" stroke-width="1.45"/><circle cx="37.9" cy="12.4" r="2" fill="${sh}" stroke="${s}" stroke-width="1.45"/><rect x="10.5" y="29" width="24" height="3.8" rx="1.9" fill="${sh}" stroke="${s}" stroke-width="1.55"/><rect x="9.3" y="33.4" width="26.4" height="4.8" rx="2.4" fill="${sh}" stroke="${s}" stroke-width="1.65"/>${ac?`<path d="M13 30.9h19M12.5 35.8h20" stroke="${ac}" stroke-width="1.15" stroke-linecap="round" opacity=".68"/>`:""}`,
+  k:(f,sh,s,ac)=>`<path d="M22.5 5.4v6.6M19.2 8.3h6.6" stroke="${s}" stroke-width="2.15" stroke-linecap="round"/><path d="M22.5 13.8c-3.5-2.7-8.9-2-11.1 2-2.2 3.8-.5 8.6 3.1 11.4v2h16v-2c3.6-2.8 5.3-7.6 3.1-11.4-2.2-4-7.6-4.7-11.1-2z" fill="${f}" stroke="${s}" stroke-width="1.65" stroke-linejoin="round"/><path d="M22.5 13.8c3.5-2.7 8.9-2 11.1 2 2.2 3.8.5 8.6-3.1 11.4v2h-8z" fill="${sh}" opacity=".4"/><line x1="22.5" y1="14.2" x2="22.5" y2="28.6" stroke="${ac||s}" stroke-width="1.25" opacity="${ac?.65:.3}"/><rect x="11.6" y="29" width="21.8" height="3.8" rx="1.9" fill="${sh}" stroke="${s}" stroke-width="1.55"/><rect x="10.5" y="33.4" width="24" height="4.8" rx="2.4" fill="${sh}" stroke="${s}" stroke-width="1.65"/>${ac?`<path d="M14.2 30.9h16.6M13.5 35.8h18" stroke="${ac}" stroke-width="1.15" stroke-linecap="round" opacity=".68"/>`:""}`
 };
 const PIECE_CLASSIC={
-  p:(f,s,a)=>`<path d="M22.5 9.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z" fill="${f}" stroke="${s}" stroke-width="1.8"/><path d="M17.5 19.5h10c-1 2.8-1.5 5 1 7.2 2.2 1.8 3.5 4 3.5 6.8h-19c0-2.8 1.3-5 3.5-6.8 2.5-2.2 2-4.4 1-7.2z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 33.5h24v3h-24zM9 36.5h27v2.8H9z" fill="${f}" stroke="${s}" stroke-width="1.6"/>`,
-  r:(f,s,a)=>`<path d="M11 9h4v4h3.5V9h8v4H30V9h4v7.5l-3.5 3v10.5l3 3.5h-22l3-3.5V19.5L11 16.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.5 19.5h16M14.5 30h16" stroke="${a}" stroke-width="1.6"/><path d="M9.5 33.5h26v3h-26zM8 36.5h29v2.8H8z" fill="${f}" stroke="${s}" stroke-width="1.6"/>`,
-  n:(f,s,a)=>`<path d="M12.5 33.5c0-6 2.5-10.5 5.5-14.5 1.5-2 2.5-4.5 1.5-7l4 1.8 1.5-3.3 2.5 3.8c3.5 1.2 6.5 4.8 6.5 9.2 0 2.5-1.5 4.2-3.5 4.2-1.5 0-2.5-.8-3.2-2-1.2 2.2-1.8 4.8-1.8 7.8z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/><path d="M16.5 29c1.2-3.2 3-5.8 5.2-7.8" stroke="${a}" stroke-width="1.4" fill="none"/><circle cx="26" cy="17.8" r="1.4" fill="${s}"/><path d="M10 33.5h25v3H10zM8.5 36.5h28v2.8h-28z" fill="${f}" stroke="${s}" stroke-width="1.6"/>`,
-  b:(f,s,a)=>`<circle cx="22.5" cy="7.8" r="2.2" fill="${f}" stroke="${s}" stroke-width="1.7"/><path d="M22.5 10c6 5 8.5 10.5 6 16.5-.8 2-2 3.5-2.5 5h-7c-.5-1.5-1.7-3-2.5-5-2.5-6 0-11.5 6-16.5z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/><path d="M22.5 15.5v8M18.5 19.5h8" stroke="${a}" stroke-width="1.9" stroke-linecap="round"/><path d="M13 31.5h19v2H13zM9.5 33.5h26v3h-26zM8 36.5h29v2.8H8z" fill="${f}" stroke="${s}" stroke-width="1.6"/>`,
-  q:(f,s,a)=>`<circle cx="8" cy="13.5" r="2" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="15" cy="9.5" r="2" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="22.5" cy="7.8" r="2.2" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="30" cy="9.5" r="2" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="37" cy="13.5" r="2" fill="${f}" stroke="${s}" stroke-width="1.6"/><path d="M12.5 30.5L9.2 15.5l6.8 8.5L22.5 10l6.5 14 6.8-8.5-3.3 15z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.5 30.5h20v3h-20zM9.5 33.5h26v3h-26zM8 36.5h29v2.8H8z" fill="${f}" stroke="${s}" stroke-width="1.6"/>`,
-  k:(f,s,a)=>`<path d="M22.5 5.5v7.5M18.8 9.2h7.4" stroke="${s}" stroke-width="2.4" stroke-linecap="round"/><path d="M13.5 29c-4.2-4.5-4.2-10.5 0-12.8 3.2-1.8 6.5-.2 9 3.5 2.5-3.7 5.8-5.3 9-3.5 4.2 2.3 4.2 8.3 0 12.8l-1.5 2.5H15z" fill="${f}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 24c4.5-2.5 10.5-2.5 15 0" stroke="${a}" stroke-width="1.5" fill="none"/><path d="M12.5 31.5h20v2h-20zM9.5 33.5h26v3h-26zM8 36.5h29v2.8H8z" fill="${f}" stroke="${s}" stroke-width="1.6"/>`
+  // Warm Tournament Ivory & Ebony Staunton set matching the default piece set quality
+  p:(f,sh,s,ac)=>`<circle cx="22.5" cy="12.6" r="4.5" fill="${f}" stroke="${s}" stroke-width="1.75"/><path d="M18.1 20.8c-.7 4.4-3.1 8-5.3 11.4h19.4c-2.2-3.4-4.6-7-5.3-11.4z" fill="${f}" stroke="${s}" stroke-width="1.75" stroke-linejoin="round"/><rect x="16.4" y="18.2" width="12.2" height="2.6" rx="1.3" fill="${sh}" stroke="${s}" stroke-width="1.6"/><rect x="11.4" y="32.2" width="22.2" height="5.2" rx="2.5" fill="${sh}" stroke="${s}" stroke-width="1.75"/>${ac?`<path d="M18 19.5h9M14.2 34.4h16.6" stroke="${ac}" stroke-width="1.2" stroke-linecap="round" opacity=".78"/>`:`<path d="M14.4 34.8h16.2" stroke="${s}" stroke-width="1" stroke-linecap="round" opacity=".25"/>`}`,
+  r:(f,sh,s,ac)=>`<path d="M12.2 8.8h3.8v3.1h4.1V8.8h4.8v3.1H29V8.8h3.8v6.1l-2.6 2.5v11.8l2.5 3.1v5.1H12.3v-5.1l2.5-3.1V17.4l-2.6-2.5z" fill="${f}" stroke="${s}" stroke-width="1.75" stroke-linejoin="round"/><rect x="11.2" y="32.6" width="22.6" height="4.8" rx="2.2" fill="${sh}" stroke="${s}" stroke-width="1.75"/><path d="M14.8 17.4h15.4M14.8 29.2h15.4" stroke="${ac||s}" stroke-width="1.3" stroke-linecap="round" opacity="${ac?.82:.7}"/><path d="M14 35h17" stroke="${ac||s}" stroke-width="1.1" stroke-linecap="round" opacity="${ac?.75:.25}"/>`,
+  b:(f,sh,s,ac)=>`<circle cx="22.5" cy="7.4" r="2.3" fill="${f}" stroke="${s}" stroke-width="1.6"/><path d="M22.5 10c-5.6 3.5-8 9.2-5.1 15.6l-2.3 3.8h14.8l-2.3-3.8C30.5 19.2 28.1 13.5 22.5 10z" fill="${f}" stroke="${s}" stroke-width="1.75" stroke-linejoin="round"/><path d="M25.7 14.7l-6.4 6.4" stroke="${ac||s}" stroke-width="1.75" stroke-linecap="round"/><rect x="14.2" y="29.4" width="16.6" height="3.2" rx="1.6" fill="${sh}" stroke="${s}" stroke-width="1.6"/><path d="M10.8 35.8c4-1.6 8-.4 11.7-1.6 3.7 1.2 7.7 0 11.7 1.6l-1.3 2.2c-3.7-1-7.1 0-10.4-.9-3.3.9-6.7-.1-10.4.9z" fill="${sh}" stroke="${s}" stroke-width="1.6" stroke-linejoin="round"/>${ac?`<path d="M16.2 31h12.6" stroke="${ac}" stroke-width="1.2" stroke-linecap="round" opacity=".78"/>`:""}`,
+  n:(f,sh,s,ac)=>`<path d="M13.2 33.4c.6-5.8 4.4-9 7.4-12.8l-4.4 2.2-4.8.8c-2.2.2-3.6-1.5-2.9-3.4l1.7-3.7 5.2-4.7-.9-4.4 4.2 2.4 2.2-3.2 2.6 3.4 4.3 1.4-1.6 1.8 5 2.6-2.1 1.7 4.5 3.9-2.2 1.7 3.4 4.7-.4 5.6z" fill="${f}" stroke="${s}" stroke-width="1.75" stroke-linejoin="round"/><path d="M14.4 15.2l3.3-1.4-.9 2.2z" fill="${ac||s}"/><path d="M10.4 20.6l1.8-1.1" stroke="${ac||s}" stroke-width="1.4" stroke-linecap="round"/><path d="M24.2 12.6c3.8 2.8 5.9 7.6 6.1 17.4" stroke="${ac||"#b5a380"}" stroke-width="1.55" stroke-linecap="round" fill="none" opacity="${ac?.82:.7}"/><rect x="11" y="33.4" width="24.4" height="4.8" rx="2.3" fill="${sh}" stroke="${s}" stroke-width="1.75"/>${ac?`<path d="M13.8 35.8h18.8" stroke="${ac}" stroke-width="1.2" stroke-linecap="round" opacity=".78"/>`:""}`,
+  q:(f,sh,s,ac)=>`<path d="M10.5 29L7.5 14l4.9 8.8L14.5 10.6l4.1 11.2L22.5 8.8l3.9 13 4.1-11.2 2.1 12.2L37.5 14l-3 15z" fill="${f}" stroke="${s}" stroke-width="1.75" stroke-linejoin="round"/><circle cx="7.1" cy="12.4" r="2" fill="${f}" stroke="${s}" stroke-width="1.45"/><circle cx="14.3" cy="8.9" r="2" fill="${f}" stroke="${s}" stroke-width="1.45"/><circle cx="22.5" cy="7.0" r="2.2" fill="${f}" stroke="${s}" stroke-width="1.45"/><circle cx="30.7" cy="8.9" r="2" fill="${f}" stroke="${s}" stroke-width="1.45"/><circle cx="37.9" cy="12.4" r="2" fill="${f}" stroke="${s}" stroke-width="1.45"/><rect x="10.5" y="29" width="24" height="3.8" rx="1.9" fill="${sh}" stroke="${s}" stroke-width="1.65"/><rect x="9.3" y="33.4" width="26.4" height="4.8" rx="2.3" fill="${sh}" stroke="${s}" stroke-width="1.7"/>${ac?`<path d="M12.7 30.9h19.6M12.1 35.8h20.8" stroke="${ac}" stroke-width="1.2" stroke-linecap="round" opacity=".78"/>`:`<path d="M13.5 30.9h18" stroke="${s}" stroke-width="1.15" stroke-linecap="round" opacity=".28"/>`}`,
+  k:(f,sh,s,ac)=>`<path d="M22.5 5.4v6.6M19.2 8.3h6.6" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/><path d="M22.5 13.8c-3.5-2.7-8.9-2-11.1 2-2.2 3.8-.5 8.6 3.1 11.4v2h16v-2c3.6-2.8 5.3-7.6 3.1-11.4-2.2-4-7.6-4.7-11.1-2z" fill="${f}" stroke="${s}" stroke-width="1.75" stroke-linejoin="round"/><path d="M22.5 14.2v14.2" stroke="${ac||"#b5a380"}" stroke-width="1.45" stroke-linecap="round" opacity="${ac?.75:.7}"/><rect x="11.6" y="29" width="21.8" height="3.8" rx="1.9" fill="${sh}" stroke="${s}" stroke-width="1.65"/><rect x="10.5" y="33.4" width="24" height="4.8" rx="2.3" fill="${sh}" stroke="${s}" stroke-width="1.7"/>${ac?`<path d="M14.2 30.9h16.6M13.5 35.8h18" stroke="${ac}" stroke-width="1.2" stroke-linecap="round" opacity=".78"/>`:""}`
 };
+// Crisp 16x16 multi-tone pixel-art sprites: O=outline, B=body, H=highlight, S=shade, A=accent
 const PIXEL_GRIDS={
   p:[
-    "............",
-    "....####....",
-    "...######...",
-    "...######...",
-    "....####....",
-    "...######...",
-    "....####....",
-    "...######...",
-    "..########..",
-    ".##########.",
-    ".##########.",
-    "............"
+    "................",
+    "................",
+    "................",
+    "......OOOO......",
+    ".....OHHBBO.....",
+    ".....OBBBBO.....",
+    ".....OBBSSO.....",
+    "......OOOO......",
+    ".....OHBBBO.....",
+    "......OBBO......",
+    ".....OHBBBO.....",
+    "....OHBBBBSO....",
+    "....OBBBBBSS....",
+    "...OHBBBBBBBO...",
+    "...OSSSSSSSSO...",
+    "....OOOOOOOO...."
   ],
   r:[
-    ".##..##..##.",
-    ".##..##..##.",
-    ".##########.",
-    "..########..",
-    "..########..",
-    "...######...",
-    "...######...",
-    "...######...",
-    "..########..",
-    ".##########.",
-    ".##########.",
-    "............"
+    "................",
+    "..OOO.OOOO.OOO..",
+    "..OHBOOBBOOBSO..",
+    "..OHBBBBBBBBBO..",
+    "..OBBBBBBBBBSS..",
+    "...OOOOOOOOOO...",
+    "....OHBBBBBO....",
+    "....OBBBBBSO....",
+    "....OBBBBBSO....",
+    "....OBBBBBSO....",
+    "....OHBBBBBO....",
+    "...OHBBBBBBBO...",
+    "...OBBBBBBBSS...",
+    "..OHBBBBBBBBBO..",
+    "..OSSSSSSSSSSO..",
+    "...OOOOOOOOOO..."
   ],
   n:[
-    "....####....",
-    "...######...",
-    "..########..",
-    ".####..####.",
-    ".####.#####.",
-    "..######.##.",
-    "....#####...",
-    "...######...",
-    "..########..",
-    ".##########.",
-    ".##########.",
-    "............"
+    "................",
+    "......OOOO......",
+    ".....OHBBBO.....",
+    "....OHBBBBBO....",
+    "...OHBBOABBBO...",
+    "..OHBBBBBBBBSO..",
+    ".OHHBBBBBBBSBO..",
+    ".OOBBBOBBBSSBO..",
+    "..OOOO.OBBBBSO..",
+    "......OHBBBBBO..",
+    ".....OHBBBBBSO..",
+    "....OHBBBBBBBS..",
+    "...OHBBBBBBBBO..",
+    "..OHBBBBBBBBBO..",
+    "..OSSSSSSSSSSO..",
+    "...OOOOOOOOOO..."
   ],
   b:[
-    ".....##.....",
-    "....####....",
-    "...##..##...",
-    "..###..###..",
-    "..########..",
-    "...######...",
-    "....####....",
-    "...######...",
-    "..########..",
-    ".##########.",
-    ".##########.",
-    "............"
+    "................",
+    ".......OO.......",
+    "......OHBO......",
+    "......OOOO......",
+    ".....OHBBBO.....",
+    "....OHBBAABO....",
+    "...OHBBAABBBO...",
+    "...OBBAABBBSS...",
+    "...OBBBBBBBSS...",
+    "....OBBBBBBO....",
+    ".....OBBBBO.....",
+    "....OHBBBBBO....",
+    "...OHBBBBBBBO...",
+    "..OHBBBBBBBBBO..",
+    "..OSSSSSSSSSSO..",
+    "...OOOOOOOOOO..."
   ],
   q:[
-    "#...#..#...#",
-    "##..####..##",
-    "###.####.###",
-    ".##########.",
-    ".##########.",
-    "..########..",
-    "..########..",
-    "...######...",
-    "..########..",
-    ".##########.",
-    ".##########.",
-    "............"
+    "................",
+    ".OO...OOOO...OO.",
+    ".OO..OHBBBO..OO.",
+    ".OHB.OOBBOO.BSO.",
+    ".OHBOOHBBBOOBSO.",
+    "..OHBBBBBBBBBO..",
+    "..OBBHBBBBBSSO..",
+    "..OBBBBBBBBBSS..",
+    "...OBBBBBBBBO...",
+    "...OHBBBBBBBO...",
+    "...OSSSSSSSSO...",
+    "...OHBBBBBBBO...",
+    "..OHBBBBBBBBBO..",
+    "..OSSSSSSSSSSO..",
+    "..OSSSSSSSSSSO..",
+    "...OOOOOOOOOO..."
   ],
   k:[
-    ".....##.....",
-    "...######...",
-    ".....##.....",
-    ".####..####.",
-    "#####..#####",
-    "#####..#####",
-    ".##########.",
-    "..########..",
-    "..########..",
-    ".##########.",
-    ".##########.",
-    "............"
+    ".......OO.......",
+    ".....OOHHOO.....",
+    ".....OOBBOO.....",
+    ".......OO.......",
+    "....OOO..OOO....",
+    "...OHBB..BBBO...",
+    "..OHBBBOOBBBBO..",
+    "..OBBBBOOBBBSS..",
+    "..OBBBBBBBBBSS..",
+    "...OBBBSSBBBO...",
+    "...OHBBBBBBBO...",
+    "...OSSSSSSSSO...",
+    "..OHBBBBBBBBBO..",
+    "..OSSSSSSSSSSO..",
+    "..OSSSSSSSSSSO..",
+    "...OOOOOOOOOO..."
   ]
 };
 function renderPixelSvg(t,c){
   const grid=PIXEL_GRIDS[t]||PIXEL_GRIDS.p;
-  const f=c==="w"?"#faf7f0":"#202226";
-  const s=c==="w"?"#1d1c1a":"#f2efe9";
-  let out=`<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">`;
-  for(let r=0;r<12;r++){
-    for(let col=0;col<12;col++){
-      if(grid[r][col]==="#"){
-        out+=`<rect x="${col}" y="${r}" width="1" height="1" fill="${f}" stroke="${s}" stroke-width="0.16"/>`;
+  const pal=c==="w"
+    ?{O:"#1b1916",H:"#fffef9",B:"#f3ede0",S:"#d3c8b2",A:"#1b1916"}
+    :{O:"#0d0c0b",H:"#5d6068",B:"#2a2b2f",S:"#191a1e",A:"#ece7db"};
+  let out=`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">`;
+  for(let r=0;r<16;r++){
+    const row=grid[r];
+    for(let col=0;col<16;col++){
+      const ch=row[col];
+      if(ch!=="."&&pal[ch]){
+        out+=`<rect x="${col}" y="${r}" width="1" height="1" fill="${pal[ch]}"/>`;
       }
     }
   }
@@ -3994,16 +4300,18 @@ const pieceUse=(t,c,setOverride)=>{
   const set=setOverride||(typeof P!=="undefined"&&P&&P.board?P.board.pieceSet:"staunton");
   if(set==="pixel")return renderPixelSvg(t,c);
   if(set==="modern"&&PIECE_MODERN[t]){
-    const f=c==="w"?"#faf7f0":"#22242a";
-    const s=c==="w"?"#1e1c19":"#e9e5dc";
-    const a=c==="w"?"#7a7468":"#9ca3af";
-    return `<svg viewBox="4.5 3.5 36 37" shape-rendering="geometricPrecision" aria-hidden="true">${PIECE_MODERN[t](f,s,a)}</svg>`;
+    const vb=PIECE_VB[t]||"4.5 4.5 36 36";
+    const p=c==="w"
+      ?["#fcfaf5","#ded6c7","#1b1a18",""]
+      :["#34363c","#1d1e22","#0d0c0b","#e9e4d8"];
+    return `<svg viewBox="${vb}" shape-rendering="geometricPrecision" aria-hidden="true">${PIECE_MODERN[t](p[0],p[1],p[2],p[3])}</svg>`;
   }
   if(set==="classic"&&PIECE_CLASSIC[t]){
-    const f=c==="w"?"#fffdf7":"#1c1b19";
-    const s=c==="w"?"#23201b":"#f0ede5";
-    const a=c==="w"?"#6f685c":"#b8b2a6";
-    return `<svg viewBox="4.5 3.5 36 37" shape-rendering="geometricPrecision" aria-hidden="true">${PIECE_CLASSIC[t](f,s,a)}</svg>`;
+    const vb=PIECE_VB[t]||"4.5 4.5 36 36";
+    const p=c==="w"
+      ?["#faf1db","#dfd0af","#211b13",""]
+      :["#332b23","#1d1712","#0e0b08","#ebe0c7"];
+    return `<svg viewBox="${vb}" shape-rendering="geometricPrecision" aria-hidden="true">${PIECE_CLASSIC[t](p[0],p[1],p[2],p[3])}</svg>`;
   }
   return `<svg viewBox="${PIECE_VB[t]||"4.5 4.5 36 36"}" shape-rendering="geometricPrecision" aria-hidden="true"><use href="#sp-${c}${t}"/></svg>`;
 };
@@ -5378,8 +5686,19 @@ const S={
   flipBusy:false,
   tok:0,
   coachTok:0,
+  coachHintTimer:0,
   aiTimer:0,
   flipTimer:0,
+  matchStartTs:Date.now(),
+  matchSavedFp:"",
+  histModalOpen:false,
+  histSelectedId:"",
+  histFilterRes:"all",
+  histFilterMode:"all",
+  histFilterDate:"all",
+  histSearch:"",
+  histConfirmDelId:"",
+  histConfirmClear:false,
   pp:null,         // promotion modal {f,t,c,fromDrag}
   ppAt:0,
   menuOpen:false,
@@ -6043,6 +6362,7 @@ function cancelAI(){
   S.busy=false;
   S.pzBusy=false;
   if(S.aiTimer){clearTimeout(S.aiTimer);S.aiTimer=0}
+  if(S.coachHintTimer){clearTimeout(S.coachHintTimer);S.coachHintTimer=0}
   cancelFlipTimer();
 }
 function resetBoardState(){
@@ -6060,6 +6380,8 @@ function resetBoardState(){
   S.mateWin="";S.mateReason="";S.mateModalOpen=false;
   S.coachArrows=[];S.coachPending=null;S.coachPreFen="";
   S.coachTrapPending=null;S.coachTrapArmed=null;
+  S.matchStartTs=Date.now();
+  S.matchSavedFp="";
 }
 function computeCapturedState(){
   if(S.replay&&S.replay.frames[S.replay.idx]){
@@ -7424,9 +7746,11 @@ function evaluateCoachMove(fenBefore,m){
   const armedTrap=S.coachTrapArmed;
   S.coachTrapArmed=null;
   S.coachTrapPending=null;
+  const COACH_MIN_DELAY_MS=1800;
   const apply=res=>{
     if(tk!==S.tok||S.mode!=="coach"||S.g.fen()!==fenAfter)return;
-    const wait=Math.max(0,420-(performance.now()-startedAt));
+    const wait=Math.max(0,COACH_MIN_DELAY_MS-(performance.now()-startedAt));
+    if(S.aiTimer){clearTimeout(S.aiTimer);S.aiTimer=0}
     S.aiTimer=setTimeout(()=>{
       S.aiTimer=0;
       if(tk!==S.tok||S.mode!=="coach"||S.g.fen()!==fenAfter)return;
@@ -7713,6 +8037,9 @@ function endCheck(){
         setCoach("coachDraw");
       }
     }
+    if(!S.replay&&(S.mode==="basic"||S.mode==="bot"||S.mode==="coach"||S.mode==="sandbox")){
+      autoSaveCompletedMatch(key,vars,res);
+    }
   }
   return !!key;
 }
@@ -7777,27 +8104,36 @@ function redo(){
 
 function coachHint(){
   if(S.mode!=="coach"||S.over||S.busy)return;
-  const fen=S.g.fen(),id=++S.coachTok;
+  const fen=S.g.fen(),id=++S.coachTok,startedAt=performance.now();
+  if(S.coachHintTimer){clearTimeout(S.coachHintTimer);S.coachHintTimer=0}
+  S.coachTone="";
+  setCoach("coachChecking");
+  renderUIOnly();
   const show=uci=>{
     if(id!==S.coachTok||S.mode!=="coach"||S.g.fen()!==fen||!uci)return;
-    const ms=S.g.moves({verbose:true});
-    const o=ms.find(m=>(m.from+m.to+(m.promotion||""))===uci);
-    if(!o)return;
-    S.hint=[o.from];
-    S.coachArrows=[];
-    S.coachPending=null;
-    S.coachHintUsed=true;
-    S.coachTone="";
-    if(o.san==="O-O"||o.san==="O-O-O"){
-      setCoach("coachHintCastle");
-    }else if(o.captured){
-      setCoach("coachHintCap",{pieceType:o.piece});
-    }else if(o.san.includes("+")){
-      setCoach("coachHintCheck",{pieceType:o.piece});
-    }else{
-      setCoach("coachHintActive",{pieceType:o.piece});
-    }
-    renderUIOnly();
+    const wait=Math.max(0,1800-(performance.now()-startedAt));
+    S.coachHintTimer=setTimeout(()=>{
+      S.coachHintTimer=0;
+      if(id!==S.coachTok||S.mode!=="coach"||S.g.fen()!==fen)return;
+      const ms=S.g.moves({verbose:true});
+      const o=ms.find(m=>(m.from+m.to+(m.promotion||""))===uci);
+      if(!o)return;
+      S.hint=[o.from];
+      S.coachArrows=[];
+      S.coachPending=null;
+      S.coachHintUsed=true;
+      S.coachTone="";
+      if(o.san==="O-O"||o.san==="O-O-O"){
+        setCoach("coachHintCastle");
+      }else if(o.captured){
+        setCoach("coachHintCap",{pieceType:o.piece});
+      }else if(o.san.includes("+")){
+        setCoach("coachHintCheck",{pieceType:o.piece});
+      }else{
+        setCoach("coachHintActive",{pieceType:o.piece});
+      }
+      renderUIOnly();
+    },wait);
   };
   runWorkerOp({id,fen,diff:"hard"},()=>runFallbackAsync(fen,"hard",show),d=>show(d.uci));
 }
@@ -7954,7 +8290,8 @@ function renderHeaderAndMenu(){
       `<div class="menu-sec"><div class="menu-lbl">${t("gameMode")}</div><div class="seg" style="margin-bottom:6px">`+
         `<button data-a="mode-basic" class="${S.mode==="basic"?"on":""}">${t("play2p")}</button>`+
         `<button data-a="mode-bot" class="${S.mode==="bot"?"on":""}">${t("playBot")}</button>`+
-      `</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button data-a="open-import" style="min-height:38px;font-size:12px;font-weight:700">${t("importGame")}</button><button data-a="open-ba" style="min-height:38px;font-size:12px;font-weight:700">${t("baTitle")}</button></div></div>`+
+      `</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button data-a="open-import" style="min-height:38px;font-size:12px;font-weight:700">${t("importGame")}</button><button data-a="open-ba" style="min-height:38px;font-size:12px;font-weight:700">${t("baTitle")}</button></div>`+
+      `<button data-a="open-hist" style="width:100%;margin-top:6px;min-height:38px;font-size:12px;font-weight:700">${t("ghTitle")}</button></div>`+
       `<div class="menu-sec"><div class="menu-lbl">${t("pieceSize")}</div>`+
         `<div class="seg-4">${[[0,"0%"],[10,"+10%"],[20,"+20%"],[30,"+30%"]].map(([v,n])=>`<button data-a="psz" data-v="${v}" class="${P.pieceBoost===v?"on":""}">${n}</button>`).join("")}</div>`+
         `<div class="vol-wrap"><span class="mu">${t("scale")}</span><input type="range" min="-10" max="35" step="5" value="${P.pieceBoost}" data-a="psz" aria-label="${t("pieceSize")}"><span id="pszv" class="vol-val">${P.pieceBoost>0?"+"+P.pieceBoost:P.pieceBoost}%</span></div>`+
@@ -8219,6 +8556,10 @@ function renderMeView(){
         <button class="list-btn" data-a="open-ba">
           <span class="l-left"><span class="l-title">${t("baTitle")}</span><span class="l-sub">${t("baSub")}</span></span>
           <span class="badge">${IC.draw}</span>
+        </button>
+        <button class="list-btn" data-a="open-hist">
+          <span class="l-left"><span class="l-title">${t("ghTitle")}</span><span class="l-sub">${t("ghSub")}</span></span>
+          <span class="badge">${loadGameHistory().length}</span>
         </button>
       </div>
     </div>
@@ -8563,6 +8904,346 @@ function renderAnalysisModal(){
     `<button data-a="close-analysis" class="pri" style="width:100%">${t("anClose")}</button>`;
 }
 
+/* ---------- Game History System (Auto-Save, Archive, Stats, PGN Export) ---------- */
+const HISTORY_KEY="rookie_history_v1";
+const HIST_MAX=250;
+function loadGameHistory(){
+  try{
+    const raw=localStorage.getItem(HISTORY_KEY);
+    if(!raw)return [];
+    const arr=JSON.parse(raw);
+    return Array.isArray(arr)?arr.filter(x=>x&&typeof x==="object"&&x.id&&Array.isArray(x.moves)):[];
+  }catch(e){return []}
+}
+function saveGameHistory(list){
+  try{
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,HIST_MAX)));
+  }catch(e){}
+}
+function formatHistDuration(sec){
+  const s=Math.max(0,Math.round(Number(sec)||0));
+  const m=Math.floor(s/60),r=s%60;
+  if(m>=60){const h=Math.floor(m/60);return `${h}h ${m%60}m`}
+  return m>0?`${m}m ${String(r).padStart(2,"0")}s`:`${r}s`;
+}
+function formatHistDate(ts){
+  try{
+    const d=new Date(ts);
+    return d.toLocaleDateString(P.lang==="id"?"id-ID":"en-US",{month:"short",day:"numeric",year:"numeric"})+
+      " · "+d.toLocaleTimeString(P.lang==="id"?"id-ID":"en-US",{hour:"2-digit",minute:"2-digit"});
+  }catch(e){return ""}
+}
+function pgnDateStr(ts){
+  const d=new Date(ts||Date.now());
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
+}
+function histModeLabel(m){
+  if(m==="bot")return t("playBot");
+  if(m==="coach")return t("coachGemini");
+  if(m==="sandbox")return t("sandboxMode");
+  return t("play2p");
+}
+function buildMatchPgn(rec){
+  const ev=rec.mode==="bot"?`Rookie Chess (Bot ${rec.diff||"easy"})`:
+           rec.mode==="coach"?"Rookie Chess (Coach Gemini)":
+           rec.mode==="sandbox"?"Rookie Chess (Sandbox)":
+           "Rookie Chess (2-Player)";
+  const wName=rec.playerColor==="w"?(rec.playerName||"Player"):(rec.opponentName||"Opponent");
+  const bName=rec.playerColor==="b"?(rec.playerName||"Player"):(rec.opponentName||"Opponent");
+  const hdrs=[
+    `[Event "${String(ev).replace(/"/g,"'")}"]`,
+    `[Site "Rookie Chess"]`,
+    `[Date "${pgnDateStr(rec.ts)}"]`,
+    `[White "${String(wName).replace(/"/g,"'")}"]`,
+    `[Black "${String(bName).replace(/"/g,"'")}"]`,
+    `[Result "${rec.pgnResult||"*"}"]`
+  ];
+  const stdFen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  if(rec.startFen&&rec.startFen!==stdFen){
+    hdrs.push(`[SetUp "1"]`);
+    hdrs.push(`[FEN "${rec.startFen}"]`);
+  }
+  const parts=[];
+  for(let i=0;i<rec.moves.length;i+=2){
+    const w=rec.moves[i]?rec.moves[i].san||`${rec.moves[i].from}${rec.moves[i].to}`:"";
+    const b=rec.moves[i+1]?rec.moves[i+1].san||`${rec.moves[i+1].from}${rec.moves[i+1].to}`:"";
+    parts.push(`${i/2+1}. ${w}${b?" "+b:""}`);
+  }
+  const body=(parts.join(" ")+" "+(rec.pgnResult||"*")).trim();
+  return hdrs.join("\n")+"\n\n"+body;
+}
+function autoSaveCompletedMatch(key,vars,resCode){
+  const g=S.g;
+  if(!g||S.replay)return;
+  const histMoves=g.history({verbose:true});
+  if(!histMoves||!histMoves.length)return;
+  const isSb=!!g.isSandbox;
+  const startFen=isSb?"":new Chess().fen();
+  const finalFen=g.fen();
+  let pgnResult="*",result="draw";
+  if(key==="overMate"||key==="overKingCap"||key==="overNoPieces"){
+    const wn=(vars&&vars.wn)||"w";
+    pgnResult=wn==="w"?"1-0":"0-1";
+    if(S.mode==="bot"||S.mode==="coach")result=wn===S.col?"win":"loss";
+    else result=wn==="w"?"win":"loss";
+  }else{
+    pgnResult="1/2-1/2";
+    result="draw";
+  }
+  const uciSeq=histMoves.map(m=>m.from+m.to+(m.promotion||"")).join(",");
+  const fp=`${S.mode}|${S.col}|${pgnResult}|${uciSeq}`;
+  if(S.matchSavedFp===fp)return;
+  const list=loadGameHistory();
+  if(list.some(x=>x.fp===fp)){S.matchSavedFp=fp;return}
+  const now=Date.now();
+  const startedAt=S.matchStartTs&&S.matchStartTs<=now?S.matchStartTs:now;
+  const durationSec=Math.max(1,Math.round((now-startedAt)/1000));
+  const playerName=P.name||t("defaultPlayerName");
+  const diffLabel=P.diff?P.diff.charAt(0).toUpperCase()+P.diff.slice(1):"Easy";
+  const opponentName=S.mode==="bot"?`Bot (${diffLabel})`:
+                     S.mode==="coach"?"Coach Gemini":
+                     S.mode==="sandbox"?t("sandboxMode"):
+                     (S.col==="w"?colName("b"):colName("w"));
+  const moves=histMoves.map(m=>({
+    from:m.from,to:m.to,promotion:m.promotion||"",san:m.san||`${m.from}${m.to}`,
+    piece:m.piece,color:m.color,captured:m.captured||""
+  }));
+  const rec={
+    id:"mh_"+now+"_"+Math.random().toString(36).slice(2,6),
+    fp,ts:now,startedAt,durationSec,
+    mode:S.mode,
+    basicP2:S.basicP2||"face",
+    diff:S.mode==="bot"?P.diff:"",
+    playerColor:S.mode==="basic"||S.mode==="sandbox"?"w":S.col,
+    playerName,opponentName,
+    result,pgnResult,reason:key,
+    startFen,finalFen,
+    moves,
+    totalMoves:Math.ceil(moves.length/2),
+    plies:moves.length,
+    fav:false
+  };
+  rec.pgn=buildMatchPgn(rec);
+  list.unshift(rec);
+  saveGameHistory(list);
+  S.matchSavedFp=fp;
+  showToast(t("ghSavedToast"));
+}
+function computeHistoryStats(list){
+  const total=list.length;
+  let wins=0,losses=0,draws=0,curStreak=0,bestStreak=0;
+  let fastestWin=null,longestMatch=null;
+  // Chronological oldest -> newest for accurate streak calculation
+  const chrono=[...list].sort((a,b)=>(a.ts||0)-(b.ts||0));
+  for(const m of chrono){
+    if(m.result==="win"){
+      wins++;curStreak++;
+      if(curStreak>bestStreak)bestStreak=curStreak;
+      if(!fastestWin||m.totalMoves<fastestWin.totalMoves||(m.totalMoves===fastestWin.totalMoves&&m.durationSec<fastestWin.durationSec)){
+        fastestWin=m;
+      }
+    }else if(m.result==="loss"){
+      losses++;curStreak=0;
+    }else{
+      draws++;curStreak=0;
+    }
+    if(!longestMatch||m.totalMoves>longestMatch.totalMoves||(m.totalMoves===longestMatch.totalMoves&&m.durationSec>longestMatch.durationSec)){
+      longestMatch=m;
+    }
+  }
+  return{
+    total,wins,losses,draws,
+    winRate:total?Math.round(wins/total*100):0,
+    bestStreak,fastestWin,longestMatch
+  };
+}
+function filterGameHistory(list){
+  const q=String(S.histSearch||"").trim().toLowerCase();
+  const now=Date.now();
+  const startOfToday=new Date();startOfToday.setHours(0,0,0,0);
+  return list.filter(m=>{
+    if(S.histFilterRes==="fav"&&!m.fav)return false;
+    if(S.histFilterRes==="win"&&m.result!=="win")return false;
+    if(S.histFilterRes==="loss"&&m.result!=="loss")return false;
+    if(S.histFilterRes==="draw"&&m.result!=="draw")return false;
+    if(S.histFilterMode!=="all"&&m.mode!==S.histFilterMode)return false;
+    if(S.histFilterDate==="today"&&m.ts<startOfToday.getTime())return false;
+    if(S.histFilterDate==="7d"&&m.ts<now-7*86400000)return false;
+    if(S.histFilterDate==="30d"&&m.ts<now-30*86400000)return false;
+    if(q){
+      const hay=`${m.opponentName||""} ${m.playerName||""} ${m.mode||""} ${m.diff||""} ${formatHistDate(m.ts)}`.toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+}
+function renderMiniBoardHtml(fen){
+  let g;
+  try{g=fen?new Chess(fen):new Chess()}catch(e){g=new Chess()}
+  const bd=g.board();
+  let html="";
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=bd[r][c];
+    html+=`<div class="hist-msq ${(r+c)%2?"d":"l"}">${p?pieceUse(p.type,p.color):""}</div>`;
+  }
+  return `<div class="hist-mini-bd">${html}</div>`;
+}
+function replaySavedMatch(rec){
+  if(!rec||!rec.moves||!rec.moves.length)return;
+  const preservedOrig=S.replay?S.replay.orig:{
+    g:S.g,mode:S.mode,col:S.col,flip:S.flip,last:S.last,
+    over:S.over,overSpec:S.overSpec,mateWin:S.mateWin,mateReason:S.mateReason
+  };
+  S.histModalOpen=false;
+  S.histSelectedId="";
+  S.histConfirmDelId="";
+  S.histConfirmClear=false;
+  buildReplaySession(rec.moves,{
+    orig:preservedOrig,
+    startFen:rec.startFen||"",
+    importedMeta:{
+      format:"classic",
+      headers:{White:rec.playerColor==="w"?rec.playerName:rec.opponentName,Black:rec.playerColor==="b"?rec.playerName:rec.opponentName,Result:rec.pgnResult},
+      result:rec.pgnResult||"*",
+      finalStatus:rec.reason==="overMate"?"mate":(rec.result==="draw"?"draw":"ongoing"),
+      fileName:""
+    }
+  });
+}
+function exportSavedMatchPgn(rec){
+  if(!rec)return;
+  const pgn=rec.pgn||buildMatchPgn(rec);
+  const safeName=`rookie_${rec.mode}_${pgnDateStr(rec.ts).replace(/\./g,"-")}.pgn`;
+  try{
+    const blob=new Blob([pgn],{type:"application/x-chess-pgn;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download=safeName;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1200);
+  }catch(e){}
+  copyText(pgn,"PGN");
+  showToast(t("ghExportedToast"));
+}
+function renderGameHistoryModal(){
+  const bg=$("#hist-bg"),card=$("#hist-modal");
+  if(!bg||!card)return;
+  bg.hidden=!S.histModalOpen;
+  if(!S.histModalOpen)return;
+  const all=loadGameHistory();
+  const selRec=S.histSelectedId?all.find(x=>x.id===S.histSelectedId):null;
+
+  if(selRec){
+    const resLbl=selRec.mode==="basic"
+      ?(selRec.pgnResult==="1-0"?t("ghWhiteWon"):(selRec.pgnResult==="0-1"?t("ghBlackWon"):t("ghDraw")))
+      :(selRec.result==="win"?t("ghWin"):(selRec.result==="loss"?t("ghLoss"):t("ghDraw")));
+    let movesHtml="";
+    for(let i=0;i<selRec.moves.length;i+=2){
+      const w=selRec.moves[i]?escHtmlSafe(selRec.moves[i].san||""):"";
+      const b=selRec.moves[i+1]?escHtmlSafe(selRec.moves[i+1].san||""):"";
+      movesHtml+=`<span class="hist-mnum">${i/2+1}.</span><span>${w}</span><span>${b}</span>`;
+    }
+    const confDel=S.histConfirmDelId===selRec.id
+      ?`<div class="hist-confirm"><span>${t("ghConfirmDel")}</span><div class="hist-confirm-btns"><button data-a="hist-del-ok" data-id="${selRec.id}" class="pri" style="background:#ef4444;color:#fff">${t("ghYesDelete")}</button><button data-a="hist-del-cancel">${t("cancel")}</button></div></div>`
+      :"";
+    card.innerHTML=
+      `<div class="sb-hdr"><h3>${escHtmlSafe(selRec.opponentName||histModeLabel(selRec.mode))}</h3><button data-a="close-hist" class="icon-btn" aria-label="${t("ghClose")}">${IC.close}</button></div>`+
+      `<div class="hist-scroll">`+
+        `<div class="hist-det-meta">`+
+          `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">`+
+            `<span class="hist-res-badge ${selRec.result}">${resLbl}</span>`+
+            `<button data-a="hist-fav" data-id="${selRec.id}" class="hist-fav ${selRec.fav?"on":""}" aria-label="Favorite">${selRec.fav?"★":"☆"}</button>`+
+          `</div>`+
+          `<div><b>${escHtmlSafe(selRec.playerName||"Player")}</b> (${colName(selRec.playerColor||"w")}) vs <b>${escHtmlSafe(selRec.opponentName||"Opponent")}</b></div>`+
+          `<div class="hist-sub">${histModeLabel(selRec.mode)} · ${formatHistDate(selRec.ts)}</div>`+
+          `<div class="hist-sub">${t("ghMoves",{n:selRec.totalMoves})} · ${formatHistDuration(selRec.durationSec)} · ${escHtmlSafe(selRec.pgnResult||"*")}</div>`+
+        `</div>`+
+        `<div class="hist-boards">`+
+          `<div class="hist-bd-wrap"><div class="hist-bd-lbl">${t("ghStartPos")}</div>${renderMiniBoardHtml(selRec.startFen)}</div>`+
+          `<div class="hist-bd-wrap"><div class="hist-bd-lbl">${t("ghFinalPos")}</div>${renderMiniBoardHtml(selRec.finalFen)}</div>`+
+        `</div>`+
+        `<div class="ba-lbl">${t("ghCompleteMoves")}</div>`+
+        `${selRec.moves.length?`<div class="hist-moves">${movesHtml}</div>`:`<div class="hist-empty">${t("ghNoMoves")}</div>`}`+
+        confDel+
+        `<div class="hist-acts">`+
+          `<button data-a="hist-replay" data-id="${selRec.id}" class="pri">${t("ghReplayBtn")}</button>`+
+          `<button data-a="hist-export" data-id="${selRec.id}">${t("ghExportBtn")}</button>`+
+        `</div>`+
+        `<button data-a="hist-del-ask" data-id="${selRec.id}" style="min-height:38px;color:#f87171;font-weight:700">${t("ghDeleteBtn")}</button>`+
+      `</div>`+
+      `<div class="hist-foot">`+
+        `<button data-a="hist-back">${t("ghBack")}</button>`+
+        `<button data-a="close-hist" class="pri">${t("ghClose")}</button>`+
+      `</div>`;
+    return;
+  }
+
+  const st=computeHistoryStats(all);
+  const filtered=filterGameHistory(all);
+  const chips=[
+    ["all",t("ghAll")],["win",t("ghWins")],["loss",t("ghLosses")],["draw",t("ghDraws")],["fav","★ "+t("ghFavs")]
+  ].map(([v,lbl])=>`<button data-a="hist-fres" data-v="${v}" class="hist-chip ${S.histFilterRes===v?"on":""}">${lbl}</button>`).join("");
+
+  const listHtml=filtered.length
+    ?`<div class="hist-list">${filtered.map(m=>{
+      const resLbl=m.mode==="basic"
+        ?(m.pgnResult==="1-0"?t("ghWhiteWon"):(m.pgnResult==="0-1"?t("ghBlackWon"):t("ghDraw")))
+        :(m.result==="win"?t("ghWin"):(m.result==="loss"?t("ghLoss"):t("ghDraw")));
+      return `<div class="hist-item" data-a="hist-open" data-id="${m.id}" role="button" tabindex="0">`+
+        `<span class="hist-res-badge ${m.result}">${resLbl}</span>`+
+        `<div class="hist-body">`+
+          `<div class="hist-title">${escHtmlSafe(m.opponentName||histModeLabel(m.mode))}</div>`+
+          `<div class="hist-sub">${histModeLabel(m.mode)} · ${colName(m.playerColor||"w")} · ${t("ghMoves",{n:m.totalMoves})} · ${formatHistDuration(m.durationSec)}</div>`+
+          `<div class="hist-sub">${formatHistDate(m.ts)}</div>`+
+        `</div>`+
+        `<button data-a="hist-fav" data-id="${m.id}" class="hist-fav ${m.fav?"on":""}" aria-label="Favorite">${m.fav?"★":"☆"}</button>`+
+      `</div>`;
+    }).join("")}</div>`
+    :`<div class="hist-empty">${all.length?t("ghEmptyFilter"):t("ghEmpty")}</div>`;
+
+  const confClear=S.histConfirmClear
+    ?`<div class="hist-confirm"><span>${t("ghConfirmClear")}</span><div class="hist-confirm-btns"><button data-a="hist-clear-ok" class="pri" style="background:#ef4444;color:#fff">${t("ghYesClear")}</button><button data-a="hist-clear-cancel">${t("cancel")}</button></div></div>`
+    :"";
+
+  card.innerHTML=
+    `<div class="sb-hdr"><h3>${t("ghTitle")}</h3><button data-a="close-hist" class="icon-btn" aria-label="${t("ghClose")}">${IC.close}</button></div>`+
+    `<div class="hist-scroll">`+
+      `<div class="hist-stats">`+
+        `<div class="hist-stat"><b>${st.total}</b>${t("ghStTotal")}</div>`+
+        `<div class="hist-stat w"><b>${st.wins}</b>${t("ghStWins")}</div>`+
+        `<div class="hist-stat l"><b>${st.losses}</b>${t("ghStLosses")}</div>`+
+        `<div class="hist-stat"><b>${st.draws}</b>${t("ghStDraws")}</div>`+
+        `<div class="hist-stat"><b>${st.winRate}%</b>${t("ghStWinRate")}</div>`+
+        `<div class="hist-stat w"><b>${st.bestStreak}</b>${t("ghStStreak")}</div>`+
+        `<div class="hist-stat"><b>${st.fastestWin?st.fastestWin.totalMoves+"m":"—"}</b>${t("ghStFastest")}</div>`+
+        `<div class="hist-stat"><b>${st.longestMatch?st.longestMatch.totalMoves+"m":"—"}</b>${t("ghStLongest")}</div>`+
+      `</div>`+
+      `<input id="hist-search-input" class="hist-search" type="search" placeholder="${t("ghSearchPh")}" value="${escHtmlSafe(S.histSearch)}">`+
+      `<div class="hist-chips">${chips}</div>`+
+      `<div class="hist-filter-row">`+
+        `<select id="hist-mode-sel" class="hist-sel" aria-label="Mode">`+
+          `<option value="all" ${S.histFilterMode==="all"?"selected":""}>${t("ghAllModes")}</option>`+
+          `<option value="bot" ${S.histFilterMode==="bot"?"selected":""}>${t("playBot")}</option>`+
+          `<option value="basic" ${S.histFilterMode==="basic"?"selected":""}>${t("play2p")}</option>`+
+          `<option value="coach" ${S.histFilterMode==="coach"?"selected":""}>${t("coachGemini")}</option>`+
+          `<option value="sandbox" ${S.histFilterMode==="sandbox"?"selected":""}>${t("sandboxMode")}</option>`+
+        `</select>`+
+        `<select id="hist-date-sel" class="hist-sel" aria-label="Date">`+
+          `<option value="all" ${S.histFilterDate==="all"?"selected":""}>${t("ghDateAll")}</option>`+
+          `<option value="today" ${S.histFilterDate==="today"?"selected":""}>${t("ghDateToday")}</option>`+
+          `<option value="7d" ${S.histFilterDate==="7d"?"selected":""}>${t("ghDate7")}</option>`+
+          `<option value="30d" ${S.histFilterDate==="30d"?"selected":""}>${t("ghDate30")}</option>`+
+        `</select>`+
+      `</div>`+
+      confClear+
+      `<div id="hist-list-slot">${listHtml}</div>`+
+    `</div>`+
+    `<div class="hist-foot">`+
+      `${all.length?`<button data-a="hist-clear-ask" style="color:#f87171">${t("ghClearAll")}</button>`:""}`+
+      `<button data-a="close-hist" class="pri">${t("ghClose")}</button>`+
+    `</div>`;
+}
+
 function renderBoardAppModal(){
   const bg=$("#board-app-bg"),card=$("#board-app-modal");
   if(!bg||!card)return;
@@ -8840,6 +9521,7 @@ function renderUIOnly(){
   renderImportModal();
   renderAnalysisModal();
   renderBoardAppModal();
+  renderGameHistoryModal();
   renderSandboxModal();
   renderPromoModal();
   renderMateModal();
@@ -9046,6 +9728,40 @@ document.addEventListener("click",e=>{
   else if(a==="an-jump"){S.analysisModalOpen=false;if(S.replay){stopReplayAuto();stepReplay(+d.v,true)}}
   else if(a==="open-ba"){S.menuOpen=false;S.drawerOpen=false;S.baRenamingId="";S.boardAppOpen=true;renderUIOnly()}
   else if(a==="close-ba"){S.boardAppOpen=false;S.baRenamingId="";renderUIOnly()}
+  else if(a==="open-hist"){S.menuOpen=false;S.drawerOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;S.histModalOpen=true;renderUIOnly()}
+  else if(a==="close-hist"){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;renderUIOnly()}
+  else if(a==="hist-back"){S.histSelectedId="";S.histConfirmDelId="";renderUIOnly()}
+  else if(a==="hist-open"){if(e.target.closest('[data-a="hist-fav"]'))return;S.histSelectedId=d.id;S.histConfirmDelId="";renderUIOnly()}
+  else if(a==="hist-fav"){
+    e.stopPropagation();
+    const list=loadGameHistory();
+    const it=list.find(x=>x.id===d.id);
+    if(it){it.fav=!it.fav;saveGameHistory(list);renderUIOnly()}
+  }
+  else if(a==="hist-fres"){S.histFilterRes=d.v||"all";renderUIOnly()}
+  else if(a==="hist-replay"){
+    const it=loadGameHistory().find(x=>x.id===d.id);
+    if(it)replaySavedMatch(it);
+  }
+  else if(a==="hist-export"){
+    const it=loadGameHistory().find(x=>x.id===d.id);
+    if(it)exportSavedMatchPgn(it);
+  }
+  else if(a==="hist-del-ask"){S.histConfirmDelId=d.id;renderUIOnly()}
+  else if(a==="hist-del-cancel"){S.histConfirmDelId="";renderUIOnly()}
+  else if(a==="hist-del-ok"){
+    const list=loadGameHistory().filter(x=>x.id!==d.id);
+    saveGameHistory(list);
+    S.histConfirmDelId="";S.histSelectedId="";
+    renderUIOnly();showToast(t("ghDeletedToast"));
+  }
+  else if(a==="hist-clear-ask"){S.histConfirmClear=true;renderUIOnly()}
+  else if(a==="hist-clear-cancel"){S.histConfirmClear=false;renderUIOnly()}
+  else if(a==="hist-clear-ok"){
+    saveGameHistory([]);
+    S.histConfirmClear=false;S.histSelectedId="";
+    renderUIOnly();showToast(t("ghClearedToast"));
+  }
   else if(a==="ba-theme"){
     const key=d.v;
     if(key==="custom"){P.board.theme="custom"}
@@ -9129,6 +9845,7 @@ $("#pgn-bg").addEventListener("click",e=>{if(e.target.id==="pgn-bg"){S.pgnModalO
 $("#import-bg").addEventListener("click",e=>{if(e.target.id==="import-bg"){S.importModalOpen=false;S.importErr="";renderUIOnly()}});
 $("#analysis-bg").addEventListener("click",e=>{if(e.target.id==="analysis-bg"){S.analysisTok++;S.analysisModalOpen=false;S.analysisProgress=null;renderUIOnly()}});
 $("#board-app-bg").addEventListener("click",e=>{if(e.target.id==="board-app-bg"){S.boardAppOpen=false;S.baRenamingId="";renderUIOnly()}});
+$("#hist-bg").addEventListener("click",e=>{if(e.target.id==="hist-bg"){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;renderUIOnly()}});
 $("#sb-bg").addEventListener("click",e=>{if(e.target.id==="sb-bg"){S.sbSetupOpen=false;renderUIOnly()}});
 $("#promo-bg").addEventListener("click",e=>{
   if(e.target.id==="promo-bg"){
@@ -9166,7 +9883,7 @@ bdEl.addEventListener("pointerdown",e=>{
     rc={s:sqAtClient(e.clientX,e.clientY),c:e.shiftKey?"red":e.ctrlKey?"yellow":e.altKey?"blue":"green"};
     return;
   }
-  if(e.button!==0||S.pp||S.menuOpen||S.drawerOpen||S.colorModalOpen||S.p2ModalOpen||S.pgnModalOpen||S.importModalOpen||S.analysisModalOpen||S.boardAppOpen||S.sbSetupOpen||S.mateModalOpen)return;
+  if(e.button!==0||S.pp||S.menuOpen||S.drawerOpen||S.colorModalOpen||S.p2ModalOpen||S.pgnModalOpen||S.importModalOpen||S.analysisModalOpen||S.boardAppOpen||S.histModalOpen||S.sbSetupOpen||S.mateModalOpen)return;
   if(S.flipBusy)return;
   cacheBoardRect();
   const sq=sqAtClient(e.clientX,e.clientY);if(!sq)return;
@@ -9294,6 +10011,7 @@ document.addEventListener("keydown",e=>{
     else if(S.analysisModalOpen){S.analysisTok++;S.analysisModalOpen=false;S.analysisProgress=null;renderUIOnly()}
     else if(S.importModalOpen){S.importModalOpen=false;S.importErr="";renderUIOnly()}
     else if(S.boardAppOpen){S.boardAppOpen=false;S.baRenamingId="";renderUIOnly()}
+    else if(S.histModalOpen){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;renderUIOnly()}
     else if(S.pp){S.pp=null;renderUIOnly()}
     else if(S.pgnModalOpen){S.pgnModalOpen=false;renderUIOnly()}
     else if(S.p2ModalOpen){S.p2ModalOpen=false;renderUIOnly()}
@@ -9350,7 +10068,24 @@ document.addEventListener("input",e=>{
     S.baPresetName=e.target.value;
   }else if(e.target.id==="ba-rename-input"){
     S.baRenameVal=e.target.value;
+  }else if(e.target.id==="hist-search-input"){
+    S.histSearch=e.target.value;
+    const slot=$("#hist-list-slot");
+    if(slot){
+      const all=loadGameHistory();
+      const filtered=filterGameHistory(all);
+      slot.innerHTML=filtered.length
+        ?`<div class="hist-list">${filtered.map(m=>{
+          const resLbl=m.mode==="basic"?(m.pgnResult==="1-0"?t("ghWhiteWon"):(m.pgnResult==="0-1"?t("ghBlackWon"):t("ghDraw"))):(m.result==="win"?t("ghWin"):(m.result==="loss"?t("ghLoss"):t("ghDraw")));
+          return `<div class="hist-item" data-a="hist-open" data-id="${m.id}" role="button" tabindex="0"><span class="hist-res-badge ${m.result}">${resLbl}</span><div class="hist-body"><div class="hist-title">${escHtmlSafe(m.opponentName||histModeLabel(m.mode))}</div><div class="hist-sub">${histModeLabel(m.mode)} · ${colName(m.playerColor||"w")} · ${t("ghMoves",{n:m.totalMoves})} · ${formatHistDuration(m.durationSec)}</div><div class="hist-sub">${formatHistDate(m.ts)}</div></div><button data-a="hist-fav" data-id="${m.id}" class="hist-fav ${m.fav?"on":""}" aria-label="Favorite">${m.fav?"★":"☆"}</button></div>`;
+        }).join("")}</div>`
+        :`<div class="hist-empty">${all.length?t("ghEmptyFilter"):t("ghEmpty")}</div>`;
+    }
   }
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="hist-mode-sel"){S.histFilterMode=e.target.value;renderUIOnly()}
+  else if(e.target.id==="hist-date-sel"){S.histFilterDate=e.target.value;renderUIOnly()}
 });
 
 const _impFileEl=$("#import-pgn-file");
