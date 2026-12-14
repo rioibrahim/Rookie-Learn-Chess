@@ -2384,41 +2384,17 @@ code.pgn-preview{
   background:var(--ac-soft);
   color:var(--tx);
 }
-.ba-colors-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:6px;
+:root[data-boardtheme="pixel_retro"] .sq.l,
+:root[data-boardtheme="pixel_retro"] .ba-pv-sq.l{
+  box-shadow:inset 2px 2px 0 rgba(255,255,255,.32),inset -2px -2px 0 rgba(0,0,0,.14);
 }
-.ba-color-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:6px;
-  padding:6px 8px;
-  border-radius:10px;
-  background:var(--pn2);
-  border:1px solid var(--bd);
-  font-size:11.5px;
-  font-weight:700;
+:root[data-boardtheme="pixel_retro"] .sq.d,
+:root[data-boardtheme="pixel_retro"] .ba-pv-sq.d{
+  box-shadow:inset 2px 2px 0 rgba(255,255,255,.16),inset -2px -2px 0 rgba(0,0,0,.22);
 }
-.ba-color-ctrl{
-  display:flex;
-  align-items:center;
-  gap:5px;
-}
-.ba-color-ctrl input[type="color"]{
-  width:26px;
-  height:24px;
-  padding:0;
-  border:1px solid var(--bd);
-  border-radius:6px;
-  background:transparent;
-  cursor:pointer;
-}
-.ba-hex{
-  font-size:10px;
-  font-family:ui-monospace,monospace;
-  color:var(--mu);
+:root[data-boardtheme="pixel_retro"] .sq .pc svg,
+:root[data-boardtheme="pixel_retro"] .ba-pv-sq svg{
+  image-rendering:pixelated;
 }
 .ba-toggle-grid{
   display:grid;
@@ -2502,7 +2478,7 @@ code.pgn-preview{
 .ba-foot button{flex:1;min-height:42px;font-size:13px;font-weight:800}
 @media (max-width:380px){
   .ba-preview{width:112px;height:112px}
-  .ba-theme-grid,.ba-colors-grid,.ba-toggle-grid{grid-template-columns:1fr}
+  .ba-theme-grid,.ba-toggle-grid{grid-template-columns:1fr}
 }
 .imp-tabs{
   display:grid;
@@ -2914,7 +2890,8 @@ const BOARD_THEMES={
   classic_wood:{label:"baThemeWood",light:"#f0d9b5",dark:"#b58863",sel:"#f6f669",last:"#cdd26a",chk:"#ef4444"},
   tournament_green:{label:"baThemeGreen",light:"#ebecd0",dark:"#739552",sel:"#ffeb00",last:"#f5e038",chk:"#ef4444"},
   ocean_blue:{label:"baThemeOcean",light:"#dee3e6",dark:"#5b8ab0",sel:"#fde047",last:"#7dd3fc",chk:"#ef4444"},
-  minimal_dark:{label:"baThemeDark",light:"#4b4e57",dark:"#2b2d34",sel:"#a3e635",last:"#64748b",chk:"#f43f5e"}
+  minimal_dark:{label:"baThemeDark",light:"#4b4e57",dark:"#2b2d34",sel:"#a3e635",last:"#64748b",chk:"#f43f5e"},
+  pixel_retro:{label:"baThemePixel",light:"#e3d9c3",dark:"#698755",sel:"#f7d43b",last:"#c4b856",chk:"#d94545"}
 };
 const PIECE_SET_LIST=["staunton","modern","pixel","classic"];
 function normalizeHex(v,fallback){
@@ -2932,33 +2909,36 @@ function hexToRgba(hex,alpha){
 }
 function normalizeBoardPrefs(raw){
   const b=Object.assign({},def.board,raw&&typeof raw==="object"?raw:{});
-  if(b.theme!=="custom"&&!BOARD_THEMES[b.theme])b.theme="tournament_green";
+  if(!BOARD_THEMES[b.theme])b.theme="tournament_green";
   if(!PIECE_SET_LIST.includes(b.pieceSet))b.pieceSet="staunton";
-  const base=BOARD_THEMES[b.theme]||BOARD_THEMES.tournament_green;
-  const rc=raw&&raw.colors&&typeof raw.colors==="object"?raw.colors:{};
+  const base=BOARD_THEMES[b.theme];
   b.colors={
-    light:normalizeHex(rc.light,base.light),
-    dark:normalizeHex(rc.dark,base.dark),
-    sel:normalizeHex(rc.sel,base.sel),
-    last:normalizeHex(rc.last,base.last),
-    chk:normalizeHex(rc.chk,base.chk)
+    light:base.light,
+    dark:base.dark,
+    sel:base.sel,
+    last:base.last,
+    chk:base.chk
   };
   b.coords=b.coords!==false;
   b.legal=b.legal!==false;
   b.lastMove=b.lastMove!==false;
-  b.presets=Array.isArray(raw&&raw.presets)?raw.presets.filter(p=>p&&typeof p==="object"&&p.id&&p.name).slice(0,30).map(p=>({
-    id:String(p.id),
-    name:String(p.name).trim().slice(0,28)||"Preset",
-    theme:(p.theme==="custom"||BOARD_THEMES[p.theme])?p.theme:"custom",
-    pieceSet:PIECE_SET_LIST.includes(p.pieceSet)?p.pieceSet:"staunton",
-    colors:{
-      light:normalizeHex(p.colors&&p.colors.light,def.board.colors.light),
-      dark:normalizeHex(p.colors&&p.colors.dark,def.board.colors.dark),
-      sel:normalizeHex(p.colors&&p.colors.sel,def.board.colors.sel),
-      last:normalizeHex(p.colors&&p.colors.last,def.board.colors.last),
-      chk:normalizeHex(p.colors&&p.colors.chk,def.board.colors.chk)
-    }
-  })):[];
+  b.presets=Array.isArray(raw&&raw.presets)?raw.presets.filter(p=>p&&typeof p==="object"&&p.id&&p.name).slice(0,30).map(p=>{
+    const pt=BOARD_THEMES[p.theme]?p.theme:"tournament_green";
+    const pBase=BOARD_THEMES[pt];
+    return {
+      id:String(p.id),
+      name:String(p.name).trim().slice(0,28)||"Preset",
+      theme:pt,
+      pieceSet:PIECE_SET_LIST.includes(p.pieceSet)?p.pieceSet:"staunton",
+      colors:{
+        light:pBase.light,
+        dark:pBase.dark,
+        sel:pBase.sel,
+        last:pBase.last,
+        chk:pBase.chk
+      }
+    };
+  }):[];
   return b;
 }
 let P;
@@ -2995,6 +2975,7 @@ const applyBoardAppearance=()=>{
     document.body.classList.toggle("no-legal",!P.board.legal);
   }
   r.setAttribute("data-pieceset",P.board.pieceSet);
+  r.setAttribute("data-boardtheme",P.board.theme);
 };
 const applyTheme=()=>{
   const r=document.documentElement;
@@ -3145,9 +3126,12 @@ const I18N={
     anClose:"Close",anUnfinished:"In progress",anWhiteWon:"White wins",anBlackWon:"Black wins",anDraw:"Draw",
     baTitle:"Board Appearance",baSub:"Customize board theme, piece style, colors, and options",
     baPreviewLbl:"Live Preview",baThemesLbl:"Board Theme",
-    baThemeWood:"Classic Wood",baThemeGreen:"Tournament Green",baThemeOcean:"Ocean Blue",baThemeDark:"Minimal Dark",baThemeCustom:"Custom Theme",
+    baThemeWood:"Classic Wood",baThemeGreen:"Tournament Green",baThemeOcean:"Ocean Blue",baThemeDark:"Minimal Dark",baThemePixel:"Pixel",
     baPiecesLbl:"Piece Set",baSetStaunton:"Staunton",baSetModern:"Modern",baSetPixel:"Pixel",baSetClassic:"Classic",
-    baColorsLbl:"Custom Colors",baColLight:"Light Square",baColDark:"Dark Square",baColSel:"Selected",baColLast:"Last Move",baColChk:"Check",
+    coachBlunderTitle:"Blunder detected!",coachBlunderRedo:"Redo Move",coachBlunderCont:"Continue Game",
+    coachBlunderMateWhy:"This move allows a forced checkmate.",
+    coachBlunderCapWhy:"This move leaves your {piece} hanging.",
+    coachBlunderDropWhy:"Your position dropped sharply (~{pts} pts).",
     baOptsLbl:"Board Options",baOptCoords:"Coordinates",baOptLegal:"Legal Indicators",baOptLast:"Last Move Highlight",baOptSfx:"Move Sounds",
     baAnimSpeed:"Animation Speed",baSpdInstant:"Instant",baSpdFast:"Fast",baSpdNormal:"Normal",baSpdSlow:"Slow",
     baPresetsLbl:"Saved Presets",baPresetPlaceholder:"Preset name…",baPresetSave:"Save",baPresetApply:"Apply",baPresetRename:"Rename",baPresetDel:"Delete",
@@ -3368,9 +3352,12 @@ const I18N={
     anClose:"Tutup",anUnfinished:"Belum selesai",anWhiteWon:"Putih menang",anBlackWon:"Hitam menang",anDraw:"Seri",
     baTitle:"Tampilan Papan",baSub:"Atur tema papan, gaya bidak, warna, dan opsi tampilan",
     baPreviewLbl:"Pratinjau Langsung",baThemesLbl:"Tema Papan",
-    baThemeWood:"Kayu Klasik",baThemeGreen:"Hijau Turnamen",baThemeOcean:"Biru Laut",baThemeDark:"Gelap Minimal",baThemeCustom:"Tema Kustom",
+    baThemeWood:"Kayu Klasik",baThemeGreen:"Hijau Turnamen",baThemeOcean:"Biru Laut",baThemeDark:"Gelap Minimal",baThemePixel:"Pixel",
     baPiecesLbl:"Gaya Bidak",baSetStaunton:"Staunton",baSetModern:"Modern",baSetPixel:"Pixel",baSetClassic:"Klasik",
-    baColorsLbl:"Warna Kustom",baColLight:"Petak Terang",baColDark:"Petak Gelap",baColSel:"Dipilih",baColLast:"Langkah Terakhir",baColChk:"Skak",
+    coachBlunderTitle:"Blunder terdeteksi!",coachBlunderRedo:"Ulangi Langkah",coachBlunderCont:"Lanjutkan Permainan",
+    coachBlunderMateWhy:"Langkah ini membuka skakmat paksa.",
+    coachBlunderCapWhy:"Langkah ini membuat {piece} tidak terlindungi.",
+    coachBlunderDropWhy:"Evaluasi posisimu turun tajam (~{pts} poin).",
     baOptsLbl:"Opsi Papan",baOptCoords:"Koordinat",baOptLegal:"Indikator Legal",baOptLast:"Sorotan Terakhir",baOptSfx:"Suara Bidak",
     baAnimSpeed:"Kecepatan Animasi",baSpdInstant:"Instan",baSpdFast:"Cepat",baSpdNormal:"Normal",baSpdSlow:"Lambat",
     baPresetsLbl:"Preset Tersimpan",baPresetPlaceholder:"Nama preset…",baPresetSave:"Simpan",baPresetApply:"Pakai",baPresetRename:"Ubah",baPresetDel:"Hapus",
@@ -4176,107 +4163,107 @@ const PIXEL_GRIDS={
     "................",
     "......OOOO......",
     ".....OHHBBO.....",
-    ".....OBBBBO.....",
+    ".....OHBBBO.....",
     ".....OBBSSO.....",
     "......OOOO......",
     ".....OHBBBO.....",
-    "......OBBO......",
+    "......OBSO......",
     ".....OHBBBO.....",
     "....OHBBBBSO....",
     "....OBBBBBSS....",
     "...OHBBBBBBBO...",
     "...OSSSSSSSSO...",
-    "....OOOOOOOO...."
+    "...OOOOOOOOOO..."
   ],
   r:[
     "................",
-    "..OOO.OOOO.OOO..",
-    "..OHBOOBBOOBSO..",
-    "..OHBBBBBBBBBO..",
+    "..OO..OOOO..OO..",
+    "..OH..OBBO..SO..",
+    "..OHOOHBBOOBSO..",
+    "..OHBBBBBBBBSO..",
     "..OBBBBBBBBBSS..",
     "...OOOOOOOOOO...",
     "....OHBBBBBO....",
-    "....OBBBBBSO....",
-    "....OBBBBBSO....",
-    "....OBBBBBSO....",
     "....OHBBBBBO....",
+    "....OBBBBBSO....",
+    "....OBBBBBSO....",
     "...OHBBBBBBBO...",
-    "...OBBBBBBBSS...",
+    "...OHBBBBBBBO...",
     "..OHBBBBBBBBBO..",
     "..OSSSSSSSSSSO..",
-    "...OOOOOOOOOO..."
+    "..OOOOOOOOOOOO.."
   ],
   n:[
     "................",
-    "......OOOO......",
-    ".....OHBBBO.....",
-    "....OHBBBBBO....",
-    "...OHBBOABBBO...",
+    "......OO.OO.....",
+    ".....OHBOHBO....",
+    "....OHBBBBBSO...",
+    "...OHBBOABBBSO..",
     "..OHBBBBBBBBSO..",
-    ".OHHBBBBBBBSBO..",
-    ".OOBBBOBBBSSBO..",
-    "..OOOO.OBBBBSO..",
+    ".OHHBBBBBBBBBO..",
+    ".OOBBBO.BBBSBO..",
+    "..OOOO..OBBSBO..",
+    ".......OHBBBSO..",
     "......OHBBBBBO..",
     ".....OHBBBBBSO..",
-    "....OHBBBBBBBS..",
+    "....OHBBBBBBBO..",
     "...OHBBBBBBBBO..",
-    "..OHBBBBBBBBBO..",
-    "..OSSSSSSSSSSO..",
-    "...OOOOOOOOOO..."
+    "...OSSSSSSSSSO..",
+    "...OOOOOOOOOOO.."
   ],
   b:[
-    "................",
     ".......OO.......",
     "......OHBO......",
     "......OOOO......",
     ".....OHBBBO.....",
-    "....OHBBAABO....",
+    "....OHBBBAOO....",
+    "...OHBBBAABBO...",
     "...OHBBAABBBO...",
     "...OBBAABBBSS...",
     "...OBBBBBBBSS...",
     "....OBBBBBBO....",
-    ".....OBBBBO.....",
+    ".....OOOOOO.....",
     "....OHBBBBBO....",
     "...OHBBBBBBBO...",
     "..OHBBBBBBBBBO..",
     "..OSSSSSSSSSSO..",
-    "...OOOOOOOOOO..."
+    "..OOOOOOOOOOOO.."
   ],
   q:[
-    "................",
-    ".OO...OOOO...OO.",
-    ".OO..OHBBBO..OO.",
-    ".OHB.OOBBOO.BSO.",
-    ".OHBOOHBBBOOBSO.",
+    ".......OO.......",
+    ".OO...OHBO...OO.",
+    ".OHO..OBBO..OSO.",
+    ".OBO.OHBBBO.OBO.",
+    ".OHBOOBBBBOOBSO.",
     "..OHBBBBBBBBBO..",
-    "..OBBHBBBBBSSO..",
+    "..OHBBABBABBSO..",
     "..OBBBBBBBBBSS..",
-    "...OBBBBBBBBO...",
+    "...OOOOOOOOOO...",
     "...OHBBBBBBBO...",
-    "...OSSSSSSSSO...",
+    "....OBBBBBBO....",
+    "...OHBBBBBBBO...",
     "...OHBBBBBBBO...",
     "..OHBBBBBBBBBO..",
     "..OSSSSSSSSSSO..",
-    "..OSSSSSSSSSSO..",
-    "...OOOOOOOOOO..."
+    "..OOOOOOOOOOOO.."
   ],
   k:[
-    ".......OO.......",
-    ".....OOHHOO.....",
-    ".....OOBBOO.....",
-    ".......OO.......",
-    "....OOO..OOO....",
-    "...OHBB..BBBO...",
+    "......OOOO......",
+    "......OHBO......",
+    "....OOOHBHOO....",
+    "....OOHBBBOO....",
+    "....OO.OO.OO....",
+    "..OOOOOOBOOOOO..",
     "..OHBBBOOBBBBO..",
     "..OBBBBOOBBBSS..",
-    "..OBBBBBBBBBSS..",
-    "...OBBBSSBBBO...",
+    "...OBBBBBBBBO...",
+    "...OOOOOOOOOO...",
     "...OHBBBBBBBO...",
-    "...OSSSSSSSSO...",
+    "...OHBBBBBBBO...",
+    "...OBBBBBBBSS...",
     "..OHBBBBBBBBBO..",
     "..OSSSSSSSSSSO..",
-    "..OSSSSSSSSSSO..",
-    "...OOOOOOOOOO..."
+    "..OOOOOOOOOOOO.."
   ]
 };
 function renderPixelSvg(t,c){
@@ -7784,6 +7771,16 @@ function evaluateCoachMove(fenBefore,m){
 
       S.coachTone=cat==="neutral"?"":cat;
       S.coachArrows=[];
+      if(cat==="blunder"&&!S.over){
+        const why=(res&&res.isMateBlunder)
+          ?t("coachBlunderMateWhy")
+          :(res&&res.tgtType?t("coachBlunderCapWhy",{piece:pcName(res.tgtType)}):t("coachBlunderDropWhy",{pts:(Math.round(loss/10)/10).toFixed(1)}));
+        S.coachPending={type:"blunder",why};
+        setCoachCategory(cat,{pieceType:m.piece,to:m.to});
+        saveMatchState();
+        renderUIOnly();
+        return;
+      }
       S.coachPending=null;
       setCoachCategory(cat,{pieceType:m.piece,to:m.to});
       saveMatchState();
@@ -8341,6 +8338,15 @@ function renderCoachBox(){
     ?`<span class="coach-tier-pill ${pillCls}">${catLabels[pillCls]}</span>`
     :"";
   const avaChar=S.coachCat==="blunder"?"!":"G";
+  if(S.mode==="coach"&&!S.replay&&S.coachPending&&S.coachPending.type==="blunder"){
+    pr.hidden=false;
+    pr.innerHTML=
+      `<span><strong>${t("coachBlunderTitle")}</strong> ${escHtmlSafe(S.coachPending.why||"")}</span>`+
+      `<div class="cp-acts">`+
+        `<button data-a="coach-undo" class="pri">${t("coachBlunderRedo")}</button>`+
+        `<button data-a="coach-cont">${t("coachBlunderCont")}</button>`+
+      `</div>`;
+  }
   box.innerHTML=
     `<div class="coach-lead">`+
       `<span class="coach-ava" aria-hidden="true">${avaChar}</span>`+
@@ -9257,7 +9263,7 @@ function renderBoardAppModal(){
     pixel:t("baSetPixel"),
     classic:t("baSetClassic")
   };
-  const themeOrder=["classic_wood","tournament_green","ocean_blue","minimal_dark","custom"];
+  const themeOrder=["classic_wood","tournament_green","ocean_blue","minimal_dark","pixel_retro"];
   const pvRows=[
     [
       {pc:["r","b"],cls:"chk",r:"8"},
@@ -9295,11 +9301,11 @@ function renderBoardAppModal(){
       (cell.f?`<span class="ba-pv-coord ba-pv-f" aria-hidden="true">${cell.f}</span>`:"");
     pvHtml+=`<div class="ba-pv-sq ${sqCls}">${inner}</div>`;
   }
-  const activeThemeName=b.theme==="custom"?t("baThemeCustom"):t(BOARD_THEMES[b.theme].label);
+  const activeThemeName=t((BOARD_THEMES[b.theme]||BOARD_THEMES.tournament_green).label);
   const themesHtml=themeOrder.map(k=>{
     const isOn=b.theme===k;
-    const th=k==="custom"?c:BOARD_THEMES[k];
-    const lbl=k==="custom"?t("baThemeCustom"):t(BOARD_THEMES[k].label);
+    const th=BOARD_THEMES[k];
+    const lbl=t(th.label);
     return `<button data-a="ba-theme" data-v="${k}" class="ba-theme-btn ${isOn?"on":""}">`+
       `<span class="ba-swatch" aria-hidden="true">`+
         `<i style="background:${th.light}"></i><i style="background:${th.dark}"></i>`+
@@ -9312,21 +9318,6 @@ function renderBoardAppModal(){
     `<button data-a="ba-piece" data-v="${s}" class="ba-piece-btn ${b.pieceSet===s?"on":""}">`+
       `${pieceUse("n","w",s)}<span>${setLabels[s]}</span>`+
     `</button>`
-  ).join("");
-  const colDefs=[
-    ["light",t("baColLight")],
-    ["dark",t("baColDark")],
-    ["sel",t("baColSel")],
-    ["last",t("baColLast")],
-    ["chk",t("baColChk")]
-  ];
-  const colorsHtml=colDefs.map(([k,lbl])=>
-    `<label class="ba-color-row"><span>${lbl}</span>`+
-      `<span class="ba-color-ctrl">`+
-        `<span id="ba-hex-${k}" class="ba-hex">${c[k]}</span>`+
-        `<input type="color" data-bacol="${k}" value="${c[k]}" aria-label="${lbl}">`+
-      `</span>`+
-    `</label>`
   ).join("");
   const spdVal=!P.fx.anim?"instant":String(P.fx.spd);
   const presetsHtml=b.presets.length
@@ -9370,7 +9361,6 @@ function renderBoardAppModal(){
       `</div>`+
       `<div class="ba-sec"><div class="ba-lbl">${t("baThemesLbl")}</div><div class="ba-theme-grid">${themesHtml}</div></div>`+
       `<div class="ba-sec"><div class="ba-lbl">${t("baPiecesLbl")}</div><div class="ba-piece-grid">${piecesHtml}</div></div>`+
-      `<div class="ba-sec"><div class="ba-lbl">${t("baColorsLbl")}</div><div class="ba-colors-grid">${colorsHtml}</div></div>`+
       `<div class="ba-sec"><div class="ba-lbl">${t("baOptsLbl")}</div>`+
         `<div class="ba-toggle-grid">`+
           `<button data-a="ba-opt" data-k="coords" class="${b.coords?"on":""}">${t("baOptCoords")}</button>`+
@@ -9659,7 +9649,10 @@ document.addEventListener("click",e=>{
   else if(a==="close-color"){S.colorModalOpen=false;renderUIOnly()}
   else if(a==="coach-hint")coachHint();
   else if(a==="coach-undo")undo();
-  else if(a==="coach-cont"){S.coachPending=null;S.coachArrows=[];renderUIOnly()}
+  else if(a==="coach-cont"){
+    S.coachPending=null;S.coachArrows=[];renderUIOnly();
+    if(S.mode==="coach"&&!S.over&&S.g.turn()!==S.col)triggerBotMove();
+  }
   else if(a==="mate-restart"){
     S.mateModalOpen=false;
     if(S.mode==="bot")startBot(S.col);
@@ -9764,11 +9757,14 @@ document.addEventListener("click",e=>{
   }
   else if(a==="ba-theme"){
     const key=d.v;
-    if(key==="custom"){P.board.theme="custom"}
-    else if(BOARD_THEMES[key]){
+    if(BOARD_THEMES[key]){
       P.board.theme=key;
       const th=BOARD_THEMES[key];
       P.board.colors={light:th.light,dark:th.dark,sel:th.sel,last:th.last,chk:th.chk};
+      if(key==="pixel_retro"){
+        P.board.pieceSet="pixel";
+        syncAllPieceSvgs();
+      }
     }
     save();applyBoardAppearance();syncGridHighlights();renderUIOnly();
   }
@@ -10054,16 +10050,6 @@ document.addEventListener("input",e=>{
     const fs=$("#imp-fmt-slot"),es=$("#imp-err-slot");
     if(fs)fs.innerHTML=detectImportFormatHtml(S.importText);
     if(es)es.innerHTML="";
-  }else if(e.target.dataset.bacol){
-    const k=e.target.dataset.bacol;
-    const val=normalizeHex(e.target.value,P.board.colors[k]||"#000000");
-    P.board.colors[k]=val;
-    P.board.theme="custom";
-    scheduleSave();
-    applyBoardAppearance();
-    const hx=$(`#ba-hex-${k}`);
-    if(hx)hx.textContent=val;
-    document.querySelectorAll('#board-app-modal .ba-theme-btn').forEach(btn=>btn.classList.toggle("on",btn.dataset.v==="custom"));
   }else if(e.target.id==="ba-preset-name"){
     S.baPresetName=e.target.value;
   }else if(e.target.id==="ba-rename-input"){
