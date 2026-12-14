@@ -2067,17 +2067,109 @@ code.pgn-preview{
 .hist-filter-row{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:6px;
+  gap:8px;
+  position:relative;
+  z-index:12;
 }
-.hist-sel{
-  min-height:34px;
-  border-radius:9px;
+.hist-dd{
+  position:relative;
+  min-width:0;
+}
+.hist-dd-btn{
+  width:100%;
+  min-height:38px;
+  border-radius:11px;
   border:1px solid var(--bd);
   background:var(--pn2);
   color:var(--tx);
-  padding:0 8px;
-  font-size:11.5px;
+  padding:0 10px 0 12px;
+  font-size:12px;
   font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  cursor:pointer;
+  transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease;
+}
+.hist-dd-btn:hover{
+  border-color:var(--ac-ring);
+}
+.hist-dd-btn.active{
+  border-color:var(--ac-ring);
+  background:var(--ac-soft);
+}
+.hist-dd-btn.open{
+  border-color:var(--ac);
+  background:var(--ac-soft);
+  box-shadow:0 0 0 2px var(--ac-soft);
+}
+.hist-dd-lbl{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.hist-dd-chev{
+  width:14px;
+  height:14px;
+  flex:0 0 auto;
+  color:var(--mu);
+  transition:transform .18s ease,color .15s ease;
+}
+.hist-dd-btn.open .hist-dd-chev{
+  transform:rotate(180deg);
+  color:var(--ac);
+}
+.hist-dd-menu{
+  position:absolute;
+  top:calc(100% + 5px);
+  left:0;
+  right:0;
+  min-width:148px;
+  padding:5px;
+  border-radius:12px;
+  border:1px solid var(--bd);
+  background:var(--pn);
+  box-shadow:0 12px 28px rgba(0,0,0,.38);
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  z-index:40;
+  animation:histDdIn .14s ease-out;
+}
+@keyframes histDdIn{
+  from{opacity:0;transform:translateY(-4px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.hist-dd-opt{
+  width:100%;
+  min-height:36px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--tx);
+  padding:0 10px;
+  font-size:12px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  text-align:left;
+  cursor:pointer;
+}
+.hist-dd-opt:hover{
+  background:var(--pn2);
+}
+.hist-dd-opt.on{
+  background:var(--ac-soft);
+  color:var(--tx);
+}
+.hist-dd-chk{
+  color:var(--ac);
+  font-size:13px;
+  font-weight:900;
+  flex:0 0 auto;
 }
 .hist-list{
   display:flex;
@@ -9226,21 +9318,39 @@ function renderGameHistoryModal(){
       `</div>`+
       `<input id="hist-search-input" class="hist-search" type="search" placeholder="${t("ghSearchPh")}" value="${escHtmlSafe(S.histSearch)}">`+
       `<div class="hist-chips">${chips}</div>`+
-      `<div class="hist-filter-row">`+
-        `<select id="hist-mode-sel" class="hist-sel" aria-label="Mode">`+
-          `<option value="all" ${S.histFilterMode==="all"?"selected":""}>${t("ghAllModes")}</option>`+
-          `<option value="bot" ${S.histFilterMode==="bot"?"selected":""}>${t("playBot")}</option>`+
-          `<option value="basic" ${S.histFilterMode==="basic"?"selected":""}>${t("play2p")}</option>`+
-          `<option value="coach" ${S.histFilterMode==="coach"?"selected":""}>${t("coachGemini")}</option>`+
-          `<option value="sandbox" ${S.histFilterMode==="sandbox"?"selected":""}>${t("sandboxMode")}</option>`+
-        `</select>`+
-        `<select id="hist-date-sel" class="hist-sel" aria-label="Date">`+
-          `<option value="all" ${S.histFilterDate==="all"?"selected":""}>${t("ghDateAll")}</option>`+
-          `<option value="today" ${S.histFilterDate==="today"?"selected":""}>${t("ghDateToday")}</option>`+
-          `<option value="7d" ${S.histFilterDate==="7d"?"selected":""}>${t("ghDate7")}</option>`+
-          `<option value="30d" ${S.histFilterDate==="30d"?"selected":""}>${t("ghDate30")}</option>`+
-        `</select>`+
-      `</div>`+
+      (()=>{
+        const modeOpts=[
+          ["all",t("ghAllModes")],
+          ["bot",t("playBot")],
+          ["basic",t("play2p")],
+          ["coach",t("coachGemini")],
+          ["sandbox",t("sandboxMode")]
+        ];
+        const dateOpts=[
+          ["all",t("ghDateAll")],
+          ["today",t("ghDateToday")],
+          ["7d",t("ghDate7")],
+          ["30d",t("ghDate30")]
+        ];
+        const renderDd=(id,opts,val,aria)=>{
+          const isOpen=S.histOpenMenu===id;
+          const activeLbl=(opts.find(o=>o[0]===val)||opts[0])[1];
+          const isFiltered=val!=="all";
+          const chev=`<svg class="hist-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+          return `<div class="hist-dd">`+
+            `<button type="button" data-a="hist-dd-toggle" data-m="${id}" class="hist-dd-btn ${isOpen?"open":""} ${isFiltered?"active":""}" aria-label="${aria}" aria-haspopup="listbox" aria-expanded="${isOpen?"true":"false"}">`+
+              `<span class="hist-dd-lbl">${escHtmlSafe(activeLbl)}</span>${chev}`+
+            `</button>`+
+            (isOpen?`<div class="hist-dd-menu" role="listbox" aria-label="${aria}">`+
+              opts.map(([ov,ol])=>`<button type="button" data-a="hist-dd-pick" data-m="${id}" data-v="${ov}" class="hist-dd-opt ${val===ov?"on":""}" role="option" aria-selected="${val===ov?"true":"false"}"><span>${escHtmlSafe(ol)}</span>${val===ov?`<span class="hist-dd-chk" aria-hidden="true">✓</span>`:""}</button>`).join("")+
+            `</div>`:"")+
+          `</div>`;
+        };
+        return `<div class="hist-filter-row">`+
+          renderDd("mode",modeOpts,S.histFilterMode,"Mode")+
+          renderDd("date",dateOpts,S.histFilterDate,"Date")+
+        `</div>`;
+      })()+
       confClear+
       `<div id="hist-list-slot">${listHtml}</div>`+
     `</div>`+
@@ -9596,6 +9706,10 @@ function copyText(txt,label){
 }
 
 document.addEventListener("click",e=>{
+  if(S.histOpenMenu&&!e.target.closest(".hist-dd")){
+    S.histOpenMenu="";
+    if(!e.target.closest("[data-a]")){renderUIOnly();return}
+  }
   const b=e.target.closest("[data-a]");if(!b)return;
   const a=b.dataset.a,d=b.dataset;
   if(a==="vol"||(a==="psz"&&b.tagName==="INPUT"))return;
@@ -9721,8 +9835,19 @@ document.addEventListener("click",e=>{
   else if(a==="an-jump"){S.analysisModalOpen=false;if(S.replay){stopReplayAuto();stepReplay(+d.v,true)}}
   else if(a==="open-ba"){S.menuOpen=false;S.drawerOpen=false;S.baRenamingId="";S.boardAppOpen=true;renderUIOnly()}
   else if(a==="close-ba"){S.boardAppOpen=false;S.baRenamingId="";renderUIOnly()}
-  else if(a==="open-hist"){S.menuOpen=false;S.drawerOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;S.histModalOpen=true;renderUIOnly()}
-  else if(a==="close-hist"){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;renderUIOnly()}
+  else if(a==="open-hist"){S.menuOpen=false;S.drawerOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;S.histOpenMenu="";S.histModalOpen=true;renderUIOnly()}
+  else if(a==="close-hist"){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;S.histOpenMenu="";renderUIOnly()}
+  else if(a==="hist-dd-toggle"){
+    const m=d.m==="date"?"date":"mode";
+    S.histOpenMenu=(S.histOpenMenu===m)?"":m;
+    renderUIOnly();
+  }
+  else if(a==="hist-dd-pick"){
+    if(d.m==="mode")S.histFilterMode=d.v||"all";
+    else if(d.m==="date")S.histFilterDate=d.v||"all";
+    S.histOpenMenu="";
+    renderUIOnly();
+  }
   else if(a==="hist-back"){S.histSelectedId="";S.histConfirmDelId="";renderUIOnly()}
   else if(a==="hist-open"){if(e.target.closest('[data-a="hist-fav"]'))return;S.histSelectedId=d.id;S.histConfirmDelId="";renderUIOnly()}
   else if(a==="hist-fav"){
@@ -9841,7 +9966,7 @@ $("#pgn-bg").addEventListener("click",e=>{if(e.target.id==="pgn-bg"){S.pgnModalO
 $("#import-bg").addEventListener("click",e=>{if(e.target.id==="import-bg"){S.importModalOpen=false;S.importErr="";renderUIOnly()}});
 $("#analysis-bg").addEventListener("click",e=>{if(e.target.id==="analysis-bg"){S.analysisTok++;S.analysisModalOpen=false;S.analysisProgress=null;renderUIOnly()}});
 $("#board-app-bg").addEventListener("click",e=>{if(e.target.id==="board-app-bg"){S.boardAppOpen=false;S.baRenamingId="";renderUIOnly()}});
-$("#hist-bg").addEventListener("click",e=>{if(e.target.id==="hist-bg"){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;renderUIOnly()}});
+$("#hist-bg").addEventListener("click",e=>{if(e.target.id==="hist-bg"){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;S.histOpenMenu="";renderUIOnly()}});
 $("#sb-bg").addEventListener("click",e=>{if(e.target.id==="sb-bg"){S.sbSetupOpen=false;renderUIOnly()}});
 $("#promo-bg").addEventListener("click",e=>{
   if(e.target.id==="promo-bg"){
@@ -10068,10 +10193,6 @@ document.addEventListener("input",e=>{
         :`<div class="hist-empty">${all.length?t("ghEmptyFilter"):t("ghEmpty")}</div>`;
     }
   }
-});
-document.addEventListener("change",e=>{
-  if(e.target.id==="hist-mode-sel"){S.histFilterMode=e.target.value;renderUIOnly()}
-  else if(e.target.id==="hist-date-sel"){S.histFilterDate=e.target.value;renderUIOnly()}
 });
 
 const _impFileEl=$("#import-pgn-file");
