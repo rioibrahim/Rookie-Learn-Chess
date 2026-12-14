@@ -1926,12 +1926,52 @@ code.pgn-preview{
   border-radius:999px;
   padding:2px 8px;
 }
-.rp-an-btn{
-  min-height:28px!important;
-  padding:0 10px!important;
-  font-size:11px!important;
-  font-weight:800!important;
-  border-radius:999px!important;
+.rp-final-an{
+  margin-top:8px;
+  padding:8px 10px;
+  border-radius:10px;
+  background:rgba(255,255,255,.045);
+  border:1px solid var(--ln);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.rp-final-hdr{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.3px;
+  text-transform:uppercase;
+  color:var(--hint);
+}
+.rp-final-res{
+  font-size:10.5px;
+  font-weight:800;
+  color:var(--tx);
+  background:rgba(255,255,255,.08);
+  padding:1px 7px;
+  border-radius:999px;
+  text-transform:none;
+  letter-spacing:0;
+}
+.rp-final-row{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  font-size:11.5px;
+  line-height:1.35;
+}
+.rp-final-row b{
+  color:var(--tx);
+  font-weight:800;
+}
+.rp-final-stat{
+  font-size:10.5px;
+  color:var(--mu);
+  font-weight:600;
 }
 .m-san.rp-clk{cursor:pointer;transition:background .12s,border-color .12s}
 .m-san.rp-clk:active{transform:scale(.98)}
@@ -2445,6 +2485,16 @@ const I18N={
     replayPlay:"Play",replayPause:"Pause",replayNextNotable:"Next Key",
     replayStartPos:"Start Position",replayMoveLabel:"Move {n}/{tot}",
     replayCommentatorLbl:"Match Commentator",
+    replayPgnAnalyticsLbl:"Match Commentator · PGN Analytics",
+    replayPgnStartNote:"PGN gameplay analytics loaded — step forward or press Play for move-by-move commentary.",
+    replayFinalTitle:"Final Analytics",
+    replayStyleRushing:"is rushing and taking big risks",
+    replayStyleBlunder:"is rushing and leaving tactical gaps",
+    replayStyleAggressive:"is playing sharp and aggressive",
+    replayStyleSafe:"is playing safe and steady",
+    replayStyleCalculated:"is playing calm, accurate chess",
+    replayStyleSolid:"is playing solid and balanced",
+    replayStyleStats:"{ok} good · {m} mistake · {bl} blunder · {cap} cap",
     replayPhaseOpening:"Opening",replayPhaseMiddlegame:"Middlegame",replayPhaseEndgame:"Endgame",replayPhaseEvent:"Match Event",
     replayStartNote:"Kickoff position — step forward or press Play for live Match Commentator play-by-play.",
     replayNoNotable:"Clean match with zero sharp swings — step through to follow the commentary.",
@@ -2632,6 +2682,16 @@ const I18N={
     replayPlay:"Putar",replayPause:"Jeda",replayNextNotable:"Momen Penting",
     replayStartPos:"Posisi Awal",replayMoveLabel:"Langkah {n}/{tot}",
     replayCommentatorLbl:"Match Commentator",
+    replayPgnAnalyticsLbl:"Match Commentator · Analitik PGN",
+    replayPgnStartNote:"Analitik gameplay PGN siap — geser ke depan atau tekan Putar untuk komentar tiap langkah.",
+    replayFinalTitle:"Analitik Akhir",
+    replayStyleRushing:"terburu-buru dan mengambil risiko besar",
+    replayStyleBlunder:"terburu-buru dan membuka celah taktik",
+    replayStyleAggressive:"bermain tajam dan agresif",
+    replayStyleSafe:"bermain aman dan stabil",
+    replayStyleCalculated:"bermain tenang dan sangat akurat",
+    replayStyleSolid:"bermain solid dan seimbang",
+    replayStyleStats:"{ok} bagus · {m} kesalahan · {bl} blunder · {cap} tangkap",
     replayPhaseOpening:"Opening",replayPhaseMiddlegame:"Middlegame",replayPhaseEndgame:"Endgame",replayPhaseEvent:"Match Event",
     replayStartNote:"Posisi pembuka — geser ke depan atau tekan Putar untuk komentar kronologis dari Match Commentator.",
     replayNoNotable:"Pertandingan rapi tanpa ayunan ekstrem — telusuri tiap langkah untuk ikuti komentar pertandingan.",
@@ -6589,6 +6649,55 @@ function exitReplayMode(skipRender){
   S.sel=null;S.legal=[];
   if(!skipRender)render();
 }
+function computeFinalAnalytics(rp){
+  const stats={
+    w:{moves:0,good:0,genius:0,brilliant:0,mistake:0,blunder:0,caps:0,checks:0,earlyQueen:false},
+    b:{moves:0,good:0,genius:0,brilliant:0,mistake:0,blunder:0,caps:0,checks:0,earlyQueen:false}
+  };
+  for(let i=1;i<rp.frames.length;i++){
+    const f=rp.frames[i];
+    const mv=f&&f.move;
+    if(!mv)continue;
+    const s=mv.color==="b"?stats.b:stats.w;
+    s.moves++;
+    if(mv.captured)s.caps++;
+    if(f.inCheck||f.inMate)s.checks++;
+    if(i<=10&&mv.piece==="q")s.earlyQueen=true;
+    const q=(f.comm&&f.comm.quality)||"good";
+    if(q==="genius"){s.genius++;s.good++}
+    else if(q==="brilliant"){s.brilliant++;s.good++}
+    else if(q==="mistake")s.mistake++;
+    else if(q==="blunder")s.blunder++;
+    else s.good++;
+  }
+  const styleFor=s=>{
+    const total=Math.max(1,s.moves);
+    const errRate=(s.mistake+s.blunder)/total;
+    const capRate=s.caps/total;
+    const chkRate=s.checks/total;
+    const bestCount=s.genius+s.brilliant;
+    if(s.blunder>=2||(s.earlyQueen&&s.blunder>=1))return t("replayStyleBlunder");
+    if(errRate>=0.28||(s.earlyQueen&&s.mistake>=1))return t("replayStyleRushing");
+    if(bestCount>=2&&s.blunder===0&&s.mistake<=1)return t("replayStyleCalculated");
+    if(capRate>=0.32||chkRate>=0.22||s.earlyQueen)return t("replayStyleAggressive");
+    if(s.mistake===0&&s.blunder===0&&capRate<0.28)return t("replayStyleSafe");
+    return t("replayStyleSolid");
+  };
+  const sideHtml=(code,s)=>{
+    const ok=s.good;
+    const style=styleFor(s);
+    const stat=t("replayStyleStats",{ok,m:s.mistake,bl:s.blunder,cap:s.caps});
+    return `<div class="rp-final-row">`+
+      `<div><b>${colName(code)}</b> ${style}.</div>`+
+      `<div class="rp-final-stat">${stat}</div>`+
+    `</div>`;
+  };
+  return `<div class="rp-final-an">`+
+    `<div class="rp-final-hdr"><span>${t("replayFinalTitle")}</span><span class="rp-final-res">${escHtmlSafe(summarizeReplayResult(rp))}</span></div>`+
+    sideHtml("w",stats.w)+
+    sideHtml("b",stats.b)+
+  `</div>`;
+}
 function renderReplayPanel(){
   const rpEl=$("#replay-panel");
   if(!rpEl)return;
@@ -6596,13 +6705,21 @@ function renderReplayPanel(){
   rpEl.hidden=false;
   const rp=S.replay,tot=rp.frames.length-1,curF=rp.frames[rp.idx];
   const info=formatReplayFrame(curF,rp.notableIndices.length);
+  const isImported=!!rp.importedMeta;
+  const commLbl=isImported?t("replayPgnAnalyticsLbl"):t("replayCommentatorLbl");
+  const msgTxt=(rp.idx===0&&isImported)
+    ?(rp.notableIndices.length>0
+      ?`${t("replayPgnStartNote")} (${t("replayNotableCount",{count:rp.notableIndices.length})})`
+      :t("replayPgnStartNote"))
+    :info.text;
   const mv=curF&&curF.move;
   const mvHdr=mv
     ?`${t("replayMoveLabel",{n:rp.idx,tot})} · ${mv.from}→${mv.to}`
     :t("replayStartPos");
-  const impTag=rp.importedMeta
-    ?`<span class="rp-imp-tag">${rp.importedMeta.format==="modern"?t("importBadgeModern"):t("importBadgeClassic")}</span>`
+  const impTag=isImported
+    ?`<div class="rp-sub-row"><span class="rp-imp-tag">${rp.importedMeta.format==="modern"?t("importBadgeModern"):t("importBadgeClassic")}</span></div>`
     :"";
+  const finalAnHtml=(tot>0&&rp.idx===tot)?computeFinalAnalytics(rp):"";
   const pillsHtml=rp.notableIndices.length
     ?`<div class="rp-pills">${rp.notableIndices.map(ni=>{
         const nf=rp.frames[ni];
@@ -6616,10 +6733,11 @@ function renderReplayPanel(){
       `<div class="rp-title-grp"><span class="rp-step">${mvHdr}</span><span class="rp-phase">${info.phaseTxt}</span></div>`+
       `<span class="rp-badge ${info.cls}">${info.badge}</span>`+
     `</div>`+
-    `<div class="rp-sub-row">${impTag}<button data-a="open-analysis" class="rp-an-btn">${t("anBtn")}</button></div>`+
+    impTag+
     `<div class="rp-comm-box ${info.cls}">`+
-      `<div class="rp-comm-hdr"><span class="rp-comm-dot" aria-hidden="true"></span><span>${t("replayCommentatorLbl")}</span></div>`+
-      `<div class="rp-msg">${info.text}</div>`+
+      `<div class="rp-comm-hdr"><span class="rp-comm-dot" aria-hidden="true"></span><span>${commLbl}</span></div>`+
+      `<div class="rp-msg">${msgTxt}</div>`+
+      finalAnHtml+
     `</div>`+
     pillsHtml+
     `<div class="rp-nav">`+
@@ -7608,7 +7726,6 @@ function renderDrawer(){
     `<div class="drawer-body">`+
       `${S.ex?`<div class="card" style="padding:12px"><div class="mu" style="font-weight:700;margin-bottom:4px">${t("lastMove")}</div><div>${S.ex}</div></div>`:""}`+
       `${mv.length?`<div class="moves-grid">${rows}</div>`:`<div class="mu">${t("noMovesYet")}</div>`}`+
-      `${(S.replay)?`<button data-a="open-analysis" class="pri" style="width:100%">${t("anBtn")}</button>`:""}`+
       `${(S.over&&mv.length&&!S.replay&&(S.mode==="basic"||S.mode==="bot"||S.mode==="coach"||S.mode==="sandbox"))?`<button data-a="start-replay" class="pri" style="width:100%">${t("replayMatch")}</button>`:""}`+
       `<div style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="open-import">${t("importGame")}</button><button data-a="cpfen">${t("copyFen")}</button><button data-a="cppgn" ${mv.length?"":"disabled"}>${t("copyPgn")}</button>${S.copied?`<span class="mu" style="align-self:center;color:var(--ac);font-weight:700">${S.copied}</span>`:""}</div>`+
       `<code>${S.g.fen()}</code>`+
