@@ -1359,6 +1359,8 @@ code{
   gap:6px;
   border-radius:14px;
   background:var(--pn2);
+  touch-action:manipulation;
+  cursor:pointer;
 }
 .promo-opt svg{
   width:46px;
@@ -8238,7 +8240,13 @@ function redo(){
   S.coachPending=null;S.coachArrows=[];S.hintArrow=null;S.hm="";S.hmSpec=null;
   S.last=[lastM.from,lastM.to];
   setExplain(lastM,g,"");
-  if(S.mode==="learn"||S.mode==="puz")S.solved=true;
+  if(S.mode==="learn"){
+    const s=cur();
+    S.solved=(lastM.from===s.best.slice(0,2)&&s.acc.includes(lastM.to))||(!!s.accMate&&g.in_checkmate());
+  }else if(S.mode==="puz"){
+    const p=getTodayPuzzles()[S.pi];
+    S.solved=p.seq?(lastM.from+lastM.to===p.seq[p.seq.length-1]):(p.sol?(lastM.from+lastM.to===p.sol):lastM.san.endsWith("#"));
+  }
   endCheck();
   snd(kind(lastM,g));clrDraw();
   saveMatchState();
@@ -8827,9 +8835,9 @@ function renderPromoModal(){
     `<h3>${t("promotePawn")}</h3>`+
     `<div class="mu">${t("promoteSub",{sq:S.pp.t.toUpperCase()})}</div>`+
     `<div class="promo-grid">`+
-      opts.map(([k,lbl])=>`<button data-a="pro" data-p="${k}" class="promo-opt" aria-label="${lbl}">${pieceUse(k,c)}<span>${lbl}</span></button>`).join("")+
+      opts.map(([k,lbl])=>`<button type="button" data-a="pro" data-p="${k}" class="promo-opt" aria-label="${lbl}">${pieceUse(k,c)}<span>${lbl}</span></button>`).join("")+
     `</div>`+
-    `<button data-a="pcancel" style="width:100%">${t("cancel")}</button>`;
+    `<button type="button" data-a="pcancel" style="width:100%">${t("cancel")}</button>`;
 }
 
 function renderMateModal(){
@@ -9859,7 +9867,7 @@ document.addEventListener("click",e=>{
   else if(a==="next"){if(S.si<LS[S.li].s.length-1)S.si++;else{S.li=(S.li+1)%LS.length;S.si=0}startLesson()}
   else if(a==="npz"){const nx=S.pi+1;if(nx<3&&isPuzzleUnlocked(nx))startPuzzle(nx)}
   else if(a==="ppz"){S.pi=Math.max(0,S.pi-1);startPuzzle()}
-  else if(a==="pro"){const p=S.pp;S.pp=null;if(p)doMove(p.f,p.t,d.p,false)}
+  else if(a==="pro"){e.stopPropagation();const p=S.pp;S.pp=null;if(p)doMove(p.f,p.t,d.p||"q",false)}
   else if(a==="pcancel"){if(performance.now()-S.ppAt<250)return;S.pp=null;renderUIOnly()}
   else if(a==="dm"){S.dm=!S.dm;S.ds=null;renderUIOnly()}
   else if(a==="dc"){S.dc=d.c;S.ds=null;ov();renderDrawBar()}
@@ -10133,6 +10141,7 @@ function handlePointerFinish(e,cancelled){
   const d=drag;
   if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=0}
   drag=null;S.pv=null;
+  try{if(d.id!==undefined&&bdEl.hasPointerCapture?.(d.id))bdEl.releasePointerCapture(d.id)}catch(_){}
   if(cancelled){
     if(d.el){
       d.el.classList.remove("dragging");
@@ -10187,7 +10196,7 @@ document.addEventListener("keydown",e=>{
     else if(S.analysisModalOpen){S.analysisTok++;S.analysisModalOpen=false;S.analysisProgress=null;renderUIOnly()}
     else if(S.importModalOpen){S.importModalOpen=false;S.importErr="";renderUIOnly()}
     else if(S.boardAppOpen){S.boardAppOpen=false;S.baRenamingId="";renderUIOnly()}
-    else if(S.histModalOpen){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;renderUIOnly()}
+    else if(S.histModalOpen){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;S.histOpenMenu="";renderUIOnly()}
     else if(S.pp){S.pp=null;renderUIOnly()}
     else if(S.pgnModalOpen){S.pgnModalOpen=false;renderUIOnly()}
     else if(S.p2ModalOpen){S.p2ModalOpen=false;renderUIOnly()}

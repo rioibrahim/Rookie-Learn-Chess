@@ -11,6 +11,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -543,24 +545,42 @@ fun ChessBoard(
       if (promotionPrompt != null) {
         val (pCol, pRow) = visualPosOf(promotionPrompt.to)
         val anchorTop = pRow == 0
+        val cardItemSize = sqDp.coerceAtLeast(48.dp)
+        val cardWidthPx = with(density) { cardItemSize.toPx() }
+        val cardHeightPx = cardWidthPx * 4f
+        val backdropInteraction = remember { MutableInteractionSource() }
+        val cardInteraction = remember { MutableInteractionSource() }
         Box(
           modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.45f))
-            .clickable(onClick = onPromotionDismissed)
+            .background(Color.Black.copy(alpha = 0.48f))
+            .clickable(
+              interactionSource = backdropInteraction,
+              indication = null,
+              onClick = onPromotionDismissed,
+            )
             .testTag("promotion_overlay")
         ) {
           Surface(
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(12.dp),
             tonalElevation = 8.dp,
-            shadowElevation = 10.dp,
-            color = Color(0xFFE9E6DF),
+            shadowElevation = 12.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier
               .offset {
-                val yOffset = if (anchorTop) 0 else (boardPx - sqPx * 4).roundToInt().coerceAtLeast(0)
-                IntOffset((pCol * sqPx).roundToInt(), yOffset)
+                val rawX = pCol * sqPx - (cardWidthPx - sqPx) / 2f
+                val maxX = (boardPx - cardWidthPx).coerceAtLeast(0f)
+                val xOffset = rawX.coerceIn(0f, maxX).roundToInt()
+                val yOffset = if (anchorTop) 0 else (boardPx - cardHeightPx).roundToInt().coerceAtLeast(0)
+                IntOffset(xOffset, yOffset)
               }
-              .size(width = sqDp, height = sqDp * 4),
+              .size(width = cardItemSize, height = cardItemSize * 4)
+              .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+              .clickable(
+                interactionSource = cardInteraction,
+                indication = null,
+                onClick = {},
+              ),
           ) {
             val choices = if (anchorTop) {
               listOf(PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT)
@@ -576,7 +596,7 @@ fun ChessBoard(
                 Box(
                   contentAlignment = Alignment.Center,
                   modifier = Modifier
-                    .size(sqDp)
+                    .size(cardItemSize)
                     .clickable { onPromotionSelected(pt) }
                     .semantics { contentDescription = "Promote to ${pt.displayName}" }
                     .testTag("promote_${pt.symbol}"),

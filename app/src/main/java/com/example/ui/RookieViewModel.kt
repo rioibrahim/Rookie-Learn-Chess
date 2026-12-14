@@ -102,7 +102,7 @@ data class RookieUiState(
   val hasDrawings: Boolean get() = drawings.highlights.isNotEmpty() || drawings.arrows.isNotEmpty()
   val isPlayableSide: Boolean
     get() = when (activeTab) {
-      RookieTab.HOME -> !stepSolved && gameOverText.isEmpty()
+      RookieTab.HOME -> gameOverText.isEmpty()
       RookieTab.LEARN -> !stepSolved
       RookieTab.PUZZLES -> !puzzleSolved
       RookieTab.PLAY -> !isAiThinking && gameOverText.isEmpty() && turn == playerColor
@@ -159,6 +159,8 @@ class RookieViewModel(
         _uiState.update {
           it.copy(
             activeTab = tab,
+            stepSolved = false,
+            puzzleSolved = false,
             message = "",
             isErrorMessage = false,
             explanation = "",
@@ -182,6 +184,8 @@ class RookieViewModel(
         _uiState.update {
           it.copy(
             activeTab = tab,
+            stepSolved = false,
+            puzzleSolved = false,
             message = "",
             isErrorMessage = false,
             explanation = "",
@@ -663,6 +667,9 @@ class RookieViewModel(
         )
       }
       syncBoardToState()
+      if (state.activeTab == RookieTab.PLAY && game.turn != state.playerColor && !game.status().isOver) {
+        triggerAiMove()
+      }
     }
   }
 
@@ -674,14 +681,22 @@ class RookieViewModel(
     val durationMs = state.settings.effectiveAnimationDurationMs.toLong()
     soundEngine.playMoveSound(game.soundKindFor(played), delayMs = (durationMs * 0.8).toLong())
     val anim = createAnimationEvent(played, reversed = false)
+    val isStepSolved = if (state.activeTab == RookieTab.LEARN) {
+      val step = RookieCurriculum.lessons[state.lessonIndex].steps[state.stepIndex]
+      played.fromSq == step.bestFrom && played.toSq in step.acceptedDestinations
+    } else false
+    val isPuzzleSolved = if (state.activeTab == RookieTab.PUZZLES) {
+      val puzzle = RookieCurriculum.puzzles[state.puzzleIndex]
+      if (puzzle.solutionUci != null) played.fromSq + played.toSq == puzzle.solutionUci else played.san.endsWith("#")
+    } else false
     _uiState.update {
       it.copy(
         lastMoveFrom = played.from,
         lastMoveTo = played.to,
         selectedSquare = null,
         legalTargets = emptySet(),
-        stepSolved = state.activeTab == RookieTab.LEARN,
-        puzzleSolved = state.activeTab == RookieTab.PUZZLES,
+        stepSolved = isStepSolved,
+        puzzleSolved = isPuzzleSolved,
         animationEvent = anim,
         drawings = if (state.settings.clearDrawingsOnMove) BoardDrawings() else state.drawings,
       )
