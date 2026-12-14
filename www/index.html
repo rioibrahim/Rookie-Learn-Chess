@@ -1378,36 +1378,43 @@ code{
   font-size:13px;
   line-height:1.35;
 }
-#coach-box.warn{
-  border-color:rgba(239,68,68,.55);
-  border-left-color:var(--err);
-  background:rgba(239,68,68,.12);
+#coach-box.mistake{
+  border-color:rgba(249,115,22,.6);
+  border-left:4px solid #f97316;
+  background:rgba(249,115,22,.12);
 }
-#coach-box.pure-idiot{
+#coach-box.blunder{
   border-color:#ff1e3c;
   border-left:5px solid #ff1e3c;
-  background:linear-gradient(135deg,rgba(255,30,60,.26),rgba(255,82,0,.18));
-  box-shadow:0 0 18px rgba(255,30,60,.45),inset 0 0 12px rgba(255,30,60,.22);
+  background:linear-gradient(135deg,rgba(255,30,60,.22),rgba(239,68,68,.14));
+  box-shadow:0 0 16px rgba(255,30,60,.36),inset 0 0 10px rgba(255,30,60,.16);
+}
+#coach-box.brilliant{
+  border-color:rgba(20,184,166,.65);
+  border-left:5px solid #14b8a6;
+  background:linear-gradient(135deg,rgba(20,184,166,.18),rgba(45,212,191,.08));
+  box-shadow:0 0 12px rgba(20,184,166,.22);
 }
 #coach-box.genius{
-  border-color:rgba(245,158,11,.7);
+  border-color:rgba(245,158,11,.72);
   border-left:5px solid #f59e0b;
   background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(251,191,36,.1));
   box-shadow:0 0 14px rgba(245,158,11,.28);
 }
 #coach-box.good{
-  border-left-color:var(--ac);
+  border-left:4px solid var(--ac);
+  background:rgba(127,166,80,.1);
 }
 .coach-lead{
   display:flex;
   align-items:flex-start;
-  gap:8px;
+  gap:9px;
   min-width:0;
   flex:1 1 auto;
 }
 .coach-ava{
-  width:26px;
-  height:26px;
+  width:28px;
+  height:28px;
   border-radius:8px;
   background:var(--hint);
   color:#fff;
@@ -1418,47 +1425,45 @@ code{
   flex:0 0 auto;
   margin-top:1px;
 }
-#coach-box.warn .coach-ava{background:var(--err)}
-#coach-box.pure-idiot .coach-ava{
+#coach-box.mistake .coach-ava{background:#f97316}
+#coach-box.blunder .coach-ava{
   background:#ff1e3c;
-  box-shadow:0 0 12px rgba(255,30,60,.9);
+  box-shadow:0 0 12px rgba(255,30,60,.85);
 }
-#coach-box.genius .coach-ava{background:#f59e0b;box-shadow:0 0 10px rgba(245,158,11,.6)}
-#coach-box.good .coach-ava{background:var(--ac)}
-.coach-txt{min-width:0;font-weight:600}
-#coach-box.pure-idiot .coach-txt{
-  color:#ff2e4c;
-  font-weight:800;
-  text-shadow:0 0 12px rgba(255,30,60,.62),0 0 3px rgba(255,110,90,.45);
+#coach-box.brilliant .coach-ava{background:#14b8a6;color:#042f2e;box-shadow:0 0 10px rgba(20,184,166,.5)}
+#coach-box.genius .coach-ava{background:#f59e0b;color:#1c1917;box-shadow:0 0 10px rgba(245,158,11,.6)}
+#coach-box.good .coach-ava{background:var(--ac);color:var(--acon)}
+.coach-body{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:3px}
+.coach-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.coach-who{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
+.coach-txt{min-width:0;font-weight:600;color:var(--tx)}
+#coach-box.blunder .coach-txt{
+  color:#ff4761;
+  font-weight:700;
 }
-:root[data-theme="light"] #coach-box.pure-idiot .coach-txt{
+:root[data-theme="light"] #coach-box.blunder .coach-txt{
   color:#d90429;
-  text-shadow:0 0 10px rgba(255,30,60,.38);
 }
 .coach-tier-pill{
-  display:inline-block;
-  margin-right:6px;
-  padding:1px 7px;
+  display:inline-flex;
+  align-items:center;
+  padding:1px 8px;
   border-radius:999px;
   font-size:10.5px;
   font-weight:900;
-  letter-spacing:.05em;
+  letter-spacing:.03em;
   text-transform:uppercase;
-  vertical-align:1px;
 }
-.coach-tier-pill.idiot{
-  background:#ff1e3c;
-  color:#fff;
-  box-shadow:0 0 10px rgba(255,30,60,.85);
-}
-.coach-tier-pill.genius{
-  background:#f59e0b;
-  color:#1c1917;
-  box-shadow:0 0 8px rgba(245,158,11,.65);
-}
+.coach-tier-pill.genius{background:#f59e0b;color:#1c1917;box-shadow:0 0 8px rgba(245,158,11,.55)}
+.coach-tier-pill.brilliant{background:rgba(20,184,166,.22);color:#2dd4bf;border:1px solid rgba(20,184,166,.5)}
+.coach-tier-pill.good{background:rgba(127,166,80,.22);color:#93bd5e;border:1px solid rgba(127,166,80,.48)}
+.coach-tier-pill.mistake{background:rgba(249,115,22,.22);color:#fb923c;border:1px solid rgba(249,115,22,.5)}
+.coach-tier-pill.blunder{background:#ff1e3c;color:#fff;box-shadow:0 0 10px rgba(255,30,60,.75)}
+.coach-tier-pill.neutral{background:var(--pn2);color:var(--mu);border:1px solid var(--bd)}
+:root[data-theme="light"] .coach-tier-pill.brilliant{color:#0f766e}
+:root[data-theme="light"] .coach-tier-pill.good{color:#3f6212}
+:root[data-theme="light"] .coach-tier-pill.mistake{color:#c2410c}
 .coach-txt small{display:block;color:var(--mu);font-weight:500;font-size:11.5px;margin-top:1px}
-#coach-box.pure-idiot .coach-txt small{color:#ff8fa3;text-shadow:none}
-:root[data-theme="light"] #coach-box.pure-idiot .coach-txt small{color:#9f1239}
 #coach-box button{
   min-height:34px;
   padding:0 10px;
@@ -1797,41 +1802,76 @@ code.pgn-preview{
   overflow:hidden;
   text-overflow:ellipsis;
 }
+.rp-phase{
+  display:inline-flex;
+  align-items:center;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  background:var(--pn2);
+  color:var(--mu);
+  border:1px solid var(--bd);
+}
 .rp-badge{
   display:inline-flex;
   align-items:center;
   gap:4px;
-  padding:3px 9px;
+  padding:3px 10px;
   border-radius:999px;
   font-size:11px;
-  font-weight:800;
-  letter-spacing:.02em;
+  font-weight:900;
+  letter-spacing:.03em;
+  text-transform:uppercase;
   flex:0 0 auto;
 }
-.rp-badge.genius{background:rgba(245,158,11,.18);color:#f59e0b;border:1px solid rgba(245,158,11,.45)}
-.rp-badge.brilliant{background:rgba(20,184,166,.18);color:#14b8a6;border:1px solid rgba(20,184,166,.45)}
-.rp-badge.pureIdiot{background:rgba(255,30,60,.24);color:#ff2442;border:1.5px solid #ff1e3c;box-shadow:0 0 12px rgba(255,30,60,.6);text-shadow:0 0 8px rgba(255,36,66,.7)}
-.rp-badge.blunder{background:rgba(239,68,68,.18);color:#ef4444;border:1px solid rgba(239,68,68,.45)}
-.rp-badge.badTrade{background:rgba(249,115,22,.18);color:#f97316;border:1px solid rgba(249,115,22,.45)}
-.rp-badge.fairTrade{background:rgba(34,197,94,.16);color:#22c55e;border:1px solid rgba(34,197,94,.4)}
-.rp-badge.quiet{background:var(--pn2);color:var(--mu);border:1px solid var(--bd)}
-.rp-msg{
-  font-size:12.5px;
-  line-height:1.38;
-  font-weight:600;
-  padding:8px 10px;
+.rp-badge.genius{background:rgba(245,158,11,.2);color:#f59e0b;border:1px solid rgba(245,158,11,.55);box-shadow:0 0 10px rgba(245,158,11,.25)}
+.rp-badge.brilliant{background:rgba(20,184,166,.2);color:#14b8a6;border:1px solid rgba(20,184,166,.5)}
+.rp-badge.good{background:rgba(34,197,94,.16);color:#22c55e;border:1px solid rgba(34,197,94,.42)}
+.rp-badge.mistake{background:rgba(249,115,22,.18);color:#f97316;border:1px solid rgba(249,115,22,.48)}
+.rp-badge.blunder{background:rgba(255,30,60,.22);color:#ff2442;border:1.5px solid #ff1e3c;box-shadow:0 0 10px rgba(255,30,60,.45)}
+.rp-badge.start{background:var(--pn2);color:var(--mu);border:1px solid var(--bd)}
+.rp-comm-box{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:9px 11px;
   border-radius:10px;
   background:var(--pn2);
-  border-left:3.5px solid var(--bd);
+  border-left:4px solid var(--bd);
 }
-.rp-msg.genius{border-left-color:#f59e0b;background:rgba(245,158,11,.11)}
-.rp-msg.brilliant{border-left-color:#14b8a6;background:rgba(20,184,166,.11)}
-.rp-msg.pureIdiot{border-left:4px solid #ff1e3c;background:linear-gradient(135deg,rgba(255,30,60,.24),rgba(255,80,0,.15));color:#ff2e4c;font-weight:800;box-shadow:0 0 16px rgba(255,30,60,.34);text-shadow:0 0 10px rgba(255,30,60,.52)}
-:root[data-theme="light"] .rp-msg.pureIdiot{color:#d90429;text-shadow:0 0 8px rgba(255,30,60,.32)}
-.rp-msg.blunder{border-left-color:#ef4444;background:rgba(239,68,68,.12)}
-.rp-msg.badTrade{border-left-color:#f97316;background:rgba(249,115,22,.11)}
-.rp-msg.fairTrade{border-left-color:#22c55e;background:rgba(34,197,94,.1)}
-.rp-msg.quiet{color:var(--mu);font-weight:500;font-size:12px}
+.rp-comm-box.genius{border-left-color:#f59e0b;background:rgba(245,158,11,.11)}
+.rp-comm-box.brilliant{border-left-color:#14b8a6;background:rgba(20,184,166,.11)}
+.rp-comm-box.good{border-left-color:#22c55e;background:rgba(34,197,94,.09)}
+.rp-comm-box.mistake{border-left-color:#f97316;background:rgba(249,115,22,.11)}
+.rp-comm-box.blunder{border-left-color:#ff1e3c;background:linear-gradient(135deg,rgba(255,30,60,.2),rgba(239,68,68,.11));box-shadow:0 0 14px rgba(255,30,60,.22)}
+.rp-comm-hdr{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--mu);
+}
+.rp-comm-dot{width:7px;height:7px;border-radius:50%;background:var(--hint);flex:0 0 auto}
+.rp-comm-box.genius .rp-comm-dot{background:#f59e0b}
+.rp-comm-box.brilliant .rp-comm-dot{background:#14b8a6}
+.rp-comm-box.good .rp-comm-dot{background:#22c55e}
+.rp-comm-box.mistake .rp-comm-dot{background:#f97316}
+.rp-comm-box.blunder .rp-comm-dot{background:#ff1e3c}
+.rp-msg{
+  font-size:12.5px;
+  line-height:1.42;
+  font-weight:600;
+  color:var(--tx);
+}
+.rp-comm-box.blunder .rp-msg{color:#ff4761;font-weight:700}
+:root[data-theme="light"] .rp-comm-box.blunder .rp-msg{color:#d90429}
+.rp-comm-box.start .rp-msg{color:var(--mu);font-weight:500;font-size:12px}
 .rp-pills{
   display:flex;
   align-items:center;
@@ -1870,6 +1910,199 @@ code.pgn-preview{
   padding:0 11px;
   font-size:12px;
 }
+.rp-sub-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.rp-imp-tag{
+  font-size:10.5px;
+  font-weight:800;
+  color:var(--hint);
+  background:rgba(75,155,255,.14);
+  border:1px solid rgba(75,155,255,.35);
+  border-radius:999px;
+  padding:2px 8px;
+}
+.rp-an-btn{
+  min-height:28px!important;
+  padding:0 10px!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  border-radius:999px!important;
+}
+.m-san.rp-clk{cursor:pointer;transition:background .12s,border-color .12s}
+.m-san.rp-clk:active{transform:scale(.98)}
+.m-san.rp-cur{
+  background:var(--ac-soft)!important;
+  border-color:var(--ac)!important;
+  color:var(--tx)!important;
+  box-shadow:inset 0 0 0 1px var(--ac);
+}
+
+/* Import Game & Game Analysis Modals */
+.modal-card.imp-card,.modal-card.an-card{
+  width:min(480px,100%);
+  max-height:calc(100dvh - 24px);
+  text-align:left;
+  gap:10px;
+}
+.imp-tabs{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  width:100%;
+}
+.imp-tabs button{min-height:40px;font-size:13px;font-weight:700;border-radius:10px}
+.imp-textarea{
+  width:100%;
+  min-height:132px;
+  max-height:220px;
+  resize:vertical;
+  padding:10px 11px;
+  border-radius:12px;
+  border:1px solid var(--bd);
+  background:var(--pn2);
+  color:var(--tx);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:12px;
+  line-height:1.45;
+  box-sizing:border-box;
+}
+.imp-textarea:focus{outline:none;border-color:var(--ac)}
+.imp-file-box{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:18px 12px;
+  border-radius:12px;
+  border:1.5px dashed var(--bd);
+  background:var(--pn2);
+  text-align:center;
+}
+.imp-file-name{
+  font-size:12px;
+  font-weight:700;
+  color:var(--ac);
+  word-break:break-word;
+}
+.imp-fmt{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  align-self:flex-start;
+  font-size:11px;
+  font-weight:800;
+  padding:3px 9px;
+  border-radius:999px;
+  background:var(--ac-soft);
+  color:var(--ac);
+  border:1px solid var(--ac-ring);
+}
+.imp-err{
+  width:100%;
+  padding:9px 11px;
+  border-radius:10px;
+  background:rgba(239,68,68,.13);
+  border:1px solid rgba(239,68,68,.45);
+  color:var(--err);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.38;
+  box-sizing:border-box;
+}
+.imp-acts{
+  display:grid;
+  grid-template-columns:1.2fr 1fr 1fr;
+  gap:7px;
+  width:100%;
+}
+.imp-acts button{min-height:42px;font-size:12.5px;font-weight:700;border-radius:10px;padding:0 8px}
+@media (max-width:380px){
+  .imp-acts{grid-template-columns:1fr 1fr}
+  .imp-acts button.pri{grid-column:1 / -1}
+}
+.an-meta{
+  background:var(--pn2);
+  border:1px solid var(--bd);
+  border-radius:12px;
+  padding:10px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.an-res{font-size:14px;font-weight:800;color:var(--tx)}
+.an-sub{font-size:12px;color:var(--mu);font-weight:600}
+.an-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+}
+.an-stat{
+  background:var(--pn2);
+  border:1px solid var(--bd);
+  border-radius:10px;
+  padding:8px 4px;
+  text-align:center;
+  font-size:10.5px;
+  color:var(--mu);
+  font-weight:700;
+}
+.an-stat b{display:block;font-size:17px;color:var(--tx);margin-bottom:2px;font-variant-numeric:tabular-nums}
+.an-stat.inacc b{color:#eab308}
+.an-stat.mist b{color:#f97316}
+.an-stat.blun b{color:#ff2442}
+.an-stat.good b{color:#22c55e}
+.an-prog{display:flex;flex-direction:column;gap:6px;padding:12px 0}
+.an-list{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  max-height:260px;
+  overflow-y:auto;
+  padding-right:2px;
+}
+.an-item{
+  width:100%;
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:9px 10px;
+  border-radius:11px;
+  background:var(--pn2);
+  border:1px solid var(--bd);
+  white-space:normal;
+  height:auto;
+  align-items:flex-start;
+}
+.an-item-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.an-mv{font-size:12.5px;font-weight:800;color:var(--tx)}
+.an-badge{
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  padding:2px 7px;
+  border-radius:999px;
+}
+.an-badge.inaccuracy{background:rgba(234,179,8,.18);color:#eab308;border:1px solid rgba(234,179,8,.45)}
+.an-badge.mistake{background:rgba(249,115,22,.18);color:#f97316;border:1px solid rgba(249,115,22,.48)}
+.an-badge.blunder{background:rgba(255,30,60,.2);color:#ff2442;border:1px solid #ff1e3c}
+.an-why{font-size:11.5px;color:var(--mu);line-height:1.35;font-weight:500}
+.an-best{font-size:11.5px;color:var(--ac);font-weight:700}
+.an-note{font-size:11px;color:var(--mu);line-height:1.35}
 :root[data-ui="compact"] #replay-panel{padding:7px 9px;gap:6px}
 :root[data-ui="compact"] .rp-nav button{min-height:36px;font-size:12px}
 
@@ -2049,6 +2282,15 @@ code.pgn-preview{
   <div id="pgn-modal" class="modal-card" role="dialog" aria-label="Export PGN Format"></div>
 </div>
 
+<div id="import-bg" class="modal-bg" hidden>
+  <div id="import-modal" class="modal-card imp-card" role="dialog" aria-label="Import Game"></div>
+</div>
+<input id="import-pgn-file" type="file" accept=".pgn,.txt,text/plain" hidden>
+
+<div id="analysis-bg" class="modal-bg" hidden>
+  <div id="analysis-modal" class="modal-card an-card" role="dialog" aria-label="Game Analysis"></div>
+</div>
+
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <audio id="aud-sfx" preload="auto" playsinline></audio>
 
@@ -2199,14 +2441,16 @@ const I18N={
     mateSub:"{winner} wins by checkmate.",mateWinSub:"You defeated {bot} as {winner}!",mateLoseSub:"{bot} won by checkmate.",
     sbKingCapSub:"{winner} captured the enemy King!",sbNoMovesSub:"{winner} wins — opponent has no moves.",
     restartGame:"Restart Game",changeBotColor:"Change Bot / Color",viewBoard:"View Board",
-    replayMatch:"Replay Match",replayTitle:"Replay Analyzer",replayExit:"Exit",
+    replayMatch:"Replay Match",replayTitle:"Replay Commentary",replayExit:"Exit",
     replayPlay:"Play",replayPause:"Pause",replayNextNotable:"Next Key",
     replayStartPos:"Start Position",replayMoveLabel:"Move {n}/{tot}",
-    replayQuiet:"Quiet Move",replayQuietNote:"Quiet development move — skipped by Smart Analyzer.",
-    replayNoNotable:"No sharp blunders or sacrifices detected — solid game!",
-    replayNotableCount:"{count} key moments",
-    replayGeniusBadge:"Genius Gambit",replayBrilliantBadge:"Brilliant",replayPureIdiotBadge:"PURE IDIOT",
-    replayBlunderBadge:"Blunder",replayBadTradeBadge:"Bad Trade (-1)",replayFairTradeBadge:"Fair Trade",
+    replayCommentatorLbl:"Match Commentator",
+    replayPhaseOpening:"Opening",replayPhaseMiddlegame:"Middlegame",replayPhaseEndgame:"Endgame",replayPhaseEvent:"Match Event",
+    replayStartNote:"Kickoff position — step forward or press Play for live Match Commentator play-by-play.",
+    replayNoNotable:"Clean match with zero sharp swings — step through to follow the commentary.",
+    replayNotableCount:"{count} key turning points",
+    replayGeniusBadge:"Genius",replayBrilliantBadge:"Brilliant",replayGoodBadge:"Good Move",
+    replayMistakeBadge:"Mistake",replayBlunderBadge:"Blunder",
     moveHistoryTitle:"Move History & Coaching",lastMove:"Last Move",
     noMovesYet:"No moves played yet. Tap or drag a piece to start.",
     copyFen:"Copy FEN",copyPgn:"Copy PGN",copied:"{label} copied",
@@ -2215,6 +2459,39 @@ const I18N={
     pgnClassicTitle:"Classic",pgnClassicSub:"Standard algebraic (e.g., Rg1, Nf3)",
     pgnModernTitle:"Modern",pgnModernSub:"Destination-first (e.g., g1(Rook), f3(Knight))",
     pgnCopyBtn:"Copy PGN",pgnPreviewLbl:"Preview",
+    importGame:"Import Game",importTitle:"Import Game / Analyze Replay",
+    importSub:"Paste Classic or Modern PGN text, or load a .pgn file to reconstruct and replay the full match.",
+    importTabPaste:"Paste PGN",importTabFile:"Import File",
+    importPlaceholder:"Paste Classic (e.g. 1. e4 e5 2. Nf3 Nc6) or Modern (e.g. 1. c4(Pawn) f6(Knight)) PGN here…",
+    importPickFile:"Choose .pgn File",importFileHint:"Select a .pgn or .txt game file from your device storage.",
+    importFileLoaded:"Loaded file: {name}",importClearBtn:"Clear Text",importSubmitBtn:"Import Game",
+    importDetectedClassic:"Detected: Classic PGN",importDetectedModern:"Detected: Modern PGN",
+    importBadgeClassic:"Imported · Classic PGN",importBadgeModern:"Imported · Modern PGN",
+    importErrEmpty:"Please paste PGN text or select a .pgn file first.",
+    importErrNoMoves:"No chess moves were found in the PGN text.",
+    importErrFileRead:"Could not read the selected file.",
+    importErrFen:"Invalid or unreconstructable starting FEN position.",
+    importErrToken:"Move {move} ({side}): Unrecognized notation “{tok}”.",
+    importErrIllegal:"Move {move} ({side}): “{tok}” is not a legal move in this position.",
+    importErrAmbiguous:"Move {move} ({side}): “{tok}” is ambiguous ({cands}). Cannot determine the source square.",
+    importErrPromo:"Move {move} ({side}): “{tok}” requires a promotion piece (e.g. =Queen or =Q).",
+    importErrMixed:"Move {move} ({side}): Mixed or unrecognized move token “{tok}”.",
+    importSuccess:"Imported {n} moves ({fmt})",
+    importGameSub:"Import a Classic or Modern .pgn game and inspect it in Replay",
+    anBtn:"Game Analysis",anTitle:"Game Analysis",
+    anRunning:"Analyzing move {cur}/{tot} with Rookie Engine…",
+    anResultLbl:"Result",anTotalMoves:"{moves} moves ({plies} plies)",
+    anGood:"Good",anInacc:"Inaccurate",anMistake:"Mistake",anBlunder:"Blunder",
+    anNoIssues:"No inaccuracies, mistakes, or blunders detected at this search depth.",
+    anBetter:"Better: {mv}",
+    anWhyMate:"Allows a forced checkmate for the opponent.",
+    anWhyDrop:"Drops evaluation by ~{pts} pts ({cp} cp).",
+    anWhyMissed:"Missed a much stronger continuation (~{pts} pts swing).",
+    anWhyCap:"Leaves a {tgt} vulnerable to {atk}.",
+    anWhyChk:"Allows a forcing check that gains strong initiative.",
+    anTapJump:"Tap any move below to jump directly to that position in Replay.",
+    anEngineNote:"Powered by Rookie Chess’s built-in alpha-beta engine (depth 2). Tap Close to continue replaying.",
+    anClose:"Close",anUnfinished:"In progress",anWhiteWon:"White wins",anBlackWon:"Black wins",anDraw:"Draw",
     heroSub:"{dn} of {tot} lesson steps · {sc}/3 Today’s Dailies · Rating {r}",
     yourStats:"Your Statistics",puzzleRating:"Puzzle Rating",dailyStreak:"Daily Streak",accuracy:"Accuracy",botWdl:"Bot W / D / L",
     dailyPuzzles:"Daily Puzzles · {day} ({sc}/3)",playLv:"Play Lv.{lvl}",lockedToday:"Locked Today",
@@ -2250,238 +2527,55 @@ const I18N={
     exCenter:" Claims the centre.",exDev:" Develops a piece.",
     exNoteStart:" Notation “{san}”: ",exNoteCastle:"castling.",exNotePawnCap:"pawn capture",exNotePawnMove:"pawn move",
     exNoteCap:", x = capture",exNoteChk:", + = check",exNoteMate:", # = checkmate",
-    coachArrowHint:"Red arrow shows an enemy threat to your piece",
-    coachTakeBack:"Take back move?",coachContinue:"Continue anyway",
-    coachChecking:"Hold on, checking your last move…",
+    coachChecking:"Analyzing your move…",
     coachWelcome:[
-      "Hey there! I’m Coach Gemini. Play naturally — I’ll give you a heads-up whenever one of your pieces is in danger.",
-      "Welcome to the board! Make your opening move whenever you’re ready, and I’ll watch your back.",
-      "Glad to spar with you! Play at your own pace — I’ll pipe up if a tactic or threat appears.",
-      "Ready for a friendly coaching match? Let’s focus on center control, piece safety, and fun tactics!",
-      "Let’s play! Don’t stress about perfection — I’ll alert you right away if you walk into a trap."
+      "Hey! I'm Coach Gemini — no hand-holding, no spoilers. Make your move and let's see your chess instincts!",
+      "Welcome to the live board! I'm rating every move in real time — zero threat spoilers, all brainpower.",
+      "Ready to spar? I'll roast the blunders and hype the brilliance, but spotting danger is all on you!",
+      "Board is live! Play your style — Coach Gemini will react to every move without spoiling tactics.",
+      "Let's roll! Think sharp, trust your calculation, and let's see what grade your moves earn."
     ],
     coachReady:[
-      "Coach Gemini is ready to play alongside you. Take your time!",
-      "Your move whenever you’re ready — let’s build a solid position together.",
-      "All set! Remember: control the center and keep your pieces defended."
-    ],
-    coachOpenCenter:[
-      "Nice central push! Claiming space in the middle gives your pieces room to breathe.",
-      "Great opening instinct — fighting for the center early sets up everything else.",
-      "Classic choice! That pawn immediately challenges central squares and opens diagonals.",
-      "Solid start! Controlling the center helps your bishops and knights enter the game fast.",
-      "Love the central presence! Now let’s get your minor pieces into the action."
-    ],
-    coachOpenDev:[
-      "Smooth development! Getting knights and bishops off the back rank early pays off.",
-      "Great piece activity — developing toward the center makes your army work together.",
-      "Textbook opening move! Bringing out another defender keeps your position healthy.",
-      "Nice tempo! Active pieces create way more tactical chances later on.",
-      "Well played! Every developed piece brings you closer to castling safely."
-    ],
-    coachOpenCastle:[
-      "Awesome castling! Your King is tucked safely away and your Rook enters the game.",
-      "Smart priority — king safety first! Now your rooks can start connecting.",
-      "Clean castle! That shields your King from early central attacks.",
-      "Great timing on the castle! Your position feels super secure now.",
-      "King safely sheltered! You’re free to launch an attack without worrying about the center."
-    ],
-    coachOpenQueenEarly:[
-      "Careful bringing the Queen out so early — enemy minor pieces might chase her around for free tempo!",
-      "She’s strong, alright! Just watch out so your Queen doesn’t become an easy target in the opening.",
-      "Bold Queen move! Make sure she has safe retreat squares before pushing deeper.",
-      "Early Queen adventures can get tricky — keep developing your knights and bishops to back her up."
-    ],
-    coachCheckWarn:[
-      "Check! Your King is under attack right now — protect it or step to a safe square.",
-      "Heads up — you’re in check! Block, capture the attacker, or move your King to safety.",
-      "Watch your King! Check has been called, so answer the threat before anything else.",
-      "King in danger! Check your three escapes: capture the checker, block the line, or sidestep.",
-      "Alert — that’s check! Take a breath and find the safest way out for your King.",
-      "Your King is targeted right now! Handle the check first so you stay in control."
-    ],
-    coachThreat:[
-      "Careful! Your {tgt} is being targeted by your opponent’s {atk}. Double-check before you move.",
-      "Heads up — their {atk} has its sights on your {tgt}. Guard it or move it out of harm’s way!",
-      "Quick warning: your {tgt} is under pressure from that {atk}. Make sure it’s protected.",
-      "Watch out! That {atk} is eyeing your {tgt}. Can you defend it or counterattack?",
-      "Spot the danger: their {atk} is threatening your {tgt}. Check your defenders first!",
-      "Careful here — your {tgt} could be captured by their {atk} if left unguarded."
-    ],
-    coachCaptured:[
-      "I just captured your {cap}. No worries — look for a solid counterplay!",
-      "Got your {cap} there! Don’t sweat it, focus on activating your remaining pieces.",
-      "That {cap} came off the board. Scan for weaknesses in my camp to strike back!",
-      "I picked off your {cap} — stay calm and look for your strongest reply.",
-      "Your {cap} is captured, but there’s plenty of chess left. Look for open lines!",
-      "Nice exchange for me on that {cap} — now see where you can create pressure."
-    ],
-    coachMoved:[
-      "My move is in. Take a moment to check your pieces are safe before moving!",
-      "Over to you! Scan the board for any new threats or open targets.",
-      "Your turn! Ask yourself what my last move was trying to do before you reply.",
-      "Done! Look at the whole board — are all your key pieces still defended?",
-      "Your go! Check if my pieces left anything behind that you can pressure.",
-      "Moved! Keep thinking about king safety and which of your pieces wants a better square.",
-      "Back to you! Look for candidate moves: checks, captures, and improving moves."
-    ],
-    coachBlunderCap:[
-      "Whoa, careful! That move leaves your {tgt} open to be captured for free by their {atk}.",
-      "Hold on — check that {tgt}! Moving there lets their {atk} scoop it up uncontested.",
-      "Wait a second! Their {atk} can snag your {tgt} next turn. Want to rethink that one?",
-      "Oops, easy to miss — your {tgt} becomes a free target for their {atk} after this.",
-      "Careful! That leaves your {tgt} hanging in front of their {atk}.",
-      "Pause and check! Their {atk} is ready to capture your {tgt} right away."
-    ],
-    coachBlunderCheck:[
-      "Hold up! That opens up your King’s safety — your opponent can deliver check and seize the initiative.",
-      "Careful around your King! That square leaves an opening for a nasty check.",
-      "Wait! Watch those diagonals and files — that exposes your King to an immediate check.",
-      "Easy slip! Your King gets uncomfortable after that move because a check is waiting.",
-      "Heads up on king safety — opponent has a sharp check ready that puts you on the back foot.",
-      "Watch out! Leaving that line open lets your opponent attack your King with tempo."
-    ],
-    coachBlunderPos:[
-      "Watch out, that move looks risky — your opponent has a strong counterattack waiting.",
-      "Hmm, hold on! That gives away too much initiative — there’s a cleaner, safer option.",
-      "Careful! That weakens a key square and invites a tough reply.",
-      "Wait a moment — opponent can punish that move tactically. Want another look?",
-      "Risky choice! Look closely at the red arrow to see the counterplay you’re allowing.",
-      "Hold up! You had a much stronger continuation available — let’s check before committing."
-    ],
-    coachGoodCheck:[
-      "Nice! A sharp check that puts real pressure on their King.",
-      "Boom — check! Forcing the King to react keeps you in the driver’s seat.",
-      "Great check! Always look for forcing moves that limit your opponent’s choices.",
-      "Clean check! That disrupts their coordination nicely.",
-      "Sharp! Keeping the enemy King uncomfortable is great attacking chess.",
-      "Well spotted! That check gains momentum right away."
-    ],
-    coachGoodCap:[
-      "Clean trade! Your position stays solid and well defended.",
-      "Nice capture! You scooped up material without hurting your safety.",
-      "Sharp capture! Removing an active defender makes your plan much smoother.",
-      "Well taken! That shifts the material balance in your favor.",
-      "Crisp capture — good eye for undefended or favorable trades!",
-      "Smart exchange! Now keep the pressure on."
-    ],
-    coachGoodBest:[
-      "Great move! Your pieces look active and well protected.",
-      "Spot on! That’s right up there with the strongest move on the board.",
-      "Awesome find! Everything is working in harmony.",
-      "Really strong move! You’re controlling key squares effortlessly.",
-      "Brilliant sense of the position — keep that flow going!",
-      "Top-notch choice! Your piece coordination looks super clean.",
-      "Impressive move! You didn’t give up a single inch there."
-    ],
-    coachGoodSolid:[
-      "Solid choice — safe and steady for your next plan!",
-      "Nice steady move! Keeps everything protected while improving your setup.",
-      "Good practical decision — no weaknesses left behind.",
-      "Clean and disciplined! Slowly tightening your grip on the board.",
-      "Safe and smart! Sometimes the quietest move is the strongest.",
-      "Steady progress! Your structure looks really sturdy.",
-      "I like it — keeps your options wide open for the next phase."
-    ],
-    coachGoodPromo:[
-      "Promotion! Turning a humble pawn into a powerhouse — huge payoff!",
-      "Welcome to the back rank! That promotion completely transforms the game!",
-      "Pawn promoted! Nothing beats watching a pawn march all the way home."
+      "Coach Gemini is live! Make your move whenever you're ready.",
+      "Clock's ticking in spirit — drop a move and get the live verdict.",
+      "All set! Surprise me with something spicy."
     ],
     coachMateWin:[
-      "Awesome job! You found the checkmate!",
-      "Checkmate! What a clean finish — well deserved victory!",
-      "Boom, checkmate! Your tactics and patience really paid off!",
-      "Victory by checkmate! Ready for an even tougher challenge?",
-      "Beautiful finish! You trapped the King with nowhere left to run."
+      "CHECKMATE! Absolute cinema — you closed that out like a boss!",
+      "Game, set, checkmate! Pure clinical finishing right there!",
+      "BOOM! Checkmate on the board — take a bow!",
+      "Lights out! That King had zero squares left to breathe.",
+      "What a finish! Checkmate delivered cleanly!"
     ],
     coachMateLose:[
-      "Checkmate! All good — let’s play another one and get even sharper.",
-      "Checkmate this round! Every tough game teaches us something new — rematch?",
-      "Gotcha with checkmate! Shake it off, check the moves, and let’s run it back.",
-      "That’s mate! Don’t worry, spotting those patterns gets easier every single game.",
-      "Checkmate! Good fight — let’s start a fresh board whenever you’re ready."
+      "And that's checkmate! Brush it off and run it back!",
+      "Checkmate this round — every rough game sharpens the radar. Rematch?",
+      "Caught by checkmate! Jump into Replay to hear the full breakdown.",
+      "GG! Checkmate landed — hit Restart whenever you're ready for revenge.",
+      "Tough checkmate finish! Shake it off and go again!"
     ],
     coachDraw:[
-      "It’s a draw! That was a well-fought game.",
-      "Honors even — a hard-earned draw from both sides!",
-      "Draw on the board! Solid defense and balanced play.",
-      "Game ends in a draw — super close battle!"
+      "Honors even — a hard-earned draw!",
+      "It's a draw! Neither side gave an inch at the end.",
+      "Deadlock on the board — solid battle!",
+      "Draw! That one stayed balanced right down to the wire."
     ],
     coachUndone:[
-      "Move undone! Let’s find a safer option.",
-      "Fresh second look! Take your time and spot a stronger square.",
-      "Taken back! Good habit checking alternatives before committing.",
-      "Rewound! Look around for checks, captures, or better defense.",
-      "Back one step — let’s see what else the position offers!"
+      "Rewound! Fresh chance to cook up something stronger.",
+      "Step taken back — let's see what else you spot.",
+      "Undo logged! Take a breath and pick your next idea.",
+      "Back one step — new plan incoming!"
     ],
-    coachContinueMsg:[
-      "Got it, let’s keep playing from there!",
-      "Fair enough — trusting your gut! Let’s see how it plays out.",
-      "Bold call! I respect sticking with your plan — my turn!",
-      "Alright, pushing forward! Let’s watch how the position unfolds.",
-      "No problem, game on! Here comes my reply."
-    ],
-    coachHintThreat:[
-      "Heads up, your {tgt} is targeted by their {atk}! Take a look at the {piece} I highlighted.",
-      "Careful — their {atk} threatens your {tgt}. Check the highlighted {piece} for a solid fix!",
-      "Watch your {tgt} against their {atk}! Look at the {piece} I marked to deal with it.",
-      "Danger on your {tgt} from that {atk} — see how the highlighted {piece} can help!"
-    ],
-    coachHintCastle:[
-      "Hint: Time to tuck your King away! Consider castling for better safety.",
-      "Hint: Protecting your King is top priority — castling looks awesome right now!",
-      "Hint: Look at your King — castling connects your rooks and secures your camp."
-    ],
-    coachHintCap:[
-      "Hint: Check out the {piece} I highlighted — there’s an unguarded target in reach!",
-      "Hint: Keep an eye on that highlighted {piece} — it can win material cleanly!",
-      "Hint: Look closely at the {piece} I marked — a juicy capture is waiting!"
-    ],
-    coachHintCheck:[
-      "Hint: Take a look at the {piece} I highlighted — it can put real pressure on their King!",
-      "Hint: See what the highlighted {piece} can do — a sharp check is right there!",
-      "Hint: Check the {piece} I marked — forcing the enemy King to move helps your attack!"
-    ],
-    coachHintActive:[
-      "Hint: Check out the {piece} I highlighted — moving it helps activate your position.",
-      "Hint: Look at the highlighted {piece} — bringing it into a better square boosts your control!",
-      "Hint: Try finding a stronger home for the {piece} I marked!"
-    ],
-    coachTierIdiot:"PURE IDIOT",
-    coachTierGenius:"PURE GENIUS",
-    coachPureIdiot:[
-      "Whoa — PURE IDIOT alert! Moving your {piece} to {to} literally gifts their {atk} a free feast from {punFrom}!",
-      "What on earth was that?! Putting your {piece} on {to} hands the game straight over to their {atk}!",
-      "Catastrophic brain-fart! That {piece} to {to} walks right into disaster — hit Undo before I cry!",
-      "Zero survival instincts! You just hung everything on a silver platter for their {atk}!",
-      "Hold everything!! Moving {piece} to {to} is an absolute disaster — opponent wins on the spot!"
-    ],
-    coachBlunderSpecific:[
-      "Careful! Moving your {piece} to {to} means their {atk} can snatch it cleanly {dir} from {punFrom}!",
-      "Wait! Putting your {piece} on {to} leaves it wide open for their {atk} attacking {dir} ({punFrom}).",
-      "Heads up — that {piece} on {to} is right in the crosshairs of their {atk} {dir} from {punFrom}!",
-      "Hold on! Check that line {dir}: their {atk} on {punFrom} is salivating over your {tgt} on {punTo}!"
-    ],
-    coachDelayedTrap:[
-      "Pure Genius! You intentionally placed your {piece} on {sq} as a bait sacrifice, then sprung a brutal counter-trap!",
-      "Grandmaster vision! Dropping your {piece} on {sq} lured their pieces right into your hidden counter-strike!",
-      "Pure Genius!! That calculated {piece} sacrifice on {sq} shattered their defense completely!"
-    ],
-    coachGoodBrilliant:[
-      "FILTHY tactic!! Putting your {piece} on {to} creates unstoppable double threats — pure chess artistry!",
-      "Brilliant find! That sneaky {piece} move to {to} bends the whole board in your favor!",
-      "Cold-blooded brilliance! Your {piece} jumps into {to} with lethal tactical energy!"
-    ],
-    coachMissedWin:[
-      "Ouch — you just walked past a knockout blow! There was a devastating winning shot right on the board.",
-      "Missed opportunity! Check again — you had a crushing tactical strike ready instead of that quiet move.",
-      "So close! You had a forced winning sequence staring you in the face — want to rewind and find it?"
-    ],
-    coachGambit:[
-      "Spicy gambit! Trading a little material for blazing initiative — I love the fearless spirit!",
-      "Bold gambit! Giving up material for open lines and rapid development — now keep attacking!"
-    ]
+    coachHintCastle:"Hint: Take a look around your King — castling might be an option.",
+    coachHintCap:"Hint: Check the highlighted piece for active tactical energy.",
+    coachHintCheck:"Hint: The highlighted piece has forcing potential.",
+    coachHintActive:"Hint: Look at the highlighted piece — see what squares it can jump into!",
+    coachTierGenius:"Genius",
+    coachTierBrilliant:"Brilliant",
+    coachTierGood:"Good Move",
+    coachTierMistake:"Mistake",
+    coachTierBlunder:"Blunder",
+    coachTierNeutral:"Neutral"
   },
   id:{
     options:"Opsi",mute:"Matikan suara",unmute:"Nyalakan suara",
@@ -2534,14 +2628,16 @@ const I18N={
     mateSub:"{winner} menang lewat skakmat.",mateWinSub:"Kamu mengalahkan {bot} sebagai {winner}!",mateLoseSub:"{bot} menang lewat skakmat.",
     sbKingCapSub:"{winner} berhasil menangkap Raja lawan!",sbNoMovesSub:"{winner} menang — lawan kehabisan langkah.",
     restartGame:"Main Lagi",changeBotColor:"Ganti Bot / Warna",viewBoard:"Lihat Papan",
-    replayMatch:"Tayang Ulang",replayTitle:"Analisis Replay",replayExit:"Keluar",
+    replayMatch:"Tayang Ulang",replayTitle:"Komentar Replay",replayExit:"Keluar",
     replayPlay:"Putar",replayPause:"Jeda",replayNextNotable:"Momen Penting",
     replayStartPos:"Posisi Awal",replayMoveLabel:"Langkah {n}/{tot}",
-    replayQuiet:"Langkah Biasa",replayQuietNote:"Langkah biasa tanpa tangkapan atau taktik — dilewati Smart Analyzer.",
-    replayNoNotable:"Permainan rapi tanpa blunder besar atau pengorbanan!",
+    replayCommentatorLbl:"Match Commentator",
+    replayPhaseOpening:"Opening",replayPhaseMiddlegame:"Middlegame",replayPhaseEndgame:"Endgame",replayPhaseEvent:"Match Event",
+    replayStartNote:"Posisi pembuka — geser ke depan atau tekan Putar untuk komentar kronologis dari Match Commentator.",
+    replayNoNotable:"Pertandingan rapi tanpa ayunan ekstrem — telusuri tiap langkah untuk ikuti komentar pertandingan.",
     replayNotableCount:"{count} momen penting",
-    replayGeniusBadge:"Jenius / Gambit",replayBrilliantBadge:"Brilian",replayPureIdiotBadge:"PURE IDIOT",
-    replayBlunderBadge:"Blunder",replayBadTradeBadge:"Tukar Rugi (-1)",replayFairTradeBadge:"Tukar Adil",
+    replayGeniusBadge:"Genius",replayBrilliantBadge:"Brilliant",replayGoodBadge:"Good Move",
+    replayMistakeBadge:"Mistake",replayBlunderBadge:"Blunder",
     moveHistoryTitle:"Riwayat Langkah & Pelatih",lastMove:"Langkah Terakhir",
     noMovesYet:"Belum ada langkah. Ketuk atau geser bidak untuk mulai.",
     copyFen:"Salin FEN",copyPgn:"Salin PGN",copied:"{label} disalin",
@@ -2550,6 +2646,39 @@ const I18N={
     pgnClassicTitle:"Klasik",pgnClassicSub:"Aljabar standar (mis. Rg1, Nf3)",
     pgnModernTitle:"Modern",pgnModernSub:"Kotak tujuan + nama bidak (mis. g1(Rook), f3(Knight))",
     pgnCopyBtn:"Salin PGN",pgnPreviewLbl:"Pratinjau",
+    importGame:"Impor Game",importTitle:"Impor Game / Analisis Replay",
+    importSub:"Tempel teks PGN Klasik atau Modern, atau pilih file .pgn untuk direkonstruksi dan diputar ulang.",
+    importTabPaste:"Tempel PGN",importTabFile:"Impor File",
+    importPlaceholder:"Tempel PGN Klasik (mis. 1. e4 e5 2. Nf3 Nc6) atau Modern (mis. 1. c4(Pawn) f6(Knight)) di sini…",
+    importPickFile:"Pilih File .pgn",importFileHint:"Pilih file .pgn atau .txt dari penyimpanan perangkat.",
+    importFileLoaded:"File dimuat: {name}",importClearBtn:"Hapus Teks",importSubmitBtn:"Impor Game",
+    importDetectedClassic:"Terdeteksi: PGN Klasik",importDetectedModern:"Terdeteksi: PGN Modern",
+    importBadgeClassic:"Impor · PGN Klasik",importBadgeModern:"Impor · PGN Modern",
+    importErrEmpty:"Silakan tempel teks PGN atau pilih file .pgn terlebih dahulu.",
+    importErrNoMoves:"Tidak ada langkah catur yang ditemukan di teks PGN.",
+    importErrFileRead:"Gagal membaca file yang dipilih.",
+    importErrFen:"Posisi awal FEN tidak valid atau tidak dapat direkonstruksi.",
+    importErrToken:"Langkah {move} ({side}): Notasi tidak dikenali “{tok}”.",
+    importErrIllegal:"Langkah {move} ({side}): “{tok}” bukan langkah legal di posisi ini.",
+    importErrAmbiguous:"Langkah {move} ({side}): “{tok}” ambigu ({cands}). Petak asal tidak dapat dipastikan.",
+    importErrPromo:"Langkah {move} ({side}): “{tok}” membutuhkan bidak promosi (mis. =Queen atau =Q).",
+    importErrMixed:"Langkah {move} ({side}): Token campuran atau tidak dikenali “{tok}”.",
+    importSuccess:"{n} langkah diimpor ({fmt})",
+    importGameSub:"Impor game .pgn Klasik atau Modern lalu putar ulang di Replay",
+    anBtn:"Analisis Game",anTitle:"Analisis Game",
+    anRunning:"Menganalisis langkah {cur}/{tot} dengan Engine Rookie…",
+    anResultLbl:"Hasil",anTotalMoves:"{moves} langkah ({plies} ply)",
+    anGood:"Bagus",anInacc:"Kurang Akurat",anMistake:"Kesalahan",anBlunder:"Blunder",
+    anNoIssues:"Tidak ada langkah kurang akurat, kesalahan, atau blunder terdeteksi pada kedalaman pencarian ini.",
+    anBetter:"Lebih baik: {mv}",
+    anWhyMate:"Memungkinkan skakmat paksa bagi lawan.",
+    anWhyDrop:"Evaluasi turun sekitar ~{pts} poin ({cp} cp).",
+    anWhyMissed:"Melewatkan lanjutan yang jauh lebih kuat (~{pts} poin).",
+    anWhyCap:"Membiarkan {tgt} terbuka terhadap {atk}.",
+    anWhyChk:"Membuka skak memaksa yang memberi inisiatif kuat.",
+    anTapJump:"Ketuk salah satu langkah di bawah untuk langsung melompat ke posisi tersebut di Replay.",
+    anEngineNote:"Dianalisis dengan engine alpha-beta bawaan Rookie Chess (kedalaman 2). Ketuk Tutup untuk lanjut replay.",
+    anClose:"Tutup",anUnfinished:"Belum selesai",anWhiteWon:"Putih menang",anBlackWon:"Hitam menang",anDraw:"Seri",
     heroSub:"{dn} dari {tot} langkah belajar · {sc}/3 Harian · Rating {r}",
     yourStats:"Statistik Kamu",puzzleRating:"Rating Teka-teki",dailyStreak:"Streak Harian",accuracy:"Akurasi",botWdl:"Bot M / S / K",
     dailyPuzzles:"Teka-teki Harian · {day} ({sc}/3)",playLv:"Main Lv.{lvl}",lockedToday:"Selesai Hari Ini",
@@ -2585,238 +2714,55 @@ const I18N={
     exCenter:" Menguasai pusat.",exDev:" Mengembangkan perwira.",
     exNoteStart:" Notasi “{san}”: ",exNoteCastle:"rokade.",exNotePawnCap:"pion makan",exNotePawnMove:"langkah pion",
     exNoteCap:", x = makan",exNoteChk:", + = skak",exNoteMate:", # = skakmat",
-    coachArrowHint:"Panah merah nunjukin ancaman lawan ke perwira kamu",
-    coachTakeBack:"Mau tarik ulang langkah?",coachContinue:"Lanjut saja",
-    coachChecking:"Sebentar ya, lagi ngecek langkah barusan…",
+    coachChecking:"Mengecek langkahmu…",
     coachWelcome:[
-      "Halo! Aku Coach Gemini. Main santai aja ya — aku bakal ingetin kalau ada perwiramu yang terancam bahaya.",
-      "Selamat datang di papan! Jalanin aja langkah pertamamu kapan pun siap, aku bakal jagain dari belakang.",
-      "Asyik, yuk latihan bareng! Main sesuai ritmemu aja — nanti aku kasih aba-aba kalau ada ancaman.",
-      "Siap tanding santai? Fokus kuasai pusat, jagain perwira, dan nikmatin permainannya!",
-      "Yuk mulai! Nggak usah takut salah langkah — aku langsung kasih tau kalau ada jebakan."
+      "Halo! Aku Coach Gemini — tanpa bocoran ancaman, tanpa spoiler! Jalanin bidakmu dan tunjukkan instingmu.",
+      "Selamat datang di papan live! Setiap langkah langsung kunilai real-time — urusan sadar bahaya, murni nalurimu!",
+      "Siap tanding? Aku bakal roasting blunder dan muji taktik kerenmu, tapi tanpa ngasih bocoran taktik lawan!",
+      "Papan udah siap! Mainin gayamu — Coach Gemini bakal bereaksi tiap langkah tanpa spoiler.",
+      "Gas mulai! Hitung matang, percaya instingmu, dan lihat nilai langkahmu."
     ],
     coachReady:[
-      "Coach Gemini siap nemenin kamu main. Santai aja ya!",
-      "Giliranmu kapan aja siap — yuk bangun posisi yang rapi bareng.",
-      "Siap! Ingat ya: kuasai tengah papan dan pastiin perwiramu saling menjaga."
-    ],
-    coachOpenCenter:[
-      "Mantap, langsung rebut pusat papan! Perwira kamu jadi punya ruang gerak yang lega.",
-      "Naluri pembukaan yang keren — kuasai tengah papan dari awal bikin langkah selanjutnya lebih gampang.",
-      "Pilihan klasik! Pion itu langsung nekan kotak pusat sekaligus buka jalur gajah dan menteri.",
-      "Awalan yang solid! Ngontrol tengah papan bikin kuda dan gajahmu cepat keluar.",
-      "Keren, tengah papan udah mulai dikuasai! Sekarang tinggal keluarin perwira ringannya."
-    ],
-    coachOpenDev:[
-      "Pengembangan yang mulus! Kuda dan gajah yang cepat keluar dari baris belakang itu penting banget.",
-      "Aktivitas bidak yang mantap — ngembangin perwira ke arah pusat bikin pasukanmu kompak.",
-      "Langkah pembukaan sesuai teori! Tambah satu perwira aktif lagi bikin posisimu makin kokoh.",
-      "Tempo yang pas! Perwira yang aktif bakal buka banyak peluang taktik nanti.",
-      "Cakep! Makin banyak perwira keluar, makin dekat juga jalan buat rokade aman."
-    ],
-    coachOpenCastle:[
-      "Rokade yang pas banget! Rajamu langsung aman di pojok dan benteng ikut aktif.",
-      "Prioritas cerdas — keamanan raja nomor satu! Sekarang kedua benteng bisa saling nyambung.",
-      "Rokade bersih! Ini ngelindungin Rajamu dari serangan mendadak di tengah papan.",
-      "Timing rokadenya oke banget! Posisimu sekarang kelihatan jauh lebih aman.",
-      "Raja udah masuk bunker aman! Sekarang kamu bebas nyusun serangan."
-    ],
-    coachOpenQueenEarly:[
-      "Hati-hati keluarin Menteri terlalu awal ya — perwira kecil lawan bisa ngejar dia sambil dapat tempo gratis!",
-      "Menteri emang kuat, tapi hati-hati jangan sampai jadi sasaran empuk di awal permainan.",
-      "Langkah Menteri yang berani! Pastiin dia punya jalan pulang aman sebelum maju jauh.",
-      "Petualangan Menteri di awal agak berisiko — imbangin dengan ngembangin kuda dan gajah juga ya."
-    ],
-    coachCheckWarn:[
-      "Skak! Raja kamu lagi terancam nih, lindungi atau geser ke tempat aman dulu ya.",
-      "Awas skak! Tutup jalurnya, makan penyerangnya, atau geser Rajamu ke kotak aman.",
-      "Perhatiin Raja kamu! Posisi lagi skak, wajib diberesin sebelum ngelakuin langkah lain.",
-      "Raja dalam bahaya! Cek tiga cara bebas skak: makan penyerang, blokir, atau kabur.",
-      "Siaga — Raja kena skak! Tenang dulu dan cari jalan keluar paling aman buat Rajamu.",
-      "Raja lagi diincer langsung tuh! Selametin dulu biar kendali permainan tetep di tanganmu."
-    ],
-    coachThreat:[
-      "Eh hati-hati, {tgt} kamu lagi diincer {atk} lawan nih! Coba cek dulu sebelum melangkah.",
-      "Awas ya — {atk} lawan lagi ngarah ke {tgt} kamu. Jagain atau geser ke tempat aman!",
-      "Info cepat nih: {tgt} kamu lagi ditekan sama {atk} itu. Pastiin ada yang ngejagain.",
-      "Waspada! {atk} lawan lagi ngintip {tgt} kamu. Bisa dijaga atau diserang balik?",
-      "Perhatiin bahayanya: {atk} lawan ngancam {tgt} kamu. Cek dulu siapa yang nge-cover!",
-      "Hati-hati ya — {tgt} kamu bisa disikat {atk} lawan kalau dibiarin tanpa penjagaan."
-    ],
-    coachCaptured:[
-      "Aku barusan makan {cap} kamu nih. Santai, coba cari balasan yang oke ya!",
-      "Dapat {cap} kamu tuh! Nggak apa-apa, fokus aktifin bidakmu yang tersisa.",
-      "{cap} kamu baru keambil. Coba intip celah di pertahananku buat bales nyerang!",
-      "Aku sikat {cap} kamu barusan — tetap tenang dan cari balasan terkuatmu.",
-      "{cap} kamu ketangkep, tapi permainan masih panjang. Cari jalur terbuka buat nyerang balik!",
-      "Pertukaran yang lumayan buatku di {cap} itu — sekarang lihat di mana kamu bisa balik nekan."
-    ],
-    coachMoved:[
-      "Giliranku udah jalan. Cek dulu semua perwiramu aman sebelum melangkah ya!",
-      "Giliran kamu! Coba sapu pandangan ke seluruh papan, ada ancaman baru nggak?",
-      "Waktunya kamu jalan! Tebak dulu maksud langkahku barusan sebelum mutusin jawaban.",
-      "Sudah jalan! Coba pastiin semua bidak pentingmu masih saling jaga.",
-      "Yuk giliranmu! Cek apakah langkahku barusan ninggalin celah yang bisa kamu serang.",
-      "Giliranku selesai! Pikirin keamanan raja dan perwira mana yang butuh posisi lebih enak.",
-      "Balik ke kamu! Biasakan cek opsi: skak, makan bidak, dan perbaiki posisi."
-    ],
-    coachBlunderCap:[
-      "Waduh, hati-hati! Langkah barusan bikin {tgt} kamu bisa langsung dimakan {atk} lawan secara gratis.",
-      "Eh tunggu — cek {tgt} kamu! Pindah ke situ bikin {atk} lawan bisa langsung ngembat tanpa perlawanan.",
-      "Sebentar! {atk} lawan bisa nyomot {tgt} kamu di langkah berikutnya nih. Mau dipikir ulang?",
-      "Ups, nyaris kelewat — {tgt} kamu jadi sasaran empuk buat {atk} lawan setelah ini.",
-      "Awas! Langkah itu ninggalin {tgt} kamu menggantung di depan {atk} lawan.",
-      "Rem dulu sebentar! {atk} lawan udah siap makan {tgt} kamu tuh."
-    ],
-    coachBlunderCheck:[
-      "Eh, tunggu dulu! Pertahanan raja kamu kebuka nih, lawan bisa langsung skak dan nekan balik.",
-      "Hati-hati di sekitar Raja! Kotak itu kebuka buat skak yang lumayan repot.",
-      "Awas jalur diagonal dan lajur itu — langkah tadi bikin Raja kamu rawan kena skak.",
-      "Hampir aja! Raja jadi agak terpojok setelah langkah itu karena lawan udah ngintip skak.",
-      "Perhatiin keamanan raja ya — lawan punya skak tajam yang bisa bikin kamu terpaksa bertahan.",
-      "Waduh, ngebuka jalur itu bikin lawan bisa langsung nyerang Rajamu sambil dapat tempo!"
-    ],
-    coachBlunderPos:[
-      "Waduh, langkah itu agak berisiko nih—lawan punya serangan balasan yang bikin kamu rugi posisi.",
-      "Hmm sebentar! Langkah itu ngasih inisiatif terlalu banyak ke lawan — ada opsi yang lebih aman.",
-      "Hati-hati! Itu melemahkan petak penting dan ngundang balasan yang berat.",
-      "Tunggu dulu — lawan bisa ngasih hukuman taktis habis langkah ini. Mau cek lagi?",
-      "Pilihan yang nekat! Coba lihat panah merah buat cek serangan balasan lawan.",
-      "Tahan dulu! Kamu punya lanjutan yang jauh lebih kuat di posisi ini."
-    ],
-    coachGoodCheck:[
-      "Mantap! Skak yang cakep, lawan jadi tertekan nih.",
-      "Boom — skak! Maksa Raja lawan bereaksi bikin kendali tetap di tanganmu.",
-      "Skak yang cerdas! Langkah paksa kayak gini selalu mempersempit pilihan lawan.",
-      "Skak bersih! Koordinasi pertahanan lawan langsung buyar nih.",
-      "Tajam! Bikin Raja lawan nggak nyaman itu kunci main menyerang.",
-      "Jeli banget! Skak ini langsung ngasih momentum ke pihakmu."
-    ],
-    coachGoodCap:[
-      "Cakep! Pertukaran yang bagus, posisimu tetap aman.",
-      "Tangkapan yang bersih! Kamu untung materi tanpa ngorbanin pertahanan.",
-      "Makan bidak yang pas! Nyingkirin penjaga aktif bikin rencanamu makin mulus.",
-      "Eksekusi yang rapi! Keseimbangan bidak makin condong ke pihakmu.",
-      "Jeli banget ngelihat bidak yang kurang terjaga!",
-      "Pertukaran cerdas! Sekarang lanjut jaga tekanannya."
-    ],
-    coachGoodBest:[
-      "Langkah yang oke banget! Posisimu aktif dan aman.",
-      "Tepat sasaran! Itu salah satu langkah terkuat yang ada di papan.",
-      "Temuan yang keren! Semua perwiramu kerja bareng dengan harmonis.",
-      "Langkah kuat banget! Petak-petak penting langsung ada dalam kendalimu.",
-      "Feeling posisimu lagi on fire nih — pertahanin terus!",
-      "Pilihan kelas atas! Koordinasi bidakmu kelihatan rapi banget.",
-      "Keren! Nggak ngasih celah sedikit pun ke lawan di langkah barusan."
-    ],
-    coachGoodSolid:[
-      "Lumayan solid nih, aman buat lanjut ke langkah berikutnya!",
-      "Langkah yang tenang dan mantap! Semua terjaga sambil perbaiki posisi.",
-      "Keputusan praktis yang bagus — nggak ada kelemahan yang kebuka.",
-      "Rapi dan disiplin! Pelan-pelan makin menguasai jalannya permainan.",
-      "Aman dan cerdas! Kadang langkah yang kalem justru paling kuat.",
-      "Progres yang mantap! Struktur bidakmu kelihatan kokoh banget.",
-      "Aku suka langkah ini — semua opsi buat fase berikutnya tetap terbuka."
-    ],
-    coachGoodPromo:[
-      "Promosi! Pion kecil akhirnya berubah jadi kekuatan besar — mantap!",
-      "Selamat sampai baris ujung! Promosi ini langsung ngubah arah permainan!",
-      "Pion promosi! Nggak ada yang lebih puas daripada ngawal pion sampai ujung papan."
+      "Coach Gemini udah standby! Silakan jalan kapan pun siap.",
+      "Papan nunggu langkahmu — ayo kasih kejutan seru.",
+      "Siap tempur! Tunjukkan langkah pertamamu."
     ],
     coachMateWin:[
-      "Keren abis! Kamu berhasil menang skakmat!",
-      "Skakmat! Penutupan yang rapi — kemenangan yang layak banget!",
-      "Boom, skakmat! Taktik dan kesabaranmu terbayar lunas!",
-      "Menang lewat skakmat! Siap naik level ke tantangan lebih seru?",
-      "Eksekusi yang indah! Raja lawan terkunci tanpa sisa jalan kabur."
+      "SKAKMAT! Penutupan kelas atas — eksekusi yang bersih banget!",
+      "Game over, skakmat! Kemenangan yang manis!",
+      "BOOM! Skakmat di papan — kasih tepuk tangan dulu!",
+      "Mati kutu! Raja lawan kehabisan kotak kabur.",
+      "Finishing yang sadis! Skakmat mulus!"
     ],
     coachMateLose:[
-      "Skakmat nih! Nggak apa-apa, yuk main lagi biar makin jago.",
-      "Skakmat di ronde ini! Tiap game sulit ngajarin pola baru — mau tanding ulang?",
-      "Kena skakmat deh! Santai, cek lagi langkahnya dan yuk mulai papan baru.",
-      "Yah skakmat! Nggak usah khawatir, lama-lama pola kayak gini pasti gampang kebaca.",
-      "Skakmat! Pertarungan yang seru — yuk mulai ulang kapan pun kamu siap."
+      "Skakmat di ronde ini! Yuk langsung tanding ulang!",
+      "Kena skakmat deh — anggap pemanasan buat game berikutnya!",
+      "Skakmat! Cek Replay nanti biar denger ulasan lengkap komentator.",
+      "GG! Lawan berhasil nutup game — tekan Main Lagi kapan pun siap balas.",
+      "Pertarungan seru meski berakhir skakmat! Ayo coba lagi!"
     ],
     coachDraw:[
-      "Permainan berakhir seri! Pertandingan yang seimbang.",
-      "Skor imbang — seri yang diperjuangkan dengan apik oleh kedua pihak!",
-      "Berakhir remis! Pertahanan solid dan permainan seimbang.",
-      "Game selesai seri — pertarungan yang ketat banget!"
+      "Hasil imbang — pertarungan yang alot!",
+      "Seri! Kedua sisi sama-sama ngotot sampai akhir.",
+      "Remis di papan — duel taktik yang seimbang!",
+      "Berakhir imbang — sama-sama nggak mau ngalah!"
     ],
     coachUndone:[
-      "Langkah udah di-undo! Yuk coba cari langkah yang lebih aman.",
-      "Kesempatan kedua! Santai dulu dan cari kotak yang lebih kuat.",
-      "Ditarik ulang! Kebiasaan bagus ngecek opsi lain sebelum fix melangkah.",
-      "Mundur satu langkah — coba cek opsi skak, makan, atau pertahanan yang lebih oke.",
-      "Balik satu langkah — yuk lihat peluang lain yang ada di papan!"
+      "Langkah ditarik mundur! Ayo racik ide baru.",
+      "Mundur satu langkah — coba intip opsi lain di papan.",
+      "Undo sukses! Tarik napas dan pilih langkah berikutnya.",
+      "Balik satu langkah — rencana baru dimulai!"
     ],
-    coachContinueMsg:[
-      "Oke, kita lanjut main dari langkah barusan ya!",
-      "Sip — percaya sama insting sendiri! Yuk kita lihat kelanjutannya.",
-      "Keputusan berani! Aku hargai kamu tetap pegang rencanamu — giliranku!",
-      "Oke gas terus! Kita pantau gimana posisinya berkembang nanti.",
-      "Siap, lanjut main! Nih balasan dariku."
-    ],
-    coachHintThreat:[
-      "Hati-hati, {tgt} kamu lagi diincer {atk} lawan tuh! Coba perhatikan {piece} yang kutandai.",
-      "Awas — {atk} lawan ngancam {tgt} kamu. Cek {piece} yang kutandai buat solusi aman!",
-      "Jagain {tgt} kamu dari {atk} itu! Lihat {piece} yang udah kutandai buat nanganinnya.",
-      "Bahaya di {tgt} kamu gara-gara {atk} lawan — coba lihat gimana {piece} ini bisa bantu!"
-    ],
-    coachHintCastle:[
-      "Petunjuk: Saatnya amanin raja! Coba rokade biar raja kamu lebih terlindungi.",
-      "Petunjuk: Keamanan raja paling utama — rokade kelihatan pas banget sekarang!",
-      "Petunjuk: Lirik Rajamu — rokade nyambungin benteng sekaligus ngamanin pertahanan."
-    ],
-    coachHintCap:[
-      "Petunjuk: Coba perhatikan {piece} yang kutandai—ada perwira lawan yang lagi lengah nih!",
-      "Petunjuk: Cek {piece} yang kutandai—ada peluang menang materi dengan bersih!",
-      "Petunjuk: Perhatiin baik-baik {piece} yang kutandai—ada tangkapan menguntungkan di depan mata!"
-    ],
-    coachHintCheck:[
-      "Petunjuk: Coba cek {piece} yang kutandai, langkahnya bisa bikin raja lawan tertekan!",
-      "Petunjuk: Lihat apa yang bisa dilakuin {piece} yang kutandai—ada skak tajam tuh!",
-      "Petunjuk: Lirik {piece} yang kutandai—maksa Raja lawan bergerak bikin seranganmu makin lancar!"
-    ],
-    coachHintActive:[
-      "Petunjuk: Coba lirik {piece} yang kutandai—menggerakkannya bisa bikin posisimu makin aktif.",
-      "Petunjuk: Perhatiin {piece} yang kutandai—pindah ke kotak lebih baik bikin kontrolmu naik!",
-      "Petunjuk: Coba cari posisi yang lebih oke buat {piece} yang udah kutandai ini!"
-    ],
-    coachTierIdiot:"PURE IDIOT",
-    coachTierGenius:"PURE JENIUS",
-    coachPureIdiot:[
-      "Buset, PURE IDIOT nih!! {piece} kamu pindah ke {to} sama aja nyodorin nyawa ke {atk} lawan dari {punFrom}!",
-      "Waduh parah banget?! Ngasih {piece} ke {to} itu ngasih kemenangan cuma-cuma ke lawan — cepet tekan Undo!!",
-      "Blunder tingkat dewa! Langkah {piece} ke {to} barusan ancur total — jangan sampai kejadian di turnamen beneran!",
-      "Ya ampun, otaknya lagi AFK ya?! {tgt} kamu langsung disantap habis tanpa kompromi sama {atk} lawan!",
-      "STOP! Langkah tadi bencana fatal — lawan bisa langsung ngehukum habis-habisan mulai dari {punFrom}!"
-    ],
-    coachBlunderSpecific:[
-      "Awas! {piece} kamu pindah ke {to}, maka bisa langsung dilahap {atk} musuh {dir} dari {punFrom}!",
-      "Eh tunggu dulu — {piece} kamu di {to} itu kebuka banget buat disikat {atk} lawan {dir} ({punFrom}).",
-      "Hati-hati! {tgt} kamu di {punTo} langsung masuk jalur tembak {atk} musuh {dir} dari {punFrom}!",
-      "Coba cek jalur {dir} itu deh: {atk} lawan di {punFrom} udah ancang-ancang nyomot {tgt} kamu!"
-    ],
-    coachDelayedTrap:[
-      "Pure Jenius! Kamu sengaja menaruh {piece} di {sq} untuk dikorbankan, lalu menjebak balik musuh!",
-      "Otak Grandmaster!! Pengorbanan {piece} di {sq} tadi sukses besar mancing lawan masuk perangkap balik!",
-      "Pure Jenius!! Umpan {piece} di {sq} barusan bikin pertahanan musuh langsung rontok seketika!"
-    ],
-    coachGoodBrilliant:[
-      "SADIS!! Langkah {piece} ke {to} itu penuh jebakan taktis — mainmu lagi tajam banget!",
-      "Langkah brilian! Geser {piece} ke {to} langsung bikin tekanan berlipat ganda di papan!",
-      "Gila, keren banget! {piece} ke {to} mengunci ruang gerak lawan dengan elegan!"
-    ],
-    coachMissedWin:[
-      "Yah kelewat! Barusan ada pukulan kemenangan telak di papan tapi malah terlewat nih.",
-      "Sayang banget! Cek lagi deh — kamu tadi punya langkah taktis mematikan yang langsung menang!",
-      "Nyaris! Ada skak atau tangkapan menang gratis di langkah tadi, mau tarik ulang buat nyari?"
-    ],
-    coachGambit:[
-      "Gambit berani! Rela lepas sedikit materi demi serangan kilat dan jalur terbuka!",
-      "Main agresif lewat gambit! Sekarang manfaatin tempo yang ada buat terus nekan raja lawan!"
-    ]
+    coachHintCastle:"Petunjuk: Cek area sekitar Rajamu — rokade mungkin tersedia.",
+    coachHintCap:"Petunjuk: Perhatikan bidak yang disorot untuk opsi taktik aktif.",
+    coachHintCheck:"Petunjuk: Bidak yang disorot punya potensi langkah memaksa.",
+    coachHintActive:"Petunjuk: Coba lihat bidak yang disorot dan cek petak tujuannya!",
+    coachTierGenius:"Genius",
+    coachTierBrilliant:"Brilliant",
+    coachTierGood:"Good Move",
+    coachTierMistake:"Mistake",
+    coachTierBlunder:"Blunder",
+    coachTierNeutral:"Neutral"
   }
 };
 function t(key,vars){
@@ -2838,6 +2784,629 @@ const pcName=k=>(PIECE_NAMES[P.lang]||PIECE_NAMES.en)[k]||k;
 const colName=c=>(COLOR_NAMES[P.lang]||COLOR_NAMES.en)[c]||c;
 const botName=b=>(b&&b.name&&(b.name[P.lang]||b.name.en))||"";
 const botSub=b=>(b&&b.sub&&(b.sub[P.lang]||b.sub.en))||"";
+
+/* ---------- Non-Repeating Shuffle-Bag Randomizer ---------- */
+function pickBagVariant(bags,lastMap,key,len){
+  if(!len||len<=1)return 0;
+  let bag=bags[key];
+  if(!Array.isArray(bag)||!bag.length){
+    bag=[];
+    for(let i=0;i<len;i++)bag.push(i);
+    for(let i=bag.length-1;i>0;i--){
+      const j=(Math.random()*(i+1))|0;
+      const tmp=bag[i];bag[i]=bag[j];bag[j]=tmp;
+    }
+    if(lastMap&&lastMap[key]!==undefined&&bag[bag.length-1]===lastMap[key]&&bag.length>1){
+      const swapIdx=(Math.random()*(bag.length-1))|0;
+      const tmp=bag[bag.length-1];bag[bag.length-1]=bag[swapIdx];bag[swapIdx]=tmp;
+    }
+    bags[key]=bag;
+  }
+  const picked=bag.pop();
+  if(lastMap)lastMap[key]=picked;
+  return picked;
+}
+
+/* ---------- Coach Gemini Live In-Game Pools (100% Spoiler-Free, 18+ per category) ---------- */
+const COACH_GEMINI_POOLS={
+  en:{
+    genius:[
+      "ABSOLUTE GALAXY BRAIN!! {piece} to {to} just bent the laws of chess!",
+      "Wait, did a Grandmaster hijack your fingers?! {piece} to {to} is pure cinema!",
+      "Unreal vision! Throwing {piece} onto {to} like that takes serious nerve!",
+      "Stop everything and admire {piece} to {to} — straight-up artistry on 64 squares!",
+      "Mind blown!! Most players wouldn't spot {piece} to {to} in a million years!",
+      "Chef's kiss!! {piece} landing on {to} feels illegal in the best possible way!",
+      "Okay, who taught you that?! {piece} to {to} is peak chess creativity!",
+      "Cold-blooded calculation!! {piece} to {to} just turned up the heat to max!",
+      "Take a bow right now — {piece} to {to} is an unforgettable stunner!",
+      "That {piece} to {to} move belongs in a highlights reel. Legendary energy!",
+      "Genius level unlocked! You read the whole board three steps ahead on {to}!",
+      "Silence in the arena... {piece} to {to} just dropped a tactical meteor!",
+      "Zero hesitation, 100% masterpiece — {piece} to {to} hits different!",
+      "That was viciously clean! {piece} to {to} left me genuinely speechless!",
+      "Bro is playing 4D chess while everyone else plays checkers — {piece} to {to}!",
+      "Pure spark of brilliance on {to}! You saw the magic square nobody else saw!",
+      "Standing ovation! {piece} to {to} is the kind of move legends brag about!",
+      "You really said 'watch this' and dropped {piece} on {to}. Incredible!"
+    ],
+    brilliant:[
+      "Razor sharp! {piece} to {to} hits with surgical precision!",
+      "Oh, that's clean!! {piece} gliding into {to} looks seriously dangerous!",
+      "Big-time tactic! {piece} on {to} squeezes the whole board effortlessly!",
+      "Ice in your veins! {piece} to {to} is the exact kind of move engines love!",
+      "Super slick! Dropping {piece} on {to} shifts all the momentum your way!",
+      "Now we're cooking! {piece} to {to} puts maximum pressure right where it hurts!",
+      "High-IQ chess! {piece} to {to} ties everything together smoothly!",
+      "Gorgeous find! {piece} stepping onto {to} screams confidence!",
+      "Clinical!! {piece} to {to} shows real tactical radar today!",
+      "Crisp and ruthless — {piece} on {to} is a serious flex!",
+      "You're dialed in! {piece} to {to} hits the exact sweet spot on the board!",
+      "Love the swagger on {to}! That {piece} looks terrifyingly active!",
+      "Silky smooth execution — {piece} to {to} didn't waste a single tempo!",
+      "That's a proper tournament shot! {piece} to {to} keeps the heat turned way up!",
+      "Alert the scoreboard — {piece} to {to} is top-shelf calculation!",
+      "Snappy! Finding {piece} to {to} under pressure is no joke!",
+      "What a crisp idea! {piece} to {to} opens up all sorts of fireworks!",
+      "Locked in!! {piece} on {to} shows you mean business this match!"
+    ],
+    good:[
+      "Clean and steady! {piece} to {to} keeps your army humming smoothly.",
+      "Solid work — {piece} on {to} looks super healthy for your position.",
+      "Respectable! {piece} stepping to {to} improves your setup without drama.",
+      "Nice flow! {piece} to {to} fits the rhythm of the board nicely.",
+      "Textbooks would nod in approval at {piece} to {to}. Well played!",
+      "Disciplined chess! {piece} to {to} holds everything together tightly.",
+      "Good stuff — {piece} to {to} keeps your options wide open!",
+      "Smooth tempo! Moving {piece} to {to} builds real harmony across your pieces.",
+      "Smart, practical choice — {piece} on {to} pulls its weight right away.",
+      "Steady hands! {piece} to {to} keeps the game moving in a healthy direction.",
+      "I rate that! {piece} to {to} is tidy, purposeful, and clean.",
+      "Zero wasted energy — {piece} to {to} gets straight to the point.",
+      "Strong fundamentals right there with {piece} to {to}!",
+      "Looking comfy! {piece} to {to} gives your squad plenty of breathing room.",
+      "Right on cue! {piece} landing on {to} looks super natural.",
+      "Balanced and calm — {piece} to {to} keeps you firmly in the fight.",
+      "Good instincts! {piece} to {to} quietly upgrades your whole board presence.",
+      "Clean decision! {piece} to {to} keeps the momentum rolling."
+    ],
+    mistake:[
+      "Hmm... interesting vibe with {piece} to {to}. Bold, maybe a tiny bit spicy?",
+      "Ooh, eyebrow raised on {piece} to {to}... let's see how you follow it up!",
+      "Wait a second — was {piece} to {to} the move you pictured in your head?",
+      "Slightly questionable energy on {to}, chief. Living dangerously today!",
+      "Not gonna spoil anything, just saying {piece} to {to} made my eyebrow twitch.",
+      "Bold call putting {piece} on {to}! Definitely adds some spice to the board.",
+      "Alright, {piece} to {to}... brave soul! Hope you packed a helmet.",
+      "Hmm, my poker face is working overtime after {piece} to {to}.",
+      "A little wobbly on {to}, maybe — keep your eyes peeled!",
+      "Spicy gamble or accidental slip? Either way, {piece} is on {to} now!",
+      "Okay, {piece} to {to} certainly shakes things up... good luck with that!",
+      "My circuits gave a tiny cough on {piece} to {to}, just saying!",
+      "Living on the edge with {piece} to {to}! Let's watch what happens next.",
+      "Curiosity piqued! {piece} to {to} wasn't on my bingo card today.",
+      "Slightly off-beat choice with {piece} on {to} — now make it work!",
+      "Hold onto your hat after {piece} to {to}, things might get bumpy!",
+      "Interesting detour with {piece} to {to}! Let's see where this road goes.",
+      "Well, {piece} to {to} is definitely a choice! Time to stay sharp."
+    ],
+    blunder:[
+      "WHOA!! Did you close your eyes before clicking {to}?! Grab the popcorn!",
+      "Oof... my circuits just felt a disturbance in the Force after {piece} to {to}.",
+      "I'm legally not allowed to spoil anything, so I'll just silently stare at {to}.",
+      "Bold strategy, Cotton!! Dropping {piece} on {to} — let's see how that pans out!",
+      "Wait... {piece} to {to}?! Tell me your finger slipped on the glass!",
+      "Absolute chaos energy!! Putting {piece} on {to} just made this game wild!",
+      "No spoilers from me, just... good luck out there after {piece} to {to}!",
+      "Yikes on bikes! {piece} to {to} felt like jumping off a cliff without checking!",
+      "My jaw just hit the floor watching {piece} march onto {to}. Wild times!",
+      "Are we playing giveaway chess now?! {piece} to {to} is pure anarchy!",
+      "I promised zero spoilers, so I'm biting my tongue HARD about {to} right now!",
+      "Oh no no no... {piece} to {to}?! Hope you enjoy plot twists!",
+      "Plot twist of the century!! {piece} to {to} just turned the drama meter to 11!",
+      "Wait a minute — did you dare yourself to play {piece} to {to}?!",
+      "Deep breath... {piece} on {to} is out there fending for itself now!",
+      "Look at {piece} chilling on {to} like nothing could possibly go wrong. Classic!",
+      "Bro just pressed the self-destruct button and walked away smiling — {piece} to {to}!",
+      "Unfiltered madness!! {piece} to {to} is going straight into the comedy archive!"
+    ],
+    neutral:[
+      "Your move! Let's see what story you write next on the board.",
+      "Board's all yours — trust your eyes and go with your plan!",
+      "Clock feels chill, tension is brewing. What's the next idea?",
+      "My turn is done! Over to you — play your game!",
+      "Interesting texture on the board right now. Your move!",
+      "No hints, no spoilers — just pure chess. Make your call!",
+      "Pieces are shuffling, tension's building. What's the play?",
+      "Back in your court! Take a second and scan the whole board.",
+      "Alright, ball's back on your side — keep your focus sharp!",
+      "Quiet moment before the storm... what are you cooking up?",
+      "Board is wide open for ideas — let's see your read!",
+      "Over to you! Stay sharp and trust your calculation.",
+      "Every move writes a new chapter. Your turn!",
+      "Steady tempo out there — let's keep this match rolling!",
+      "Back to you! Look for what feels natural and strong.",
+      "Zero rush, take your read of the board and strike!",
+      "Game on! Let's see which direction you steer this position.",
+      "Your move, boss — show me what you've got!"
+    ]
+  },
+  id:{
+    genius:[
+      "OTAK GALAKSI!! {piece} ke {to} barusan kayak ngelawan hukum catur!",
+      "Bentar, Grandmaster mana yang ngerasukin jarimu pas mainin {piece} ke {to}?!",
+      "Visi gila!! Lempar {piece} ke {to} butuh nyali sama hitungan tingkat tinggi!",
+      "Berhenti bentar dan nikmatin {piece} ke {to} — murni mahakarya di 64 petak!",
+      "Merinding!! Kebanyakan pemain nggak bakal nemu {piece} ke {to} seumur hidup!",
+      "Chef's kiss!! {piece} mendarat di {to} rasanya kayak cheat legal!",
+      "Oke, siapa yang ngajarin jurus {piece} ke {to} barusan?! Gokil abis!",
+      "Dingin banget hitungannya!! {piece} ke {to} langsung bikin papan membara!",
+      "Kasih hormat dulu — {piece} ke {to} itu langkah paling gila di game ini!",
+      "Langkah {piece} ke {to} wajib masuk kompilasi highlight! Energi legenda!",
+      "Mode jenius kebuka! Kamu udah baca papan beberapa langkah ke depan di {to}!",
+      "Hening seketika... {piece} ke {to} barusan ngejatuhin meteor taktis!",
+      "Tanpa ragu, 100% mahakarya — {piece} ke {to} beda kelasnya!",
+      "Sadis dan bersih banget! {piece} ke {to} bikin aku kehabisan kata-kata!",
+      "Yang lain main catur biasa, kamu udah main catur 4D lewat {piece} ke {to}!",
+      "Percikan kejeniusan di {to}! Kamu nemu petak ajaib yang nggak kelihatan orang lain!",
+      "Standing ovation!! {piece} ke {to} itu tipe langkah yang bakal diceritain terus!",
+      "Niat banget bilang 'lihat nih' terus taruh {piece} di {to}. Luar biasa!"
+    ],
+    brilliant:[
+      "Tajam setajam silet! {piece} ke {to} mendarat dengan presisi bedah!",
+      "Beh, rapi banget!! {piece} meluncur ke {to} kerasa bahaya banget auranya!",
+      "Taktik kelas berat! {piece} di {to} langsung nekan seluruh papan!",
+      "Darah dingin! {piece} ke {to} persis langkah yang disukai engine catur!",
+      "Licin dan mulus! Taruh {piece} di {to} langsung ngambil alih momentum!",
+      "Baru mulai panas nih! {piece} ke {to} nekan titik yang paling kerasa!",
+      "Catur IQ tinggi! {piece} ke {to} nyambungin semua bidak dengan mulus!",
+      "Temuan cantik! {piece} melangkah ke {to} penuh percaya diri!",
+      "Klinis banget!! {piece} ke {to} bukti radar taktikmu lagi nyala!",
+      "Renyah dan kejam — {piece} di {to} pamer skill yang berkelas!",
+      "Lagi on fire nih! {piece} ke {to} pas banget kena titik manis papan!",
+      "Suka gaya mainnya di {to}! {piece} itu langsung kelihatan mengintimidasi!",
+      "Eksekusi super halus — {piece} ke {to} nggak buang tempo sedikit pun!",
+      "Ini baru pukulan level turnamen! {piece} ke {to} bikin tekanan makin gila!",
+      "Catat di papan skor — {piece} ke {to} itu kalkulasi papan atas!",
+      "Cepat dan jeli! Nemu {piece} ke {to} di posisi tegang bukan kaleng-kaleng!",
+      "Ide yang seger banget! {piece} ke {to} langsung buka banyak kembang api!",
+      "Fokus penuh!! {piece} di {to} nunjukin kamu nggak main-main!"
+    ],
+    good:[
+      "Rapi dan stabil! {piece} ke {to} bikin pasukanmu jalan seirama.",
+      "Kerja bagus — {piece} di {to} kelihatan sehat banget buat posisimu.",
+      "Patut diacungi jempol! {piece} ke {to} ngerapiin posisi tanpa drama.",
+      "Mengalir mulus! {piece} ke {to} pas banget sama ritme papan.",
+      "Buku teori juga bakal ngangguk setuju lihat {piece} ke {to}. Mantap!",
+      "Disiplin banget! {piece} ke {to} ngejaga struktur tetap rapat.",
+      "Mantap — {piece} ke {to} bikin semua rencanamu tetap kebuka lebar!",
+      "Tempo yang enak! Geser {piece} ke {to} bangun harmoni antarbewira.",
+      "Pilihan praktis yang cerdas — {piece} di {to} langsung kerja efektif.",
+      "Tangan tenang! {piece} ke {to} bawa permainan ke arah yang sehat.",
+      "Kukasi nilai plus! {piece} ke {to} itu bersih, jelas, dan bertenaga.",
+      "Nggak buang energi — {piece} ke {to} langsung tepat guna.",
+      "Fundamental yang kuat banget lewat {piece} ke {to}!",
+      "Nyaman dilihat! {piece} ke {to} ngasih ruang napas lega buat pasukanmu.",
+      "Pas banget momennya! {piece} turun di {to} kelihatan natural sekali.",
+      "Seimbang dan kalem — {piece} ke {to} bikin kamu tetap pegang kendali.",
+      "Insting bagus! {piece} ke {to} diam-diam ningkatin kualitas posisimu.",
+      "Keputusan bersih! {piece} ke {to} jaga momentum tetap jalan."
+    ],
+    mistake:[
+      "Hmm... agak unik nih vibe dari {piece} ke {to}. Berani, apa kelepasan?",
+      "Eh, alisku langsung naik lihat {piece} ke {to}... ayo lihat lanjutannya!",
+      "Sebentar — beneran {piece} ke {to} yang tadi ada di kepalamu?",
+      "Agak meragukan dikit aura {to} barusan, bos. Main di tepi jurang nih!",
+      "Aku nggak bakal spoiler apa-apa, cuma bilang {piece} ke {to} bikin aku mikir dua kali.",
+      "Pilihan berani naruh {piece} di {to}! Jelas nambah bumbu drama di papan.",
+      "Oke, {piece} ke {to}... jiwa petualang! Semoga udah siap sama kejutan.",
+      "Poker face-ku lagi kerja lembur habis lihat {piece} ke {to}.",
+      "Agak goyang dikit di {to} kayaknya — tetep waspada ya!",
+      "Taktik nekat atau jari kepeleset? Pokoknya {piece} udah di {to} sekarang!",
+      "Oke, {piece} ke {to} jelas ngubah suasana... semoga lancar!",
+      "Sirkuitku barusan batuk kecil pas lihat {piece} ke {to}, cuma bilang aja!",
+      "Main di ujung tanduk pake {piece} ke {to}! Mari kita lihat efeknya.",
+      "Bikin penasaran nih! {piece} ke {to} nggak ada di prediksiku barusan.",
+      "Agak keluar jalur dikit di {to} — sekarang buktiin kalau itu rencana matang!",
+      "Pegang topi erat-erat habis {piece} ke {to}, jalannya bakal agak bergelombang!",
+      "Belokan yang menarik lewat {piece} ke {to}! Kita lihat ujung jalannya.",
+      "Ya, {piece} ke {to} emang pilihan yang... berani! Tetap fokus!"
+    ],
+    blunder:[
+      "WADUH!! Kamu merem dulu sebelum pencet {to} ya?! Ambil popcorn dulu nih!",
+      "Aduh... sirkuitku langsung ngerasain getaran aneh habis {piece} ke {to}.",
+      "Aturan melarang aku ngasih spoiler, jadi aku cuma mandangin {to} sambil terdiam.",
+      "Strategi nekat level dewa!! Taruh {piece} di {to} — mari kita saksikan nasibnya!",
+      "Bentar... {piece} ke {to}?! Bilang aja layar HP-nya licin barusan!",
+      "Energi chaos murni!! Naruh {piece} di {to} bikin game ini langsung liar!",
+      "Nol spoiler dariku, cuma mau bilang... semangat terus habis {piece} ke {to}!",
+      "Waduh parah!! {piece} ke {to} berasa lompat dari tebing tanpa cek bawah!",
+      "Rahangku langsung jatuh ngelihat {piece} jalan ke {to}. Gokil nekatnya!",
+      "Lagi main mode sedekah catur nih?! {piece} ke {to} beneran penuh kejutan!",
+      "Aku udah janji bebas spoiler, jadi aku gigit lidah keras-keras soal {to} sekarang!",
+      "Oh tidak... {piece} ke {to}?! Semoga kamu suka plot twist mendadak!",
+      "Plot twist abad ini!! {piece} ke {to} langsung naikin level drama ke angka 11!",
+      "Tunggu dulu — kamu barusan lagi nerima tantangan nekat {piece} ke {to} ya?!",
+      "Tarik napas dalam... {piece} di {to} sekarang berjuang sendirian!",
+      "Lihat {piece} santai banget nongkrong di {to} kayak nggak ada apa-apa. Klasik!",
+      "Langsung pencet tombol ledak sendiri terus senyum santai — {piece} ke {to}!",
+      "Kekacauan tanpa filter!! {piece} ke {to} auto masuk arsip komedi catur!"
+    ],
+    neutral:[
+      "Giliranmu! Yuk lihat cerita apa yang kamu tulis berikutnya di papan.",
+      "Papan milikmu sepenuhnya — percaya matamu dan jalanin rencanamu!",
+      "Suasana lagi santai, ketegangan mulai kebangun. Apa ide berikutnya?",
+      "Giliranku beres! Balik ke kamu — mainin gayamu!",
+      "Struktur papan lagi menarik sekarang. Silakan jalan!",
+      "Tanpa bocoran, tanpa spoiler — murni catur. Tentukan pilihanmu!",
+      "Bidak mulai geser, tensi pelan-pelan naik. Apa langkahmu?",
+      "Balik ke sisi kamu! Luangin sedetik buat baca seluruh papan.",
+      "Oke, bola balik ke kamu — jaga fokus tetap tajam!",
+      "Momen tenang sebelum badai... lagi nyiapin apa nih?",
+      "Papan kebuka lebar buat berbagai ide — yuk lihat bacaanmu!",
+      "Giliranmu! Tetap jeli dan percaya hitunganmu.",
+      "Tiap langkah nulis bab baru. Waktumu jalan!",
+      "Ritme yang stabil — ayo lanjutin pertandingannya!",
+      "Kembali ke kamu! Cari langkah yang terasa alami dan kuat.",
+      "Nggak usah buru-buru, baca papannya lalu eksekusi!",
+      "Game lanjut! Mari lihat ke arah mana kamu bawa posisi ini.",
+      "Giliranmu, bos — tunjukkan aksimu!"
+    ]
+  }
+};
+
+/* ---------- Match Commentator Replay-Only Pools (18+ per Phase & Event, Strict 5 Categories) ---------- */
+const COMMENTATOR_POOLS={
+  en:{
+    opening:[
+      "Early skirmishes ignite as {piece} steps onto {to}, fighting for crucial opening space.",
+      "Classical opening development — {piece} enters play via {to} with clean central ambitions.",
+      "Tempo battle in the opening phase: {piece} stakes its claim on {to}.",
+      "Smooth early mobilization as {piece} glides to {to}, setting up the opening structure.",
+      "Pieces begin leaving the back rank — {piece} claims {to} to build early influence.",
+      "A measured opening choice: {piece} occupies {to} while keeping flexibility intact.",
+      "Both armies test the waters early; {piece} stakes out {to} to shape the pawn-and-piece tension.",
+      "Opening geometry takes form as {piece} posts up on {to} in search of active lines.",
+      "Quick out of the gates — {piece} reaches {to} to contest key early squares.",
+      "Careful opening choreography sees {piece} settle onto {to}, preparing further development.",
+      "The opening duel heats up as {piece} marches into {to} with clear forward intent.",
+      "Foundations first: {piece} anchors at {to} while both sides race to complete development.",
+      "An intriguing opening twist — {piece} heads to {to}, steering the game away from routine symmetry.",
+      "Early board balance shifts subtly after {piece} claims {to} in the opening stanza.",
+      "Crisp opening rhythm here as {piece} advances to {to}, opening fresh corridors.",
+      "Steady opening discipline puts {piece} on {to}, laying groundwork for the middlegame clash.",
+      "A purposeful early step: {piece} selects {to} as the opening battle lines crystallize.",
+      "Energy builds around the center right as {piece} steps cleanly onto {to}."
+    ],
+    middlegame:[
+      "Full middlegame tension now — {piece} repositions to {to} as both camps eye tactical breakthroughs.",
+      "The board is buzzing with maneuvering: {piece} slides to {to} to reshape the battlefront.",
+      "Middlegame complexity deepens as {piece} seeks out {to} amid interlocking piece lines.",
+      "Pieces converge toward the action — {piece} lands on {to} as pressure mounts across the board.",
+      "Tactical sparks simmer beneath the surface while {piece} steps onto {to}.",
+      "A sharp middlegame pivot sees {piece} take {to}, shifting leverage across key sectors.",
+      "Mid-match maneuvering at full tilt: {piece} occupies {to} in a tightly contested position.",
+      "The struggle for initiative tightens as {piece} navigates onto {to}.",
+      "With armies fully engaged, {piece} chooses {to} to contest control of the open corridors.",
+      "Strategic patience meets tactical tension as {piece} moves into {to}.",
+      "Every tempo matters in this middlegame tangle — {piece} presses onto {to}.",
+      "Dynamic imbalances sharpen up as {piece} claims {to} in the thick of the fight.",
+      "A calculated middlegame adjustment drops {piece} onto {to} while pieces jostle for outposts.",
+      "Momentum hangs in the balance while {piece} repositions to {to}.",
+      "Complex middlegame crosscurrents swirl around {to} as {piece} joins the fray.",
+      "Both sides probe for structural cracks — {piece} swings to {to} to turn the screws.",
+      "High-wire middlegame chess! {piece} steps into {to} as tactical complications multiply.",
+      "Crafty piece coordination puts {piece} on {to}, turning up the positional pressure."
+    ],
+    endgame:[
+      "Endgame precision takes center stage as {piece} marches to {to} on a stripped-down board.",
+      "With major fireworks cleared, {piece} steps to {to} in a pure battle of endgame technique.",
+      "Every square counts now! {piece} glides into {to} in this tense endgame sprint.",
+      "Late-game nerves of steel: {piece} occupies {to} with victory hanging on razor-thin margins.",
+      "Clean endgame footwork brings {piece} to {to}, tightening control over the remaining board.",
+      "Reduced material means nowhere to hide — {piece} advances to {to} in the endgame grind.",
+      "Technical chess at its purest as {piece} finds {to} during the deciding final phase.",
+      "Space and activity rule the endgame, and {piece} claims {to} to stay ahead of the curve.",
+      "Inch by inch, {piece} pushes to {to} as the endgame clock ticks toward a verdict.",
+      "Subtle endgame geometry: {piece} settles on {to} to restrict enemy counterplay.",
+      "Precision matters most when fewer pieces remain — {piece} posts up cleanly on {to}.",
+      "The endgame squeeze intensifies right as {piece} transitions to {to}.",
+      "Quiet intensity in the late stage: {piece} steps to {to} chasing decisive conversion.",
+      "Endgame calculation on full display as {piece} zeroes in on {to}.",
+      "With the finish line in sight, {piece} moves to {to} to lock down key endgame pathways.",
+      "Pure endgame craftsmanship — {piece} shifts to {to} without surrendering structural poise.",
+      "A disciplined endgame step puts {piece} on {to} as both sides count every tempo.",
+      "Final-phase tension peaks while {piece} anchors at {to}."
+    ],
+    events:[
+      "A decisive strike rocks the board as {piece} lands on {to}!",
+      "Major turning point! The match narrative swings sharply around {piece} moving to {to}.",
+      "Loud impact on the scoreboard — {piece} storms into {to} and changes the momentum!",
+      "Fireworks erupt over {to} as {piece} executes a pivotal match moment!",
+      "Crowd-pleasing drama: {piece} to {to} reshapes the entire trajectory of the game!",
+      "Flashpoint on {to}! Everything before this move was just the prelude.",
+      "Headline moment right here as {piece} charges onto {to}!",
+      "A huge momentum jolt hits the match when {piece} lands on {to}.",
+      "All eyes lock onto {to} — {piece} triggers a critical swing in the match!",
+      "Shockwaves ripple across the 64 squares after {piece} drops onto {to}!",
+      "Match-defining energy! {piece} to {to} marks a clear inflection point in the timeline.",
+      "Breakthrough moment as {piece} blasts into {to} and flips the script!",
+      "The game takes a dramatic turn right as {piece} touches down on {to}.",
+      "Pure drama on {to}! That move from {piece} will be replayed for ages.",
+      "High-voltage action! {piece} to {to} grabs the spotlight immediately.",
+      "A razor-edge flashpoint unfolds around {to} following {piece}'s bold commitment.",
+      "Momentum surges! Moving {piece} to {to} injects sudden chaos into the match.",
+      "That's a marquee moment in the match log — {piece} strikes at {to}!"
+    ],
+    quality:{
+      genius:[
+        "Masterstroke! {piece} to {to} breaks the position wide open with extraordinary depth.",
+        "Pure chess magic — {piece} onto {to} uncovers a devastating tactical sequence.",
+        "Unbelievable calculation! {piece} to {to} turns the whole board upside down.",
+        "An unforgettable {piece} sacrifice idea onto {to} that flips the game decisively!",
+        "Visionary chess! Few players would ever spot {piece} landing on {to}.",
+        "Grandmaster-caliber fireworks as {piece} hits {to} to seize absolute control.",
+        "Jaw-dropping inspiration: {piece} to {to} dismantles enemy coordination on the spot!",
+        "Stunning tactical artistry — {piece} at {to} creates a knockout breakthrough.",
+        "Out-of-nowhere brilliance! {piece} to {to} completely blindsides the defense.",
+        "A signature highlight move: {piece} strikes {to} with unstoppable force.",
+        "Engine-level imagination on display as {piece} leaps into {to}.",
+        "Relentless tactical beauty — {piece} to {to} leaves zero room for recovery.",
+        "Total board domination begins right here with {piece} crashing into {to}.",
+        "Poetry in motion! {piece} onto {to} solves the entire puzzle in one stroke.",
+        "Decisive genius! {piece} to {to} locks in a commanding swing.",
+        "Hall-of-fame move selection as {piece} storms {to}!"
+      ],
+      brilliant:[
+        "Surgical strike! {piece} to {to} generates immediate, high-level pressure.",
+        "Razor-sharp calculation — {piece} landing on {to} slices cleanly through the position.",
+        "Clinical tactical awareness as {piece} hits {to} with crystal clarity.",
+        "Top-tier move! {piece} to {to} activates threats across multiple lines at once.",
+        "Crisp and piercing — {piece} onto {to} demands utmost precision in reply.",
+        "Sparkling find! {piece} to {to} keeps every attacking avenue humming.",
+        "High-precision chess as {piece} steps into {to} without sacrificing safety.",
+        "A dynamic gem! {piece} to {to} squeezes maximum value out of the position.",
+        "Sharp tactical vision puts {piece} on {to} at the exact right instant.",
+        "Clean dominance — {piece} to {to} turns quiet tension into real danger.",
+        "Measured ruthlessness: {piece} to {to} elevates the entire attack.",
+        "Effortless precision as {piece} glides to {to} to tighten the grip.",
+        "Spot-on tactical timing — {piece} on {to} catches the defense off balance.",
+        "A textbook power move! {piece} to {to} amplifies pressure across the board.",
+        "Cold precision: {piece} stepping onto {to} shifts momentum dramatically.",
+        "Impressive foresight — {piece} to {to} unlocks key tactical geometry."
+      ],
+      good:[
+        "Solid, dependable execution — {piece} to {to} keeps the position healthy.",
+        "Sound chess as {piece} claims {to} and reinforces key lines.",
+        "Clean and constructive: {piece} to {to} maintains strong overall balance.",
+        "Practical accuracy — {piece} moving to {to} fits the demands of the board.",
+        "Steady progress! {piece} on {to} consolidates control cleanly.",
+        "Disciplined choice with {piece} to {to}, leaving zero unnecessary holes.",
+        "Well-judged tempo as {piece} settles into {to}.",
+        "Balanced and tidy play — {piece} to {to} keeps the initiative steady.",
+        "Textbook structure: {piece} to {to} harmonizes cleanly with the rest of the camp.",
+        "Reliable follow-up! {piece} to {to} handles the position with poise.",
+        "Strong fundamentals shine through on {piece} to {to}.",
+        "Controlled and thoughtful — {piece} advancing to {to} keeps every option alive.",
+        "A crisp, sensible move putting {piece} onto {to}.",
+        "Good positional sense: {piece} to {to} upgrades piece coordination.",
+        "Composed play as {piece} steps to {to} cleanly.",
+        "Smart, no-nonsense chess with {piece} landing on {to}."
+      ],
+      mistake:[
+        "A slight inaccuracy slips in — {piece} to {to} surrenders valuable initiative.",
+        "Precision wavers slightly here as {piece} steps to {to}, easing the pressure.",
+        "Suboptimal timing on {piece} to {to}, leaving a cleaner continuation behind.",
+        "Momentum cools after {piece} to {to} misses a stronger positional option.",
+        "A small crack appears in the armor following {piece} to {to}.",
+        "Rough edge! {piece} moving to {to} concedes noticeable ground on the board.",
+        "An avoidable slip — {piece} to {to} lets the opponent breathe easier.",
+        "Misjudged balance as {piece} enters {to}, drifting away from the sharpest plan.",
+        "Questionable direction on {to} — {piece} loses a bit of traction here.",
+        "A bumpy turn: {piece} to {to} costs vital momentum in a delicate spot.",
+        "Not the sharpest square — {piece} on {to} hands back part of the edge.",
+        "Tactical oversight creeps in as {piece} lands on {to}.",
+        "That {piece} to {to} move loosens grip on key central squares.",
+        "Slight stumble! {piece} to {to} misses a cleaner defensive or attacking path.",
+        "Unforced concession as {piece} shifts to {to} under mild pressure.",
+        "Careless tempo loss on {to} swings the needle subtly the other way."
+      ],
+      blunder:[
+        "Disaster strikes! {piece} to {to} hands over huge leverage in a heartbeat.",
+        "A shocking oversight — {piece} landing on {to} blows the position wide open!",
+        "Critical breakdown! {piece} to {to} turns the evaluation upside down.",
+        "Catastrophic slip as {piece} enters {to}, gifting decisive tactical control!",
+        "Huge swing against them! {piece} to {to} leaves the defense completely exposed.",
+        "Painful misfire — moving {piece} to {to} drops crucial advantage immediately.",
+        "The wheels come off on {to}! {piece} walks into a devastating turnaround.",
+        "Brutal turning point: {piece} to {to} surrenders a massive chunk of the match.",
+        "Major tactical collapse triggered right as {piece} steps onto {to}.",
+        "Heartbreaker of a move — {piece} to {to} costs dearly on the scoreboard!",
+        "Unraveling fast! {piece} to {to} creates an immediate crisis.",
+        "Costly lapse in calculation sees {piece} march straight into trouble on {to}.",
+        "Heavy blow to the position as {piece} lands awkwardly on {to}.",
+        "Severe blunder! Moving {piece} to {to} alters the outcome dramatically.",
+        "Complete misfire on {to} — the opponent suddenly holds all the cards!",
+        "Back-breaking error right here as {piece} drops onto {to}."
+      ]
+    }
+  },
+  id:{
+    opening:[
+      "Benturan awal dimulai saat {piece} melangkah ke {to}, berebut ruang penting pembukaan.",
+      "Pengembangan klasik — {piece} masuk ke {to} dengan ambisi menguasai pusat papan.",
+      "Duel tempo di fase pembukaan: {piece} langsung menandai petak {to}.",
+      "Mobilisasi awal yang halus saat {piece} meluncur ke {to}, menyusun struktur pembukaan.",
+      "Pasukan mulai keluar dari baris belakang — {piece} menguasai {to} demi pengaruh awal.",
+      "Pilihan pembukaan yang terukur: {piece} menempati {to} sambil menjaga fleksibilitas.",
+      "Kedua pihak menguji strategi awal; {piece} mengambil {to} membentuk tensi pion dan perwira.",
+      "Geometri pembukaan mulai terbentuk saat {piece} bersandar di {to} mencari jalur aktif.",
+      "Cepat sejak start — {piece} mencapai {to} untuk menantang kotak-kotak awal krusial.",
+      "Koreografi pembukaan yang rapi membawa {piece} ke {to}, menyiapkan pengembangan lanjutan.",
+      "Duel pembukaan memanas saat {piece} maju ke {to} dengan niat menyerang yang jelas.",
+      "Fondasi dulu: {piece} berlabuh di {to} selagi kedua sisi berlomba merampungkan pembukaan.",
+      "Sentuhan pembukaan yang menarik — {piece} mengarah ke {to}, keluar dari pola simetris biasa.",
+      "Keseimbangan papan awal bergeser halus setelah {piece} mengklaim {to} di babak pembuka.",
+      "Ritme pembukaan yang renyah saat {piece} maju ke {to}, membuka lorong-lorong baru.",
+      "Disiplin pembukaan menempatkan {piece} di {to}, menanam pondasi menuju pertarungan tengah.",
+      "Langkah awal penuh tujuan: {piece} memilih {to} selagi garis depan mulai mengkristal.",
+      "Energi mulai terkumpul di tengah papan begitu {piece} menapak mulus ke {to}."
+    ],
+    middlegame:[
+      "Tensi middlegame memuncak — {piece} bergeser ke {to} selagi kedua kubu mengincar terobosan taktik.",
+      "Papan penuh manuver seru: {piece} meluncur ke {to} untuk mengubah peta pertempuran.",
+      "Kompleksitas middlegame makin dalam saat {piece} mengincar {to} di tengah jalur bidak yang rapat.",
+      "Pasukan berkumpul ke titik panas — {piece} mendarat di {to} seiring tekanan terus naik.",
+      "Percikan taktik membara di bawah permukaan saat {piece} menapak ke {to}.",
+      "Poros middlegame yang tajam membawa {piece} ke {to}, menggeser kendali di sektor kunci.",
+      "Manuver babak tengah berkecepatan penuh: {piece} mengisi {to} dalam posisi yang ketat.",
+      "Perebutan inisiatif menegang saat {piece} menavigasi jalannya menuju {to}.",
+      "Dengan seluruh pasukan aktif, {piece} memilih {to} untuk berebut kendali lajur terbuka.",
+      "Kesabaran strategis bertemu ketegangan taktis saat {piece} bergerak ke {to}.",
+      "Setiap tempo berharga di tengah kerumitan ini — {piece} menekan maju ke {to}.",
+      "Ketidakseimbangan dinamis menajam begitu {piece} mengklaim {to} di pusat laga.",
+      "Penyesuaian cerdas di middlegame menaruh {piece} di {to} selagi bidak berebut pos.",
+      "Momentum menggantung tipis sementara {piece} memosisikan ulang ke {to}.",
+      "Arus balik middlegame berpusar di sekitar {to} saat {piece} ikut terjun ke arena.",
+      "Kedua kubu menguji celah struktur — {piece} berayun ke {to} untuk memperketat tekanan.",
+      "Catur penuh adrenalin di babak tengah! {piece} masuk ke {to} saat komplikasi berlipat ganda.",
+      "Koordinasi licin menempatkan {piece} di {to}, menaikkan tensi posisional."
+    ],
+    endgame:[
+      "Presisi endgame jadi sorotan utama saat {piece} melangkah ke {to} di papan yang makin lapang.",
+      "Setelah pertukaran besar mereda, {piece} ke {to} dalam duel murni teknik endgame.",
+      "Setiap kotak sangat menentukan sekarang! {piece} meluncur ke {to} di sprint endgame yang tegang.",
+      "Mental baja di akhir laga: {piece} mengisi {to} dengan kemenangan ditentukan selisih tipis.",
+      "Langkah kaki endgame yang bersih membawa {piece} ke {to}, mengunci sisa papan.",
+      "Materi menipis berarti tak ada tempat sembunyi — {piece} maju ke {to} di fase penentuan.",
+      "Catur teknis paling murni terlihat saat {piece} menemukan {to} di babak akhir.",
+      "Ruang dan aktivitas berkuasa di endgame, dan {piece} mengklaim {to} untuk tetap unggul.",
+      "Setapak demi setapak, {piece} menekan ke {to} menuju vonis akhir pertandingan.",
+      "Geometri endgame yang halus: {piece} menetap di {to} membatasi serangan balik lawan.",
+      "Ketelitian paling diuji saat bidak tersisa sedikit — {piece} berdiri kokoh di {to}.",
+      "Tekanan endgame menguat tepat saat {piece} bertransisi ke {to}.",
+      "Intensitas sunyi di babak akhir: {piece} ke {to} mengejar konversi kemenangan.",
+      "Kalkulasi endgame tampil penuh saat {piece} membidik petak {to}.",
+      "Garis finis sudah terlihat — {piece} bergerak ke {to} mengamankan jalur kunci endgame.",
+      "Keterampilan endgame sejati — {piece} bergeser ke {to} tanpa mengorbankan kerapian struktur.",
+      "Langkah endgame yang disiplin menaruh {piece} di {to} sambil menghitung tiap tempo.",
+      "Ketegangan fase final memuncak selagi {piece} bertahan kuat di {to}."
+    ],
+    events:[
+      "Pukulan menentukan mengguncang papan saat {piece} mendarat di {to}!",
+      "Titik balik besar! Alur pertandingan berayun tajam di sekitar {piece} menuju {to}.",
+      "Dampak keras di papan skor — {piece} menerjang ke {to} dan mengubah momentum!",
+      "Kembang api meledak di petak {to} saat {piece} mengeksekusi momen krusial!",
+      "Drama memukau: {piece} ke {to} membentuk ulang arah seluruh pertandingan!",
+      "Titik nyala di {to}! Semua langkah sebelumnya hanyalah pembuka untuk momen ini.",
+      "Momen berita utama hadir saat {piece} menyerbu ke {to}!",
+      "Gelombang momentum besar menghantam laga begitu {piece} mendarat di {to}.",
+      "Semua mata tertuju ke {to} — {piece} memicu ayunan kritis dalam pertandingan!",
+      "Gelombang kejut merambat di 64 petak setelah {piece} turun di {to}!",
+      "Energi penentu laga! {piece} ke {to} menandai titik belok paling jelas di linimasa.",
+      "Momen terobosan saat {piece} menembus {to} dan membalikkan skenario!",
+      "Permainan mengambil belokan dramatis tepat saat {piece} menginjak {to}.",
+      "Drama murni di {to}! Langkah {piece} ini bakal dikenang sepanjang laga.",
+      "Aksi bertegangan tinggi! {piece} ke {to} langsung mencuri panggung utama.",
+      "Momen ujung tanduk tersaji di sekitar {to} menyusul langkah berani {piece}.",
+      "Momentum melonjak tajam! Menggerakkan {piece} ke {to} memicu badai mendadak di papan.",
+      "Sorotan utama di catatan pertandingan — {piece} menghantam petak {to}!"
+    ],
+    quality:{
+      genius:[
+        "Mahakarya taktik! {piece} ke {to} membongkar posisi dengan kedalaman luar biasa.",
+        "Sihir catur murni — {piece} di {to} membuka rangkaian taktik yang menghancurkan.",
+        "Kalkulasi sulit dipercaya! {piece} ke {to} membalikkan seluruh papan seketika.",
+        "Ide pengorbanan {piece} ke {to} yang tak terlupakan dan mengubah arah game telak!",
+        "Catur visioner! Jarang ada pemain yang mampu melihat {piece} mendarat di {to}.",
+        "Kembang api level Grandmaster saat {piece} menghantam {to} merebut kendali mutlak.",
+        "Inspirasi yang bikin melongo: {piece} ke {to} langsung meruntuhkan koordinasi lawan!",
+        "Seni taktik memukau — {piece} di {to} melahirkan terobosan mematikan.",
+        "Kejeniusan tak terduga! {piece} ke {to} menembus pertahanan tanpa peringatan.",
+        "Langkah sorotan utama: {piece} menerjang {to} dengan daya tekan tak terbendung.",
+        "Imajinasi setingkat engine tampil nyata saat {piece} melompat ke {to}.",
+        "Keindahan taktis tanpa ampun — {piece} ke {to} hampir tak menyisakan jalan pulih.",
+        "Dominasi papan total dimulai tepat di sini lewat {piece} menghantam {to}.",
+        "Puisi yang bergerak! {piece} ke {to} memecahkan teka-teki posisi dalam satu langkah.",
+        "Kejeniusan menentukan! {piece} ke {to} mengunci ayunan keunggulan besar.",
+        "Langkah kelas hall-of-fame saat {piece} menyerbu {to}!"
+      ],
+      brilliant:[
+        "Serangan bedah presisi! {piece} ke {to} langsung menciptakan tekanan tingkat tinggi.",
+        "Kalkulasi tajam — {piece} mendarat di {to} membelah posisi dengan rapi.",
+        "Kesadaran taktik klinis saat {piece} mengenai {to} dengan visi jernih.",
+        "Langkah papan atas! {piece} ke {to} mengaktifkan ancaman di banyak jalur sekaligus.",
+        "Tajam dan menusuk — {piece} di {to} menuntut jawaban paling akurat dari lawan.",
+        "Temuan berkilau! {piece} ke {to} menjaga seluruh jalur serangan tetap hidup.",
+        "Catur berpresisi tinggi saat {piece} melangkah ke {to} tanpa mengorbankan keamanan.",
+        "Permata dinamis! {piece} ke {to} memeras nilai maksimal dari posisi papan.",
+        "Visi taktik jeli menempatkan {piece} di {to} tepat pada detik terbaik.",
+        "Dominasi bersih — {piece} ke {to} mengubah ketegangan sunyi jadi bahaya nyata.",
+        "Ketegasan terukur: {piece} ke {to} mengangkat kualitas seluruh serangan.",
+        "Presisi tanpa cela saat {piece} meluncur ke {to} untuk mengencangkan cengkeraman.",
+        "Timing taktik tepat sasaran — {piece} di {to} menggoyahkan keseimbangan pertahanan.",
+        "Langkah bertenaga sesuai teori! {piece} ke {to} melipatgandakan tekanan di papan.",
+        "Presisi dingin: {piece} menapak ke {to} menggeser momentum secara dramatis.",
+        "Pandangan ke depan yang mengesankan — {piece} ke {to} membuka geometri taktik kunci."
+      ],
+      good:[
+        "Eksekusi solid dan bisa diandalkan — {piece} ke {to} menjaga posisi tetap sehat.",
+        "Catur yang rapi saat {piece} mengisi {to} dan memperkuat jalur-jalur utama.",
+        "Bersih dan konstruktif: {piece} ke {to} menjaga keseimbangan papan tetap kuat.",
+        "Akurasi praktis — langkah {piece} ke {to} sesuai dengan kebutuhan posisi.",
+        "Progres mantap! {piece} di {to} mengonsolidasikan kendali dengan bersih.",
+        "Pilihan disiplin lewat {piece} ke {to}, tanpa meninggalkan celah tak perlu.",
+        "Tempo terukur saat {piece} menetap rapi di {to}.",
+        "Permainan seimbang dan teratur — {piece} ke {to} menjaga inisiatif tetap stabil.",
+        "Struktur rapi: {piece} ke {to} menyatu harmonis dengan perwira lainnya.",
+        "Tindak lanjut meyakinkan! {piece} ke {to} mengendalikan posisi dengan tenang.",
+        "Fundamental kuat terpancar jelas dari langkah {piece} ke {to}.",
+        "Terkontrol dan matang — {piece} maju ke {to} menjaga semua opsi tetap hidup.",
+        "Langkah masuk akal dan renyah menempatkan {piece} di {to}.",
+        "Feeling posisional bagus: {piece} ke {to} meningkatkan koordinasi bidak.",
+        "Permainan tenang saat {piece} melangkah bersih ke {to}.",
+        "Catur cerdas tanpa basa-basi lewat {piece} mendarat di {to}."
+      ],
+      mistake:[
+        "Ketelitian sedikit menurun — {piece} ke {to} melepaskan inisiatif berharga.",
+        "Presisi agak goyah di sini saat {piece} menuju {to}, melonggarkan tekanan.",
+        "Timing kurang ideal di {piece} ke {to}, melewatkan lanjutan yang lebih bersih.",
+        "Momentum mereda setelah {piece} ke {to} melewatkan opsi posisional lebih kuat.",
+        "Retakan kecil mulai muncul di pertahanan menyusul {piece} ke {to}.",
+        "Sisi kasar! Langkah {piece} ke {to} menyerahkan porsi ruang yang cukup terasa.",
+        "Kesalahan yang bisa dihindari — {piece} ke {to} bikin lawan bernapas lebih lega.",
+        "Keseimbangan kurang pas saat {piece} ke {to}, menjauh dari rencana tertajam.",
+        "Arah yang patut dipertanyakan di {to} — {piece} kehilangan daya dorong di sini.",
+        "Belokan bergelombang: {piece} ke {to} membuang momentum penting di situasi sensitif.",
+        "Bukan petak terbaik — {piece} di {to} mengembalikan sebagian keunggulan.",
+        "Kelalaian taktis kecil menyelinap saat {piece} mendarat di {to}.",
+        "Langkah {piece} ke {to} membuat cengkeraman atas pusat papan sedikit mengendur.",
+        "Tersandung tipis! {piece} ke {to} melewatkan jalur bertahan atau serang yang lebih rapi.",
+        "Konsesi tak perlu saat {piece} bergeser ke {to} di bawah tekanan ringan.",
+        "Hilang tempo di {to} menggeser jarum keunggulan pelan-pelan ke sisi lawan."
+      ],
+      blunder:[
+        "Bencana terjadi! {piece} ke {to} menyerahkan keunggulan besar dalam sekejap mata.",
+        "Kelalaian mengejutkan — {piece} mendarat di {to} langsung membongkar pertahanan sendiri!",
+        "Keruntuhan kritis! {piece} ke {to} membalikkan evaluasi papan secara drastis.",
+        "Kesalahan fatal saat {piece} masuk ke {to}, menghadiahkan kendali taktis mutlak!",
+        "Ayunan besar berbalik arah! {piece} ke {to} meninggalkan pertahanan terbuka lebar.",
+        "Salah langkah yang menyakitkan — menggeser {piece} ke {to} langsung membuang keuntungan vital.",
+        "Kendali lepas di {to}! {piece} melangkah langsung ke titik balik yang menghancurkan.",
+        "Titik balik brutal: {piece} ke {to} mengorbankan porsi besar peluang menang.",
+        "Keruntuhan taktis besar terpicu tepat saat {piece} menginjak {to}.",
+        "Langkah yang bikin nyesek — {piece} ke {to} dibayar mahal di papan skor!",
+        "Posisi goyah cepat! {piece} ke {to} langsung memicu krisis mendadak.",
+        "Lengah menghitung membuat {piece} berjalan lurus menuju masalah besar di {to}.",
+        "Pukulan berat bagi posisi sendiri saat {piece} mendarat canggung di {to}.",
+        "Blunder telak! Langkah {piece} ke {to} mengubah hasil pertandingan secara dramatis.",
+        "Salah tembak total di {to} — lawan mendadak pegang semua kartu kemenangan!",
+        "Kesalahan fatal pematah momentum tepat saat {piece} turun ke {to}."
+      ]
+    }
+  }
+};
+
 
 /* ---------- Crisp Inline SVG Assets & Tight ~90% Piece ViewBoxes ---------- */
 const QUEEN_SVG=`<svg viewBox="0 0 48 48" fill="#ffffff" shape-rendering="geometricPrecision" aria-hidden="true"><circle cx="8.2" cy="13.4" r="2.3"/><circle cx="15.8" cy="9.4" r="2.3"/><circle cx="24" cy="7.2" r="2.5"/><circle cx="32.2" cy="9.4" r="2.3"/><circle cx="39.8" cy="13.4" r="2.3"/><path d="M11.6 29.8L8.6 15.2l5.2 8.4L16 11.4l4.2 11L24 9.4l3.8 13 4.2-11 2.2 12.2 5.2-8.4-3 14.6z"/><rect x="11.5" y="31.6" width="25" height="3.8" rx="1.9"/><rect x="9.5" y="37.2" width="29" height="5.2" rx="2.5"/></svg>`;
@@ -3726,7 +4295,7 @@ function coachEval(fenBefore,fenAfter){
     if(opp.sc>=90000)isMateBlunder=true;
   }
   const missedWin=!isMateBlunder&&((bestSc>=9000&&playedSc<8000)||(loss>=260&&best&&best.m&&best.m.cap>=300));
-  return{loss,bestSc,playedSc,punishUci:opp?opp.uci.slice(0,4):"",punFrom,punTo,atkType,tgtType,punDir,isCheck,isMateBlunder,missedWin};
+  return{loss,bestSc,playedSc,bestUci:best?best.uci:"",punishUci:opp?opp.uci.slice(0,4):"",punFrom,punTo,atkType,tgtType,punDir,isCheck,isMateBlunder,missedWin};
 }
 
 self.onmessage=e=>{
@@ -3811,6 +4380,7 @@ function runCoachEvalFallback(fenBefore,fenAfter,cb){
   const missedWin=!isMateBlunder&&((bestSc>=9000&&playedSc<8000)||(loss>=260&&best&&best.captured&&(V_FALLBACK[best.captured]||0)>=300));
   setTimeout(()=>cb({
     loss,bestSc,playedSc,
+    bestUci:best?(best.from+best.to+(best.promotion||"")):"",
     punishUci:opp?opp.from+opp.to:"",
     punFrom,punTo,atkType,
     tgtType:opp&&opp.captured?opp.captured:"",
@@ -4244,6 +4814,14 @@ const S={
   p2Target:"basic",
   pgnModalOpen:false,
   pgnFormat:"classic",
+  importModalOpen:false,
+  importTab:"paste",
+  importText:"",
+  importFileName:"",
+  importErr:"",
+  analysisModalOpen:false,
+  analysisTok:0,
+  analysisProgress:null,
   sbOppPicked:false,
   sbSetupOpen:false,
   sbCfg:{
@@ -4261,13 +4839,16 @@ const S={
   pv:null,
   coachMsg:"",
   coachKey:"coachReady",
+  coachCat:"",
   coachArgs:null,
   coachVariant:0,
   lastCoachVar:{},
-  coachTone:"",    // "" | "good" | "warn" | "pure-idiot" | "genius"
+  coachBags:{},
+  coachLastBag:{},
+  coachTone:"",    // "" | "good" | "brilliant" | "genius" | "mistake" | "blunder"
   coachHintUsed:false,
-  coachArrows:[],  // [{a,b,c}]
-  coachPending:null,// {punishUci}
+  coachArrows:[],
+  coachPending:null,
   coachPreFen:"",
   coachTrapPending:null,
   coachTrapArmed:null,
@@ -4286,17 +4867,33 @@ function pickCoachVariant(key){
   const d=I18N[P.lang]||I18N.en;
   const val=(d[key]!==undefined?d[key]:I18N.en[key]);
   if(!Array.isArray(val)||val.length<=1)return 0;
-  const prev=S.lastCoachVar[key];
-  let idx=(Math.random()*val.length)|0;
-  if(idx===prev)idx=(idx+1+((Math.random()*(val.length-1))|0))%val.length;
-  S.lastCoachVar[key]=idx;
-  return idx;
+  return pickBagVariant(S.coachBags,S.coachLastBag,"i18n:"+key,val.length);
 }
 function setCoach(key,args,keepVar){
+  S.coachCat="";
   S.coachKey=key||"";
   S.coachArgs=args||null;
   if(!keepVar)S.coachVariant=key?pickCoachVariant(key):0;
   S.coachMsg=key?formatCoachKey(key,args,S.coachVariant):"";
+}
+function setCoachCategory(cat,args,keepVar){
+  S.coachKey="";
+  S.coachCat=cat||"neutral";
+  S.coachArgs=args||null;
+  const arr=(COACH_GEMINI_POOLS.en&&COACH_GEMINI_POOLS.en[S.coachCat])||[];
+  if(!keepVar)S.coachVariant=arr.length?pickBagVariant(S.coachBags,S.coachLastBag,"cat:"+S.coachCat,arr.length):0;
+  S.coachMsg=formatCoachCategoryMsg(S.coachCat,args,S.coachVariant);
+}
+function formatCoachCategoryMsg(cat,args,variant){
+  const lang=P.lang==="id"?"id":"en";
+  const pool=(COACH_GEMINI_POOLS[lang]&&COACH_GEMINI_POOLS[lang][cat])||(COACH_GEMINI_POOLS.en&&COACH_GEMINI_POOLS.en[cat])||[];
+  if(!pool.length)return "";
+  let s=pool[((variant||0)%pool.length+pool.length)%pool.length];
+  const v=args?Object.assign({},args):{};
+  if(v.pieceType)v.piece=pcName(v.pieceType);
+  if(v.to)v.to=String(v.to).toLowerCase();
+  for(const k in v)s=s.replaceAll("{"+k+"}",v[k]);
+  return s;
 }
 function formatCoachKey(key,args,variant){
   const v=args?Object.assign({},args):{};
@@ -4934,7 +5531,9 @@ function saveMatchState(){
       mateReason:S.mateReason,
       exSpec:S.exSpec,
       coachKey:S.coachKey,
+      coachCat:S.coachCat,
       coachArgs:S.coachArgs,
+      coachVariant:S.coachVariant,
       coachTone:S.coachTone,
       ts:Date.now()
     };
@@ -4999,9 +5598,11 @@ function restoreMatchState(){
     S.mateReason=d.mateReason||"";
     S.mateModalOpen=false;
     if(d.exSpec&&d.exSpec.m)S.exSpec=d.exSpec;
-    if(S.mode==="coach"&&d.coachKey){
+    if(S.mode==="coach"){
       S.coachTone=d.coachTone||"";
-      setCoach(d.coachKey,d.coachArgs||null,true);
+      if(typeof d.coachVariant==="number")S.coachVariant=d.coachVariant;
+      if(d.coachCat)setCoachCategory(d.coachCat,d.coachArgs||null,true);
+      else if(d.coachKey)setCoach(d.coachKey,d.coachArgs||null,true);
     }
     refreshTranslatedState();
     return true;
@@ -5039,8 +5640,8 @@ function startCoach(){
   S.menuOpen=false;S.colorModalOpen=false;
   loadFen(new Chess().fen());
   S.msg="";
+  S.coachTone="";S.coachCat="";S.coachHintUsed=false;
   setCoach("coachWelcome");
-  S.coachTone="";S.coachHintUsed=false;
   saveMatchState();
   render();
 }
@@ -5258,35 +5859,33 @@ function detectBrilliantQuiet(prevFrame,curFrame,m,plyIdx){
 }
 function analyzeReplayFrames(frames){
   const N=frames.length-1;
-  const events=new Array(frames.length).fill(null);
+  const results=new Array(frames.length).fill(null);
   const consumed=new Set();
-  if(N<=0)return events;
+  if(N<=0)return results;
 
-  // Pass 1: Genius Sacrifices / Gambits / Delayed Rook-Bait Trap / Multi-Piece Exchanges
+  // Pass 1: Genius Sacrifices / Delayed Counter-Traps / Decisive Checkmate Strikes
   for(let i=1;i<=N;i++){
     if(consumed.has(i))continue;
     const m=frames[i].move,side=m.color;
+    if(frames[i].inMate){
+      results[i]={quality:"genius",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#f59e0b",replay:1}};
+      consumed.add(i);
+      continue;
+    }
     const sacCp=RP_CP[m.piece]||0,capCp=m.captured?(RP_CP[m.captured]||0):0;
-    const isAlienF7=(m.piece==="n"&&(m.to==="f7"||m.to==="f2")&&i<=14);
+    const isSpecSac=(m.piece==="n"&&(m.to==="f7"||m.to==="f2")&&i<=14);
     const nextM=(i+1<=N)?frames[i+1].move:null;
     const replyM=(i+2<=N)?frames[i+2].move:null;
     const nextRecaptured=!!(nextM&&nextM.captured&&nextM.to===m.to);
-    const sacrificedIntoAttack=(sacCp>=300&&(nextRecaptured||isAlienF7)&&capCp<sacCp);
+    const sacrificedIntoAttack=(sacCp>=300&&(nextRecaptured||isSpecSac)&&capCp<sacCp);
     const sacrificedOnSquare=(sacCp>=300&&nextRecaptured&&capCp<sacCp);
 
-    // Delayed Sacrifice Trap: e.g. places Rook onto sq -> opponent takes -> immediate counter-check/mate/winning strike!
     if(sacCp>=300&&nextRecaptured&&nextM.captured===m.piece&&replyM&&replyM.color===side){
       const counterF=frames[i+2];
       const counterNet=(counterF.evalCpW-frames[i-1].evalCpW)*(side==="w"?1:-1);
       const isCounterTrap=counterF.inMate||counterF.inCheck||(replyM.captured&&(RP_CP[replyM.captured]||0)>=300&&counterNet>=-50);
       if(isCounterTrap){
-        events[i]={
-          kind:"genius",
-          delayedTrap:true,
-          sacPiece:m.piece,
-          sq:m.to,
-          arrow:{a:m.from,b:m.to,c:"#f59e0b",replay:1}
-        };
+        results[i]={quality:"genius",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#f59e0b",replay:1}};
         for(let k=i;k<=Math.min(N,i+2);k++)consumed.add(k);
         continue;
       }
@@ -5305,43 +5904,37 @@ function analyzeReplayFrames(frames){
           if(mj.captured)lost.push(mj.captured);
         }
         const net=(frames[j].evalCpW-frames[i-1].evalCpW)*(side==="w"?1:-1);
-        const majorWon=won.filter(t=>(RP_PT[t]||0)>=3);
-        const ptsNet=won.reduce((a,t)=>a+(RP_PT[t]||0),0)-lost.reduce((a,t)=>a+(RP_PT[t]||0),0);
-        if(j>=i+2&&(mateWon||(ptsNet>=0&&net>=-20&&(majorWon.length>=2||(won.includes("q")&&net>=0)||net>=220))||(isAlienF7&&net>=80))){
+        const majorWon=won.filter(tp=>(RP_PT[tp]||0)>=3);
+        const ptsNet=won.reduce((a,tp)=>a+(RP_PT[tp]||0),0)-lost.reduce((a,tp)=>a+(RP_PT[tp]||0),0);
+        if(j>=i+2&&(mateWon||(ptsNet>=0&&net>=-20&&(majorWon.length>=2||(won.includes("q")&&net>=0)||net>=220))||(isSpecSac&&net>=80))){
           bestPayoffIdx=j;payoffNet=net;
           if((majorWon.length>=2&&ptsNet>=0)||mateWon)break;
         }
       }
-      const wonMajor=won.filter(t=>(RP_PT[t]||0)>=3).sort((a,b)=>(RP_PT[b]||0)-(RP_PT[a]||0));
-      const finalPtsNet=won.reduce((a,t)=>a+(RP_PT[t]||0),0)-lost.reduce((a,t)=>a+(RP_PT[t]||0),0);
-      if(bestPayoffIdx>i&&(mateWon||(finalPtsNet>=0&&payoffNet>=-20&&(wonMajor.length>=2||payoffNet>=250))||(isAlienF7&&payoffNet>=80))){
-        let gambitName="Alien Gambit";
-        if(!isAlienF7&&m.piece==="b"&&(m.to==="h7"||m.to==="h2"))gambitName="Greek Gift";
-        else if(!isAlienF7&&i<=10)gambitName=(m.piece==="n"?"Stafford Gambit":"Tactical Gambit");
-        events[i]={
-          kind:"genius",
-          sacPiece:m.piece,
-          wonPieces:wonMajor.slice(0,2),
-          gambitName,
-          alien:true,
-          arrow:{a:m.from,b:m.to,c:"#f59e0b",replay:1}
-        };
+      const wonMajor=won.filter(tp=>(RP_PT[tp]||0)>=3);
+      const finalPtsNet=won.reduce((a,tp)=>a+(RP_PT[tp]||0),0)-lost.reduce((a,tp)=>a+(RP_PT[tp]||0),0);
+      if(bestPayoffIdx>i&&(mateWon||(finalPtsNet>=0&&payoffNet>=-20&&(wonMajor.length>=2||payoffNet>=250))||(isSpecSac&&payoffNet>=80))){
+        results[i]={quality:"genius",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#f59e0b",replay:1}};
         for(let k=i;k<=bestPayoffIdx;k++)consumed.add(k);
       }
     }
   }
 
-  // Pass 2: Fair Trades, Bad Trades (-1 pt), Blunders & Pure Idiot Catastrophes
+  // Pass 2: Blunders & Mistakes from Hanging Material & Tactical Exchanges
   for(let i=1;i<=N;i++){
-    if(events[i]||consumed.has(i))continue;
+    if(results[i]||consumed.has(i))continue;
     const m=frames[i].move,side=m.color;
     const nextM=(i+1<=N)?frames[i+1].move:null;
 
-    // Multi-ply / reciprocal capture exchange (2..4 consecutive captures)
+    if(nextM&&i+1<=N&&frames[i+1].inMate){
+      results[i]={quality:"blunder",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#ff1e3c",replay:1}};
+      consumed.add(i);
+      continue;
+    }
+
     if(m.captured&&nextM&&nextM.captured&&!consumed.has(i+1)&&(nextM.to===m.to||nextM.color!==side)){
       let endJ=i+1;
       let wonPts=(RP_PT[m.captured]||0),lostPts=(RP_PT[nextM.captured]||0);
-      let firstWon=m.captured,firstLost=nextM.captured;
       for(let k=i+2;k<=Math.min(N,i+3);k++){
         if(consumed.has(k))break;
         const mk=frames[k].move;
@@ -5352,183 +5945,160 @@ function analyzeReplayFrames(frames){
         else lostPts+=(RP_PT[mk.captured]||0);
       }
       const netPts=wonPts-lostPts;
-      if(netPts===0&&wonPts>0){
-        const endM=frames[endJ].move;
-        events[endJ]={kind:"fairTrade",p1:firstWon,p2:firstLost,arrow:{a:endM.from,b:endM.to,c:"#22c55e",replay:1}};
+      if(netPts<=-2){
+        results[i]={quality:"blunder",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#ff1e3c",replay:1}};
         for(let k=i;k<=endJ;k++)consumed.add(k);
         continue;
       }
       if(netPts===-1){
-        events[i]={kind:"badTrade",piece:m.piece,arrow:{a:m.from,b:m.to,c:"#f97316",replay:1}};
+        results[i]={quality:"mistake",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#f97316",replay:1}};
         for(let k=i;k<=endJ;k++)consumed.add(k);
         continue;
       }
-      if(netPts<=-5){
-        events[i]={kind:"pureIdiot",piece:m.piece,sub:"loss",arrow:{a:m.from,b:m.to,c:"#ff1e3c",replay:1}};
+      if(netPts>=2){
+        results[endJ]={quality:"brilliant",isKey:true,piece:frames[endJ].move.piece,to:frames[endJ].move.to,arrow:{a:frames[endJ].move.from,b:frames[endJ].move.to,c:"#14b8a6",replay:1}};
         for(let k=i;k<=endJ;k++)consumed.add(k);
         continue;
       }
-      if(netPts<=-2){
-        events[i]={kind:"blunder",piece:m.piece,sub:"loss",arrow:{a:m.from,b:m.to,c:"#ef4444",replay:1}};
-        for(let k=i;k<=endJ;k++)consumed.add(k);
-        continue;
+      for(let k=i;k<=endJ;k++){
+        if(!results[k])results[k]={quality:"good",isKey:false,piece:frames[k].move.piece,to:frames[k].move.to,arrow:null};
+        consumed.add(k);
       }
+      continue;
     }
 
-    // Check immediate hanging/loss threat created by move m
     if(!frames[i].inMate){
       const prevHang=maxHangingLossAfter(frames[i-1],side);
       const afterHang=maxHangingLossAfter(frames[i],side);
       const capPts=m.captured?(RP_CP[m.captured]||0):0;
       const netGainCp=capPts-afterHang;
-      // Blundered straight into mate-in-1 -> Pure Idiot!
-      if(nextM&&i+1<=N&&frames[i+1].inMate){
-        events[i]={kind:"pureIdiot",piece:m.piece,sub:"mate",arrow:{a:m.from,b:m.to,c:"#ff1e3c",replay:1}};
-        consumed.add(i);continue;
-      }
       if(m.captured&&afterHang>0){
-        if(netGainCp<=-75&&netGainCp>=-170){
-          events[i]={kind:"badTrade",piece:m.piece,arrow:{a:m.from,b:m.to,c:"#f97316",replay:1}};
-          consumed.add(i);continue;
-        }
-        if(netGainCp<=-450){
-          events[i]={kind:"pureIdiot",piece:m.piece,sub:"loss",arrow:{a:m.from,b:m.to,c:"#ff1e3c",replay:1}};
-          consumed.add(i);continue;
-        }
         if(netGainCp<=-175){
-          events[i]={kind:"blunder",piece:m.piece,sub:"loss",arrow:{a:m.from,b:m.to,c:"#ef4444",replay:1}};
+          results[i]={quality:"blunder",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#ff1e3c",replay:1}};
+          consumed.add(i);continue;
+        }
+        if(netGainCp<=-75){
+          results[i]={quality:"mistake",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#f97316",replay:1}};
           consumed.add(i);continue;
         }
       }
-      if(!m.captured&&(afterHang>=450&&afterHang>prevHang+220)){
-        events[i]={kind:"pureIdiot",piece:m.piece,sub:"hang",arrow:{a:m.from,b:m.to,c:"#ff1e3c",replay:1}};
+      if(!m.captured&&afterHang>=260&&afterHang>prevHang+150){
+        results[i]={quality:"blunder",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#ff1e3c",replay:1}};
         consumed.add(i);continue;
       }
-      if(!m.captured&&(afterHang>=260&&afterHang>prevHang+150)){
-        events[i]={kind:"blunder",piece:m.piece,sub:"hang",arrow:{a:m.from,b:m.to,c:"#ef4444",replay:1}};
+      if(!m.captured&&afterHang>=100&&afterHang>prevHang+80&&i>=5){
+        results[i]={quality:"mistake",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#f97316",replay:1}};
         consumed.add(i);continue;
       }
     }
   }
 
-  // Pass 3: Brilliant Quiet Moves (Strict Smart Filtering — skip ordinary quiet moves)
+  // Pass 3: Brilliant Tactical Strikes & Promotions, Remaining Moves -> Good Move
   for(let i=1;i<=N;i++){
-    if(events[i]||consumed.has(i))continue;
-    const br=detectBrilliantQuiet(frames[i-1],frames[i],frames[i].move,i);
-    if(br)events[i]=br;
+    if(results[i])continue;
+    const m=frames[i].move;
+    const br=detectBrilliantQuiet(frames[i-1],frames[i],m,i);
+    if(br){
+      results[i]={quality:"brilliant",isKey:true,piece:m.piece,to:m.to,arrow:br.arrow};
+      continue;
+    }
+    if(m.promotion||(frames[i].inCheck&&m.captured&&(RP_CP[m.captured]||0)>=300)){
+      results[i]={quality:"brilliant",isKey:true,piece:m.piece,to:m.to,arrow:{a:m.from,b:m.to,c:"#14b8a6",replay:1}};
+      continue;
+    }
+    results[i]={quality:"good",isKey:false,piece:m.piece,to:m.to,arrow:null};
   }
-  return events;
+  return results;
 }
-function formatReplayEvent(ev){
-  if(!ev)return null;
-  const isId=P.lang==="id";
-  if(ev.kind==="genius"){
-    const sac=pieceLabelWord(ev.sacPiece);
-    if(ev.delayedTrap){
-      return{
-        cls:"genius",
-        badge:t("replayGeniusBadge"),
-        text:isId
-          ?`Pure Jenius! Kamu sengaja menaruh ${sac} di ${ev.sq} untuk dikorbankan, lalu menjebak balik musuh!`
-          :`Pure Genius! You intentionally baited your ${sac} onto ${ev.sq} as a sacrifice, then sprung a brutal counter-trap!`
-      };
-    }
-    const gName=ev.gambitName||"Alien Gambit";
-    const hasTwo=Array.isArray(ev.wonPieces)&&ev.wonPieces.length>=2;
-    if(hasTwo){
-      const w1=pieceLabelWord(ev.wonPieces[0]),w2=pieceLabelWord(ev.wonPieces[1]);
-      return{
-        cls:"genius",
-        badge:t("replayGeniusBadge"),
-        text:isId
-          ?`Sungguh jenius! Kamu baru saja melakukan ${gName} dengan mengorbankan ${sac} untuk merebut ${w1} dan ${w2} lawan!`
-          :`Pure genius! You just pulled off the ${gName} — sacrificing your ${sac} to capture the opponent's ${w1} and ${w2}!`
-      };
-    }
+function boardTotalMaterialPts(bd){
+  let pts=0;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const x=bd[r][c];
+    if(x&&x.type!=="k")pts+=(RP_PT[x.type]||0);
+  }
+  return pts;
+}
+function detectReplayPhase(frames,idx,tot,quality){
+  const f=frames[idx];
+  if(!f||!f.move)return "opening";
+  const m=f.move;
+  const pts=boardTotalMaterialPts(f.board);
+  const isMajorEvent=f.isWin||f.inCheck||m.promotion||quality==="genius"||quality==="blunder"||(m.captured&&(RP_PT[m.captured]||0)>=5);
+  if(isMajorEvent)return "event";
+  if(idx<=Math.min(14,Math.max(8,Math.floor(tot*0.28)))&&pts>=54)return "opening";
+  if(pts<=26||(idx>tot*0.72&&pts<=36))return "endgame";
+  return "middlegame";
+}
+function formatReplayFrame(frame,notableCount){
+  const lang=P.lang==="id"?"id":"en";
+  if(!frame||!frame.comm){
     return{
-      cls:"genius",
-      badge:t("replayGeniusBadge"),
-      text:isId
-        ?`Sungguh jenius! Kamu baru saja melakukan ${gName} dengan mengorbankan ${sac} untuk serangan mematikan!`
-        :`Pure genius! You just unleashed the ${gName} by sacrificing your ${sac} for a decisive attack!`
+      cls:"start",
+      phaseTxt:t("replayCommentatorLbl"),
+      badge:t("replayStartPos"),
+      text:notableCount>0
+        ?`${t("replayStartNote")} (${t("replayNotableCount",{count:notableCount})})`
+        :t("replayStartNote")
     };
   }
-  if(ev.kind==="pureIdiot"){
-    const pc=pieceLabelWord(ev.piece);
-    const subTxt=ev.sub==="mate"
-      ?(isId?`Blunder PURE IDIOT!! Langkah ${pc} ini langsung nyerahin skakmat gratis ke lawan!`:`PURE IDIOT disaster!! Moving that ${pc} hands opponent an instant checkmate!`)
-      :(isId?`PURE IDIOT alert!! ${pc} ini blunder fatal dan membuang perwira besar secara cuma-cuma!`:`PURE IDIOT alert!! Moving that ${pc} throws away massive material on a silver platter!`);
-    return{
-      cls:"pureIdiot",
-      badge:t("replayPureIdiotBadge"),
-      text:subTxt
-    };
+  const c=frame.comm;
+  const q=c.quality||"good";
+  const badgeMap={
+    genius:t("replayGeniusBadge"),
+    brilliant:t("replayBrilliantBadge"),
+    good:t("replayGoodBadge"),
+    mistake:t("replayMistakeBadge"),
+    blunder:t("replayBlunderBadge")
+  };
+  const phaseLabelMap={
+    opening:t("replayPhaseOpening"),
+    middlegame:t("replayPhaseMiddlegame"),
+    endgame:t("replayPhaseEndgame"),
+    event:t("replayPhaseEvent")
+  };
+  const pools=COMMENTATOR_POOLS[lang]||COMMENTATOR_POOLS.en;
+  let tpl="";
+  if(c.textSource==="quality"){
+    const arr=(pools.quality&&pools.quality[q])||COMMENTATOR_POOLS.en.quality[q];
+    tpl=arr[c.qualVar%arr.length];
+  }else{
+    const pk=c.phase==="event"?"events":c.phase;
+    const arr=pools[pk]||COMMENTATOR_POOLS.en[pk]||pools.middlegame;
+    tpl=arr[c.phaseVar%arr.length];
   }
-  if(ev.kind==="badTrade"){
-    return{
-      cls:"badTrade",
-      badge:t("replayBadTradeBadge"),
-      text:isId
-        ?"Wah, pertukaran ini salah, kamu minus satu poin!"
-        :"Whoa, bad trade here — you are minus one point!"
-    };
-  }
-  if(ev.kind==="blunder"){
-    const pc=pieceLabelWord(ev.piece);
-    return{
-      cls:"blunder",
-      badge:t("replayBlunderBadge"),
-      text:isId
-        ?`Gerakan blunder! ${pc} ini kehilangan keunggulan penting.`
-        :`Blunder move! That ${pc} gives away crucial material.`
-    };
-  }
-  if(ev.kind==="fairTrade"){
-    const p1=pieceLabelWord(ev.p1),p2=pieceLabelWord(ev.p2);
-    return{
-      cls:"fairTrade",
-      badge:t("replayFairTradeBadge"),
-      text:isId
-        ?(p1===p2?`Pertukaran poin yang adil (${p1} vs ${p2}).`:`Pertukaran poin yang adil antara ${p1} dan ${p2}.`)
-        :`Fair point trade — equal ${p1} for ${p2} exchange.`
-    };
-  }
-  if(ev.kind==="brilliant"){
-    const pc=pieceLabelWord(ev.piece),sq=ev.to;
-    const reason=isId
-      ?(ev.reasonKey==="fork"?"mengancam dua perwira lawan sekaligus":(ev.reasonKey==="mateThreat"?"membuka ancaman skakmat yang mematikan":"menciptakan tekanan strategis yang sangat kuat"))
-      :(ev.reasonKey==="fork"?"forks two enemy pieces simultaneously":(ev.reasonKey==="mateThreat"?"creates a deadly checkmate threat":"sets up powerful strategic pressure"));
-    return{
-      cls:"brilliant",
-      badge:t("replayBrilliantBadge"),
-      text:isId
-        ?`Langkah brilian yang tenang! ${pc} ke ${sq} ${reason}.`
-        :`Brilliant quiet move! ${pc} to ${sq} ${reason}.`
-    };
-  }
-  return null;
+  const piece=pieceLabelWord(frame.move.piece);
+  const to=String(frame.move.to||"").toLowerCase();
+  const text=tpl.replaceAll("{piece}",piece).replaceAll("{to}",to);
+  return{
+    cls:q,
+    phaseTxt:phaseLabelMap[c.phase]||phaseLabelMap.middlegame,
+    badge:badgeMap[q]||badgeMap.good,
+    text
+  };
 }
 function stopReplayAuto(){
   if(S.replayTimer){clearTimeout(S.replayTimer);S.replayTimer=0}
   if(S.replay)S.replay.playing=false;
 }
-function enterReplayMode(){
-  if(!S.g)return;
-  const origMoves=S.g.history({verbose:true});
-  if(!origMoves||!origMoves.length)return;
+function buildReplaySession(origMoves,opts){
+  const o=opts||{};
+  if(!origMoves||!origMoves.length)return null;
   cancelAI();
   clearCaptureShatters();
   stopReplayAuto();
   S.mateModalOpen=false;S.drawerOpen=false;S.menuOpen=false;
-  const orig={
+  S.importModalOpen=false;S.analysisModalOpen=false;
+  const orig=o.orig||{
     g:S.g,mode:S.mode,col:S.col,flip:S.flip,last:S.last,
     over:S.over,overSpec:S.overSpec,mateWin:S.mateWin,mateReason:S.mateReason
   };
   let rg;
-  const isSb=!!S.g.isSandbox;
+  const isSb=!!o.isSb;
   if(isSb){
-    const ss=S.g.getStartSnap?S.g.getStartSnap():{bd:S.sbCfg.board,turn:"w",ep:null,half:0,full:1};
-    rg=createSandboxGame(ss.bd,S.g.rules,{turn:ss.turn,ep:ss.ep,half:ss.half,full:ss.full});
+    const ss=o.sbStart||{bd:S.sbCfg.board,turn:"w",ep:null,half:0,full:1};
+    rg=createSandboxGame(ss.bd,o.sbRules,{turn:ss.turn,ep:ss.ep,half:ss.half,full:ss.full});
+  }else if(o.startFen){
+    rg=new Chess(o.startFen);
   }else{
     rg=new Chess();
   }
@@ -5542,14 +6112,14 @@ function enterReplayMode(){
     isWin:!!(rg.in_checkmate()||(rg.isKingCaptured&&rg.isKingCaptured())||(rg.isNoPieces&&rg.isNoPieces())),
     caps:{w:capsState.w.slice(),b:capsState.b.slice(),lastGlobalPly:capsState.lastGlobalPly},
     sbSnap:isSb?{bd:cloneSbGrid(rg.board()),turn:rg.turn(),ep:null,half:0,full:1}:null,
-    sbRules:isSb?S.g.rules:null,
-    event:null
+    sbRules:isSb?o.sbRules:null,
+    comm:null
   });
   const capsTrack={w:[],b:[],lastGlobalPly:-1};
   const frames=[makeSnap(null,capsTrack)];
   for(let i=0;i<origMoves.length;i++){
     const m=origMoves[i];
-    const mv=rg.move({from:m.from,to:m.to,promotion:m.promotion||"q"});
+    const mv=rg.move({from:m.from,to:m.to,promotion:m.promotion||undefined});
     if(!mv)break;
     if(mv.captured){
       const capCol=mv.capturedColor||(mv.color==="w"?"b":"w");
@@ -5559,15 +6129,392 @@ function enterReplayMode(){
     }
     frames.push(makeSnap(mv,capsTrack));
   }
-  const events=analyzeReplayFrames(frames);
+  const analyzed=analyzeReplayFrames(frames);
+  const tot=frames.length-1;
   const notableIndices=[];
-  for(let i=0;i<frames.length;i++){
-    frames[i].event=events[i];
-    if(events[i])notableIndices.push(i);
+  const rpBags={},rpLast={};
+  for(let i=1;i<=tot;i++){
+    const a=analyzed[i]||{quality:"good",isKey:false,arrow:null};
+    const phase=detectReplayPhase(frames,i,tot,a.quality);
+    const phaseKey=phase==="event"?"events":phase;
+    const pLen=(COMMENTATOR_POOLS.en[phaseKey]||[]).length;
+    const qLen=(COMMENTATOR_POOLS.en.quality[a.quality]||[]).length;
+    const phaseVar=pickBagVariant(rpBags,rpLast,"ph:"+phaseKey,pLen);
+    const qualVar=pickBagVariant(rpBags,rpLast,"q:"+a.quality,qLen);
+    let textSource="phase";
+    if(a.quality==="genius"||a.quality==="brilliant"||a.quality==="mistake"||a.quality==="blunder"){
+      textSource=(frames[i].isWin&&phase==="event")?"phase":"quality";
+    }else if(phase!=="event"&&i%4===0){
+      textSource="quality";
+    }
+    frames[i].comm={
+      quality:a.quality,
+      isKey:!!a.isKey,
+      arrow:a.arrow||null,
+      phase,
+      phaseVar,
+      qualVar,
+      textSource
+    };
+    if(a.isKey)notableIndices.push(i);
   }
-  if(S.mode==="basic"&&S.basicP2==="same")S.flip=false;
-  S.replay={orig,frames,idx:0,playing:false,notableIndices};
+  if(o.importedMeta)S.flip=false;
+  else if(S.mode==="basic"&&S.basicP2==="same")S.flip=false;
+  S.replay={
+    orig,
+    frames,
+    idx:0,
+    playing:false,
+    notableIndices,
+    importedMeta:o.importedMeta||null,
+    analysis:null
+  };
+  S.tab="play";
   stepReplay(0,false);
+  return S.replay;
+}
+function enterReplayMode(){
+  if(!S.g)return;
+  const origMoves=S.g.history({verbose:true});
+  if(!origMoves||!origMoves.length)return;
+  const isSb=!!S.g.isSandbox;
+  const sbStart=isSb?(S.g.getStartSnap?S.g.getStartSnap():{bd:S.sbCfg.board,turn:"w",ep:null,half:0,full:1}):null;
+  buildReplaySession(origMoves,{isSb,sbStart,sbRules:isSb?S.g.rules:null});
+}
+
+/* ---------- PGN Import (Classic & Modern) + Engine Game Analysis ---------- */
+const MODERN_PIECE_MAP={pawn:"p",knight:"n",bishop:"b",rook:"r",queen:"q",king:"k",p:"p",n:"n",b:"b",r:"r",q:"q",k:"k"};
+const MODERN_TOK_RE=/^([a-h][1-8])\((Pawn|Knight|Bishop|Rook|Queen|King)\)(?:=([PNBRQK]|Pawn|Knight|Bishop|Rook|Queen|King))?([+#])?$/i;
+
+function stripPgnCommentsAndVariations(body){
+  let out="";
+  let inBrace=false;
+  let parenDepth=0;
+  let inLineComment=false;
+  for(let i=0;i<body.length;i++){
+    const ch=body[i];
+    if(inLineComment){
+      if(ch==="\n"||ch==="\r"){inLineComment=false;out+=" "}
+      continue;
+    }
+    if(inBrace){
+      if(ch==="}"){inBrace=false;out+=" "}
+      continue;
+    }
+    if(parenDepth>0){
+      if(ch==="("){
+        parenDepth++;
+      }else if(ch===")"){
+        parenDepth--;
+        if(parenDepth===0)out+=" ";
+      }
+      continue;
+    }
+    if(ch==="{"){inBrace=true;continue}
+    if(ch===";"){inLineComment=true;continue}
+    // Distinguish RAV variations like "(1. e4)" from Modern piece tags like "f3(Knight)"
+    if(ch==="("){
+      const rest=body.slice(i);
+      if(/^\((?:Pawn|Knight|Bishop|Rook|Queen|King)\)/i.test(rest)){
+        const close=rest.indexOf(")");
+        out+=rest.slice(0,close+1);
+        i+=close;
+        continue;
+      }
+      parenDepth=1;
+      continue;
+    }
+    out+=ch;
+  }
+  return out;
+}
+function detectPgnFormatFromTokens(tokens){
+  let hasModern=false;
+  let hasClassic=false;
+  for(const tok of tokens){
+    if(MODERN_TOK_RE.test(tok))hasModern=true;
+    else if(/^(O-O-O|O-O|0-0-0|0-0)$/i.test(tok))continue;
+    else hasClassic=true;
+  }
+  if(hasModern&&!hasClassic)return "modern";
+  if(hasModern&&hasClassic)return "mixed";
+  return "classic";
+}
+function parseImportedPgn(rawText){
+  const text=String(rawText||"").replace(/^\uFEFF/,"").trim();
+  if(!text)return {ok:false,error:t("importErrEmpty")};
+
+  const headers={};
+  const headerRe=/^\s*\[([A-Za-z0-9_]+)\s+"((?:\\.|[^"\\])*)"\]\s*$/gm;
+  let m;
+  while((m=headerRe.exec(text))!==null){
+    headers[m[1]]=m[2].replace(/\\"/g,'"');
+  }
+  const bodyRaw=text.replace(headerRe," ");
+  const cleaned=stripPgnCommentsAndVariations(bodyRaw);
+  const rawTokens=cleaned.split(/\s+/).filter(Boolean);
+
+  const tokens=[];
+  let resultToken="";
+  for(let tok of rawTokens){
+    if(/^(1-0|0-1|1\/2-1\/2|\*)$/.test(tok)){resultToken=tok;continue}
+    if(/^\$\d+$/.test(tok))continue;
+    // Strip trailing NAG annotations like ! ? !! ?? !? ?!
+    tok=tok.replace(/[!?]+$/,"");
+    if(!tok)continue;
+    // Strip leading move numbers like "1.", "12...", "1.e4"
+    if(/^\d+\.+$/.test(tok))continue;
+    const glued=tok.match(/^\d+\.+(.+)$/);
+    if(glued)tok=glued[1];
+    if(!tok||/^(1-0|0-1|1\/2-1\/2|\*)$/.test(tok)){
+      if(/^(1-0|0-1|1\/2-1\/2|\*)$/.test(tok))resultToken=tok;
+      continue;
+    }
+    tokens.push(tok);
+  }
+  if(!tokens.length)return {ok:false,error:t("importErrNoMoves")};
+
+  const format=detectPgnFormatFromTokens(tokens);
+  const startFen=(headers.FEN&&headers.FEN.trim())?headers.FEN.trim():"";
+  let g;
+  if(startFen){
+    try{
+      g=new Chess();
+      if(!g.load(startFen))return {ok:false,error:t("importErrFen")};
+    }catch(e){
+      return {ok:false,error:t("importErrFen")};
+    }
+  }else{
+    g=new Chess();
+  }
+
+  const moves=[];
+  for(let i=0;i<tokens.length;i++){
+    const rawTok=tokens[i];
+    const moveNum=Math.floor(i/2)+1;
+    const side=g.turn()==="w"?colName("w"):colName("b");
+    const castleNorm=rawTok.replace(/^0-0-0/i,"O-O-O").replace(/^0-0/i,"O-O");
+
+    if(format==="modern"){
+      const mm=rawTok.match(MODERN_TOK_RE);
+      if(mm){
+        const toSq=mm[1].toLowerCase();
+        const pieceCode=MODERN_PIECE_MAP[mm[2].toLowerCase()];
+        const promoRaw=mm[3]?MODERN_PIECE_MAP[mm[3].toLowerCase()]:"";
+        const chkFlag=mm[4]||"";
+        const legal=g.moves({verbose:true});
+        let matches=legal.filter(lm=>lm.to===toSq&&lm.piece===pieceCode);
+        if(promoRaw){
+          matches=matches.filter(lm=>lm.promotion===promoRaw);
+        }
+        if(!matches.length){
+          return {ok:false,error:t("importErrIllegal",{move:moveNum,side,tok:rawTok})};
+        }
+        const uniqueOrigins=Array.from(new Set(matches.map(lm=>lm.from)));
+        if(uniqueOrigins.length>1){
+          return {ok:false,error:t("importErrAmbiguous",{move:moveNum,side,tok:rawTok,cands:uniqueOrigins.join(", ")})};
+        }
+        if(!promoRaw&&matches.length>1&&matches.every(lm=>!!lm.promotion)){
+          return {ok:false,error:t("importErrPromo",{move:moveNum,side,tok:rawTok})};
+        }
+        const chosen=matches[0];
+        const applied=g.move({from:chosen.from,to:chosen.to,promotion:promoRaw||chosen.promotion||undefined});
+        if(!applied){
+          return {ok:false,error:t("importErrIllegal",{move:moveNum,side,tok:rawTok})};
+        }
+        if(chkFlag==="#"&&!g.in_checkmate()){
+          return {ok:false,error:t("importErrIllegal",{move:moveNum,side,tok:rawTok})};
+        }
+        moves.push(applied);
+        continue;
+      }
+      if(/^(O-O-O|O-O)([+#])?$/.test(castleNorm)){
+        const applied=g.move(castleNorm,{sloppy:false});
+        if(!applied)return {ok:false,error:t("importErrIllegal",{move:moveNum,side,tok:rawTok})};
+        moves.push(applied);
+        continue;
+      }
+      return {ok:false,error:t("importErrToken",{move:moveNum,side,tok:rawTok})};
+    }
+
+    if(format==="mixed"){
+      return {ok:false,error:t("importErrMixed",{move:moveNum,side,tok:rawTok})};
+    }
+
+    // Classic PGN (Standard Algebraic Notation)
+    if(!/^(O-O-O|O-O|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?)$/.test(castleNorm)){
+      return {ok:false,error:t("importErrToken",{move:moveNum,side,tok:rawTok})};
+    }
+    const applied=g.move(castleNorm,{sloppy:false});
+    if(!applied){
+      return {ok:false,error:t("importErrIllegal",{move:moveNum,side,tok:rawTok})};
+    }
+    moves.push(applied);
+  }
+
+  let resultText=resultToken||headers.Result||"*";
+  if(g.in_checkmate()){
+    resultText=g.turn()==="w"?"0-1":"1-0";
+  }else if(g.in_stalemate()||g.in_threefold_repetition()||g.insufficient_material()||g.in_draw()){
+    resultText="1/2-1/2";
+  }
+  return {
+    ok:true,
+    format,
+    headers,
+    result:resultText,
+    startFen,
+    moves,
+    finalFen:g.fen(),
+    finalStatus:g.in_checkmate()?"mate":(g.in_stalemate()?"stalemate":(g.in_draw()?"draw":"ongoing"))
+  };
+}
+function importPgnIntoReplay(rawText,fileName){
+  const parsed=parseImportedPgn(rawText);
+  if(!parsed.ok){
+    S.importErr=parsed.error;
+    renderUIOnly();
+    return false;
+  }
+  S.importErr="";
+  // Preserve original live game state even if already viewing another imported replay
+  const preservedOrig=S.replay?S.replay.orig:{
+    g:S.g,mode:S.mode,col:S.col,flip:S.flip,last:S.last,
+    over:S.over,overSpec:S.overSpec,mateWin:S.mateWin,mateReason:S.mateReason
+  };
+  const meta={
+    format:parsed.format,
+    headers:parsed.headers,
+    result:parsed.result,
+    finalStatus:parsed.finalStatus,
+    fileName:fileName||""
+  };
+  buildReplaySession(parsed.moves,{
+    orig:preservedOrig,
+    startFen:parsed.startFen,
+    importedMeta:meta
+  });
+  const fmtLbl=parsed.format==="modern"?t("pgnModernTitle"):t("pgnClassicTitle");
+  showToast(t("importSuccess",{n:parsed.moves.length,fmt:fmtLbl}));
+  return true;
+}
+function formatUciToReadable(fen,uci){
+  if(!uci||uci.length<4)return "";
+  const from=uci.slice(0,2),to=uci.slice(2,4),promo=uci[4]||undefined;
+  try{
+    const g=new Chess(fen);
+    const mv=g.move({from,to,promotion:promo});
+    if(mv)return `${mv.san} (${from}→${to})`;
+  }catch(e){}
+  return `${from}→${to}`;
+}
+function buildEngineIssueExplanation(res,mv){
+  if(!res)return "";
+  if(res.isMateBlunder)return t("anWhyMate");
+  if(res.missedWin&&res.loss>=150){
+    return t("anWhyMissed",{pts:(res.loss/100).toFixed(1)});
+  }
+  if(res.tgtType&&res.atkType&&res.tgtType!=="k"&&res.loss>=120){
+    return t("anWhyCap",{tgt:pcName(res.tgtType),atk:pcName(res.atkType)});
+  }
+  if(res.isCheck&&res.loss>=95){
+    return t("anWhyChk");
+  }
+  const cp=Math.max(0,Math.round(res.loss||0));
+  return t("anWhyDrop",{pts:(cp/100).toFixed(1),cp});
+}
+function summarizeReplayResult(rp){
+  const lastF=rp.frames[rp.frames.length-1];
+  const meta=rp.importedMeta;
+  if(lastF&&lastF.inMate){
+    const wSide=lastF.move?lastF.move.color:"w";
+    return wSide==="w"?t("anWhiteWon"):t("anBlackWon");
+  }
+  if(meta){
+    if(meta.result==="1-0")return t("anWhiteWon");
+    if(meta.result==="0-1")return t("anBlackWon");
+    if(meta.result==="1/2-1/2")return t("anDraw");
+    if(meta.finalStatus==="stalemate"||meta.finalStatus==="draw")return t("anDraw");
+  }
+  return t("anUnfinished");
+}
+function startReplayAnalysis(){
+  if(!S.replay)return;
+  S.analysisModalOpen=true;
+  const rp=S.replay;
+  if(rp.analysis){
+    S.analysisProgress=null;
+    renderUIOnly();
+    return;
+  }
+  const tok=++S.analysisTok;
+  const total=rp.frames.length-1;
+  const issues=[];
+  let goodCount=0,inaccCount=0,mistCount=0,blunCount=0;
+  S.analysisProgress={cur:0,tot:total};
+  renderUIOnly();
+
+  const runPly=i=>{
+    if(tok!==S.analysisTok||!S.analysisModalOpen||S.replay!==rp)return;
+    if(i>total){
+      rp.analysis={
+        result:summarizeReplayResult(rp),
+        plies:total,
+        moves:Math.ceil(total/2),
+        counts:{good:goodCount,inaccuracy:inaccCount,mistake:mistCount,blunder:blunCount},
+        issues
+      };
+      S.analysisProgress=null;
+      renderUIOnly();
+      return;
+    }
+    const prevF=rp.frames[i-1];
+    const curF=rp.frames[i];
+    const mv=curF.move;
+    const isSb=!!prevF.sbSnap;
+    const onEval=res=>{
+      if(tok!==S.analysisTok||!S.analysisModalOpen||S.replay!==rp)return;
+      if(!isSb&&res&&mv){
+        const loss=Number(res.loss)||0;
+        let sev="";
+        if(res.isMateBlunder||loss>=260){sev="blunder";blunCount++}
+        else if(loss>=95){sev="mistake";mistCount++}
+        else if(loss>=50){sev="inaccuracy";inaccCount++}
+        else{goodCount++}
+        if(sev){
+          const bestReadable=(res.bestUci&&res.bestUci!==(mv.from+mv.to+(mv.promotion||"")))
+            ?formatUciToReadable(prevF.fen,res.bestUci):"";
+          issues.push({
+            ply:i,
+            moveNum:Math.ceil(i/2),
+            side:mv.color,
+            san:mv.san||`${mv.from}→${mv.to}`,
+            from:mv.from,
+            to:mv.to,
+            sev,
+            loss:Math.round(loss),
+            why:buildEngineIssueExplanation(res,mv),
+            best:bestReadable
+          });
+        }
+      }else{
+        goodCount++;
+      }
+      S.analysisProgress={cur:i,tot:total};
+      renderUIOnly();
+      setTimeout(()=>runPly(i+1),0);
+    };
+    if(isSb){
+      onEval(null);
+      return;
+    }
+    runWorkerOp(
+      {id:`an_${tok}_${i}`,op:"coachEval",fenBefore:prevF.fen,fenAfter:curF.fen},
+      ()=>runCoachEvalFallback(prevF.fen,curF.fen,onEval),
+      d=>onEval(d.res)
+    );
+  };
+  runPly(1);
 }
 function stepReplay(targetIdx,playEventSfx=true){
   if(!S.replay)return;
@@ -5586,14 +6533,13 @@ function stepReplay(targetIdx,playEventSfx=true){
   render(anim);
   if(playEventSfx&&f){
     if(f.isWin)SND.mate();
-    else if(f.event){
-      const k=f.event.kind;
-      if(k==="genius")SND.rpGenius();
-      else if(k==="pureIdiot")SND.rpPureIdiot();
-      else if(k==="blunder")SND.rpBlunder();
-      else if(k==="badTrade")SND.rpBadTrade();
-      else if(k==="fairTrade")SND.rpFairTrade();
-      else if(k==="brilliant")SND.rpBrilliant();
+    else if(f.comm){
+      const q=f.comm.quality;
+      if(q==="genius")SND.rpGenius();
+      else if(q==="blunder")SND.rpBlunder();
+      else if(q==="mistake")SND.rpBadTrade();
+      else if(q==="brilliant")SND.rpBrilliant();
+      else if(q==="good"&&f.move&&f.move.captured)SND.rpFairTrade();
     }
   }
 }
@@ -5623,8 +6569,8 @@ function toggleReplayAuto(){
       return;
     }
     stepReplay(S.replay.idx+1,true);
-    const curEv=S.replay.frames[S.replay.idx].event;
-    const waitMs=curEv?2600:950;
+    const curC=S.replay.frames[S.replay.idx].comm;
+    const waitMs=(curC&&curC.isKey)?2500:1200;
     S.replayTimer=setTimeout(advance,waitMs);
   };
   S.replayTimer=setTimeout(advance,650);
@@ -5632,6 +6578,9 @@ function toggleReplayAuto(){
 function exitReplayMode(skipRender){
   if(!S.replay)return;
   stopReplayAuto();
+  S.analysisTok++;
+  S.analysisModalOpen=false;
+  S.analysisProgress=null;
   const o=S.replay.orig;
   S.replay=null;
   S.g=o.g;S.mode=o.mode;S.col=o.col;S.flip=o.flip;
@@ -5646,30 +6595,32 @@ function renderReplayPanel(){
   if(!S.replay){rpEl.hidden=true;return}
   rpEl.hidden=false;
   const rp=S.replay,tot=rp.frames.length-1,curF=rp.frames[rp.idx];
-  const evInfo=formatReplayEvent(curF&&curF.event);
-  const badgeCls=evInfo?evInfo.cls:"quiet";
-  const badgeTxt=evInfo?evInfo.badge:t("replayQuiet");
-  const msgTxt=evInfo
-    ?evInfo.text
-    :(rp.idx===0?(rp.notableIndices.length?t("replayNotableCount",{count:rp.notableIndices.length}):t("replayNoNotable")):t("replayQuietNote"));
+  const info=formatReplayFrame(curF,rp.notableIndices.length);
   const mv=curF&&curF.move;
   const mvHdr=mv
     ?`${t("replayMoveLabel",{n:rp.idx,tot})} · ${mv.from}→${mv.to}`
     :t("replayStartPos");
+  const impTag=rp.importedMeta
+    ?`<span class="rp-imp-tag">${rp.importedMeta.format==="modern"?t("importBadgeModern"):t("importBadgeClassic")}</span>`
+    :"";
   const pillsHtml=rp.notableIndices.length
     ?`<div class="rp-pills">${rp.notableIndices.map(ni=>{
         const nf=rp.frames[ni];
-        const info=formatReplayEvent(nf.event);
+        const pInfo=formatReplayFrame(nf,rp.notableIndices.length);
         const active=ni===rp.idx?"on":"";
-        return `<button data-a="replay-goto" data-v="${ni}" class="rp-pill ${active}">${ni}. ${info?info.badge:""}</button>`;
+        return `<button data-a="replay-goto" data-v="${ni}" class="rp-pill ${active}">${ni}. ${pInfo.badge}</button>`;
       }).join("")}</div>`
     :"";
   setHtmlIfChanged(rpEl,
     `<div class="rp-top">`+
-      `<div class="rp-title-grp"><span class="rp-step">${mvHdr}</span></div>`+
-      `<span class="rp-badge ${badgeCls}">${badgeTxt}</span>`+
+      `<div class="rp-title-grp"><span class="rp-step">${mvHdr}</span><span class="rp-phase">${info.phaseTxt}</span></div>`+
+      `<span class="rp-badge ${info.cls}">${info.badge}</span>`+
     `</div>`+
-    `<div class="rp-msg ${badgeCls}">${msgTxt}</div>`+
+    `<div class="rp-sub-row">${impTag}<button data-a="open-analysis" class="rp-an-btn">${t("anBtn")}</button></div>`+
+    `<div class="rp-comm-box ${info.cls}">`+
+      `<div class="rp-comm-hdr"><span class="rp-comm-dot" aria-hidden="true"></span><span>${t("replayCommentatorLbl")}</span></div>`+
+      `<div class="rp-msg">${info.text}</div>`+
+    `</div>`+
     pillsHtml+
     `<div class="rp-nav">`+
       `<button data-a="replay-first" aria-label="First" ${rp.idx===0?"disabled":""}>|&lt;</button>`+
@@ -5717,24 +6668,6 @@ function getBotDelayMs(diff,isCoach){
   return 900+Math.round(Math.random()*1000);
 }
 
-function findCoachThreat(){
-  const g=S.g;
-  if(g.in_check())return null;
-  const parts=g.fen().split(" ");
-  parts[1]=g.turn()==="w"?"b":"w";
-  parts[3]="-";
-  let gOpp;
-  try{gOpp=new Chess(parts.join(" "))}catch(e){return null}
-  const caps=gOpp.moves({verbose:true}).filter(m=>m.captured);
-  if(!caps.length)return null;
-  let best=null,bestScore=0;
-  for(const c of caps){
-    const gain=ID_VAL[c.captured]-ID_VAL[c.piece]*0.3;
-    if(gain>bestScore){bestScore=gain;best=c}
-  }
-  return best&&bestScore>=2?{from:best.from,to:best.to,atk:best.piece,tgt:best.captured}:null;
-}
-
 function triggerSandboxBotMove(){
   S.busy=false;
   if(S.mode==="sandbox"){
@@ -5778,23 +6711,11 @@ function triggerBotMove(){
           S.coachTrapArmed=null;
         }
         S.coachTrapPending=null;
-        const thr=findCoachThreat();
-        if(S.g.in_check()){
-          S.coachTone="warn";
-          S.coachArrows=[];
-          setCoach("coachCheckWarn");
-        }else if(thr){
-          S.coachTone="warn";
-          S.coachArrows=[{a:thr.from,b:thr.to,c:"#ef4444",coach:1}];
-          setCoach("coachThreat",{tgtType:thr.tgt,atkType:thr.atk});
-        }else if(m.captured){
+        S.coachArrows=[];
+        S.coachPending=null;
+        if(!S.coachCat||S.coachCat==="neutral"){
           S.coachTone="";
-          S.coachArrows=[];
-          setCoach("coachCaptured",{capType:m.captured});
-        }else{
-          S.coachTone="";
-          S.coachArrows=[];
-          setCoach("coachMoved");
+          setCoachCategory("neutral",{pieceType:m.piece,to:m.to});
         }
       }
       snd(kind(m,S.g));clrDraw();endCheck();
@@ -5806,18 +6727,12 @@ function triggerBotMove(){
   runWorkerOp({id:tk,fen,diff},()=>runFallbackAsync(fen,diff,uci=>finishWithMove(uci)),d=>finishWithMove(d.uci));
 }
 
-function formatCoachDir(dirCode){
-  const isId=P.lang==="id";
-  if(dirCode==="knight")return isId?"lewat lompatan kuda":"via a knight leap";
-  if(dirCode==="file")return isId?"dari lajur vertikal":"down the file";
-  if(dirCode==="rank")return isId?"dari baris mendatar":"along the rank";
-  return isId?"dari arah diagonal":"down the diagonal";
-}
-
 function evaluateCoachMove(fenBefore,m){
   const tk=++S.tok,fenAfter=S.g.fen(),startedAt=performance.now();
   S.busy=true;
   S.coachTone="";
+  S.coachArrows=[];
+  S.coachPending=null;
   setCoach("coachChecking");
   renderUIOnly();
   const armedTrap=S.coachTrapArmed;
@@ -5825,100 +6740,45 @@ function evaluateCoachMove(fenBefore,m){
   S.coachTrapPending=null;
   const apply=res=>{
     if(tk!==S.tok||S.mode!=="coach"||S.g.fen()!==fenAfter)return;
-    const wait=Math.max(0,3000-(performance.now()-startedAt));
+    const wait=Math.max(0,420-(performance.now()-startedAt));
     S.aiTimer=setTimeout(()=>{
       S.aiTimer=0;
       if(tk!==S.tok||S.mode!=="coach"||S.g.fen()!==fenAfter)return;
       S.busy=false;
       const loss=res?res.loss:0;
+      const playedSc=res?res.playedSc:0;
+      const bestSc=res?res.bestSc:0;
       const ply=S.g.history().length;
-      const isTrapPayoff=!!(armedTrap&&ply===armedTrap.ply+1&&(S.g.in_check()||S.g.in_checkmate()||(m.captured&&loss<120)));
+      const inCheck=S.g.in_check();
+      const isMate=S.g.in_checkmate();
+      const isTrapPayoff=!!(armedTrap&&ply===armedTrap.ply+1&&(inCheck||isMate||(m.captured&&loss<120)));
 
-      if(isTrapPayoff){
-        S.coachTone="genius";
-        S.coachArrows=[];
-        setCoach("coachDelayedTrap",{piece:pieceLabelWord(armedTrap.piece),sq:armedTrap.toSq});
-        renderUIOnly();
-        if(!S.over)triggerBotMove();
-        return;
+      if(res&&res.tgtType===m.piece&&res.punTo===m.to&&"qrbn".includes(m.piece)){
+        S.coachTrapPending={piece:m.piece,toSq:m.to,color:m.color,ply};
       }
 
-      if((loss>=120||res?.isMateBlunder)&&!S.over){
-        const pun=res.punishUci||"";
-        const pf=res.punFrom||(pun?pun.slice(0,2):"");
-        const pt=res.punTo||(pun?pun.slice(2,4):"");
-        const isPureIdiot=!!(res.isMateBlunder||loss>=450||(res.tgtType&&"qr".includes(res.tgtType)&&loss>=360));
-        S.coachTone=isPureIdiot?"pure-idiot":"warn";
-        S.coachArrows=(pf&&pt)?[{a:pf,b:pt,c:isPureIdiot?"#ff1e3c":"#ef4444",coach:1}]:[];
-        if(res.tgtType===m.piece&&pt===m.to&&"qrbn".includes(m.piece)){
-          S.coachTrapPending={piece:m.piece,toSq:m.to,color:m.color,ply};
-        }
-        const dirText=formatCoachDir(res.punDir||"diag");
-        if(isPureIdiot){
-          setCoach("coachPureIdiot",{
-            pieceType:m.piece,
-            to:m.to,
-            tgtType:res.tgtType||m.piece,
-            atkType:res.atkType||"q",
-            punFrom:pf||"?",
-            punTo:pt||m.to,
-            dir:dirText
-          });
-        }else if(res.missedWin){
-          setCoach("coachMissedWin",{pieceType:m.piece,to:m.to});
-        }else if(res.tgtType&&res.atkType){
-          if(pt===m.to&&pf){
-            setCoach("coachBlunderSpecific",{
-              pieceType:m.piece,
-              to:m.to,
-              tgtType:res.tgtType,
-              atkType:res.atkType,
-              punFrom:pf,
-              punTo:pt,
-              dir:dirText
-            });
-          }else{
-            setCoach("coachBlunderCap",{tgtType:res.tgtType,atkType:res.atkType});
-          }
-        }else if(res.isCheck){
-          setCoach("coachBlunderCheck");
-        }else{
-          setCoach("coachBlunderPos");
-        }
-        S.coachPending={punishUci:pun};
-        renderUIOnly();
+      let cat="neutral";
+      if(isMate||isTrapPayoff||(bestSc>=9000&&playedSc>=9000)||(ply>=10&&playedSc>=260&&loss<=15&&(inCheck||m.promotion))){
+        cat="genius";
+      }else if((res&&res.isMateBlunder)||loss>=260){
+        cat="blunder";
+      }else if(loss>=95){
+        cat="mistake";
+      }else if(loss<=15&&(inCheck||m.promotion||(ply>=8&&playedSc>=180)||(m.captured&&(RP_CP[m.captured]||0)>(RP_CP[m.piece]||0)&&loss<=20))){
+        cat="brilliant";
+      }else if(loss<50||m.captured||inCheck||m.promotion||(m.piece==="k"&&/[kq]/.test(m.flags))){
+        cat="good";
       }else{
-        S.coachTone="good";
-        S.coachArrows=[];
-        if(m.promotion){
-          setCoach("coachGoodPromo");
-        }else if(S.g.in_check()&&(res?.playedSc||0)>=220){
-          S.coachTone="genius";
-          setCoach("coachGoodBrilliant",{pieceType:m.piece,to:m.to});
-        }else if(S.g.in_check()){
-          setCoach("coachGoodCheck");
-        }else if(m.captured){
-          setCoach("coachGoodCap");
-        }else if(ply<=8&&loss>=45&&loss<120&&"pn".includes(m.piece)){
-          setCoach("coachGambit");
-        }else if(ply<=12&&m.piece==="k"&&/[kq]/.test(m.flags)){
-          setCoach("coachOpenCastle");
-        }else if(ply<=6&&m.piece==="q"){
-          setCoach("coachOpenQueenEarly");
-        }else if(ply<=8&&m.piece==="p"&&"de".includes(m.to[0])&&"45".includes(m.to[1])){
-          setCoach("coachOpenCenter");
-        }else if(ply<=10&&"nb".includes(m.piece)&&m.from[1]===(m.color==="w"?"1":"8")){
-          setCoach("coachOpenDev");
-        }else if(loss<=12&&ply>=8){
-          setCoach("coachGoodBrilliant",{pieceType:m.piece,to:m.to});
-        }else if(loss<35){
-          setCoach("coachGoodBest");
-        }else{
-          setCoach("coachGoodSolid");
-        }
-        renderUIOnly();
-        if(!S.over)triggerBotMove();
+        cat="neutral";
       }
+
+      S.coachTone=cat==="neutral"?"":cat;
+      S.coachArrows=[];
+      S.coachPending=null;
+      setCoachCategory(cat,{pieceType:m.piece,to:m.to});
+      saveMatchState();
+      renderUIOnly();
+      if(!S.over)triggerBotMove();
     },wait);
   };
   runWorkerOp({id:tk,op:"coachEval",fenBefore,fenAfter},()=>runCoachEvalFallback(fenBefore,fenAfter,apply),d=>apply(d.res));
@@ -6157,10 +7017,10 @@ function endCheck(){
     S.over=t(key,vars&&vars.wn?{winner:t(vars.wn==="w"?"white":"black")}:undefined);
     if(S.mode==="bot"&&res){P.g[res]++;save()}
     if(S.mode==="coach"){
-      S.coachArrows=[];
+      S.coachArrows=[];S.coachPending=null;S.coachCat="";
       if(g.in_checkmate()){
         const wn=g.turn()==="w"?"b":"w";
-        S.coachTone=wn===S.col?"good":"warn";
+        S.coachTone=wn===S.col?"genius":"blunder";
         setCoach(wn===S.col?"coachMateWin":"coachMateLose");
       }else{
         S.coachTone="";
@@ -6176,7 +7036,7 @@ function undo(){
   else cancelFlipTimer();
   clearCheckWarn();
   S.pp=null;S.mateModalOpen=false;S.mateWin="";S.mateReason="";
-  S.coachPending=null;S.coachArrows=[];S.coachTone="";
+  S.coachPending=null;S.coachArrows=[];S.coachTone="";S.coachCat="";
   const g=S.g;
   if(!g.history().length)return;
   const vsAiTurn=(S.mode==="bot"||S.mode==="coach")&&g.turn()===S.col&&g.history().length>=2;
@@ -6237,14 +7097,12 @@ function coachHint(){
     const ms=S.g.moves({verbose:true});
     const o=ms.find(m=>(m.from+m.to+(m.promotion||""))===uci);
     if(!o)return;
-    const thr=findCoachThreat();
     S.hint=[o.from];
-    S.coachArrows=thr?[{a:thr.from,b:thr.to,c:"#ef4444",coach:1}]:[];
+    S.coachArrows=[];
+    S.coachPending=null;
     S.coachHintUsed=true;
-    S.coachTone=thr?"warn":"";
-    if(thr){
-      setCoach("coachHintThreat",{tgtType:thr.tgt,atkType:thr.atk,pieceType:o.piece});
-    }else if(o.san==="O-O"||o.san==="O-O-O"){
+    S.coachTone="";
+    if(o.san==="O-O"||o.san==="O-O-O"){
       setCoach("coachHintCastle");
     }else if(o.captured){
       setCoach("coachHintCap",{pieceType:o.piece});
@@ -6321,7 +7179,8 @@ function hint(){
 }
 
 function refreshTranslatedState(){
-  if(S.coachKey)setCoach(S.coachKey,S.coachArgs,true);
+  if(S.coachCat)setCoachCategory(S.coachCat,S.coachArgs,true);
+  else if(S.coachKey)setCoach(S.coachKey,S.coachArgs,true);
   if(S.exSpec)S.ex=buildExplainText(S.exSpec.m,S.exSpec.inMate,S.exSpec.inChk,S.exSpec.prefix);
   if(S.overSpec)S.over=t(S.overSpec.key,S.overSpec.vars&&S.overSpec.vars.wn?{winner:t(S.overSpec.vars.wn==="w"?"white":"black")}:undefined);
   if(S.msgSpec){
@@ -6406,10 +7265,10 @@ function renderHeaderAndMenu(){
         `<button data-a="lang" data-v="en" class="${P.lang==="en"?"on":""}">${t("langEn")}</button>`+
         `<button data-a="lang" data-v="id" class="${P.lang==="id"?"on":""}">${t("langId")}</button>`+
       `</div></div>`+
-      `<div class="menu-sec"><div class="menu-lbl">${t("gameMode")}</div><div class="seg">`+
+      `<div class="menu-sec"><div class="menu-lbl">${t("gameMode")}</div><div class="seg" style="margin-bottom:6px">`+
         `<button data-a="mode-basic" class="${S.mode==="basic"?"on":""}">${t("play2p")}</button>`+
         `<button data-a="mode-bot" class="${S.mode==="bot"?"on":""}">${t("playBot")}</button>`+
-      `</div></div>`+
+      `</div><button data-a="open-import" style="width:100%;min-height:38px;font-size:12.5px;font-weight:700">${t("importGame")}</button></div>`+
       `<div class="menu-sec"><div class="menu-lbl">${t("pieceSize")}</div>`+
         `<div class="seg-4">${[[0,"0%"],[10,"+10%"],[20,"+20%"],[30,"+30%"]].map(([v,n])=>`<button data-a="psz" data-v="${v}" class="${P.pieceBoost===v?"on":""}">${n}</button>`).join("")}</div>`+
         `<div class="vol-wrap"><span class="mu">${t("scale")}</span><input type="range" min="-10" max="35" step="5" value="${P.pieceBoost}" data-a="psz" aria-label="${t("pieceSize")}"><span id="pszv" class="vol-val">${P.pieceBoost>0?"+"+P.pieceBoost:P.pieceBoost}%</span></div>`+
@@ -6438,32 +7297,36 @@ function renderHeaderAndMenu(){
 function renderCoachBox(){
   const box=$("#coach-box"),pr=$("#coach-prompt");
   if(!box||!pr)return;
-  if(S.mode!=="coach"){
-    box.hidden=true;pr.hidden=true;return;
+  pr.hidden=true;
+  if(S.mode!=="coach"||S.replay){
+    box.hidden=true;return;
   }
   box.hidden=false;
-  box.className=S.coachTone||"";
-  const showHintBtn=!S.over&&!S.busy&&!S.coachPending&&S.g.turn()===S.col;
-  const tierBadge=S.coachTone==="pure-idiot"
-    ?`<span class="coach-tier-pill idiot">${t("coachTierIdiot")}</span>`
-    :(S.coachTone==="genius"?`<span class="coach-tier-pill genius">${t("coachTierGenius")}</span>`:"");
+  const cls=S.coachTone||(S.coachCat&&S.coachCat!=="neutral"?S.coachCat:"");
+  box.className=cls;
+  const showHintBtn=!S.over&&!S.busy&&S.g.turn()===S.col;
+  const catLabels={
+    genius:t("coachTierGenius"),
+    brilliant:t("coachTierBrilliant"),
+    good:t("coachTierGood"),
+    mistake:t("coachTierMistake"),
+    blunder:t("coachTierBlunder"),
+    neutral:t("coachTierNeutral")
+  };
+  const pillCls=S.coachCat||"";
+  const tierBadge=pillCls&&catLabels[pillCls]
+    ?`<span class="coach-tier-pill ${pillCls}">${catLabels[pillCls]}</span>`
+    :"";
+  const avaChar=S.coachCat==="blunder"?"!":"G";
   box.innerHTML=
     `<div class="coach-lead">`+
-      `<span class="coach-ava" aria-hidden="true">${S.coachTone==="pure-idiot"?"!":"G"}</span>`+
-      `<div class="coach-txt">${tierBadge}${S.coachMsg||t("coachReady")}`+
-      `${S.coachArrows.length?`<small>${t("coachArrowHint")}</small>`:""}</div>`+
+      `<span class="coach-ava" aria-hidden="true">${avaChar}</span>`+
+      `<div class="coach-body">`+
+        `<div class="coach-meta"><span class="coach-who">${t("coachGemini")}</span>${tierBadge}</div>`+
+        `<div class="coach-txt">${S.coachMsg||t("coachReady")}</div>`+
+      `</div>`+
     `</div>`+
     `${showHintBtn?`<button data-a="coach-hint">${t("hint")}</button>`:""}`;
-
-  pr.hidden=!S.coachPending;
-  if(S.coachPending){
-    pr.innerHTML=
-      `<span>${t("coachTakeBack")}</span>`+
-      `<div class="cp-acts">`+
-        `<button data-a="coach-undo" class="pri">Undo</button>`+
-        `<button data-a="coach-cont">${t("coachContinue")}</button>`+
-      `</div>`;
-  }
 }
 
 function renderStatusAndBanner(){
@@ -6663,6 +7526,10 @@ function renderMeView(){
           <span class="l-left"><span class="l-title">${t("coachGemini")}</span><span class="l-sub">${t("coachGeminiSub")}</span></span>
           <span class="badge ${S.mode==="coach"?"today":""}">G</span>
         </button>
+        <button class="list-btn" data-a="open-import">
+          <span class="l-left"><span class="l-title">${t("importTitle")}</span><span class="l-sub">${t("importGameSub")}</span></span>
+          <span class="badge">${IC.list}</span>
+        </button>
       </div>
     </div>
 
@@ -6722,18 +7589,28 @@ function renderDrawer(){
   bg.hidden=!S.drawerOpen;
   dr.hidden=!S.drawerOpen;
   if(!S.drawerOpen)return;
-  const mv=S.g.history({verbose:true});
+  const mv=S.replay
+    ?S.replay.frames.slice(1).map(fr=>fr.move).filter(Boolean)
+    :S.g.history({verbose:true});
   let rows="";
   for(let i=0;i<mv.length;i+=2){
-    rows+=`<div class="m-num">${i/2+1}.</div><div class="m-san">${formatMoveLogCell(mv[i])}</div><div class="m-san">${mv[i+1]?formatMoveLogCell(mv[i+1]):""}</div>`;
+    const wPly=i+1,bPly=i+2;
+    const wCls=S.replay?` rp-clk${S.replay.idx===wPly?" rp-cur":""}`:"";
+    const bCls=S.replay?` rp-clk${S.replay.idx===bPly?" rp-cur":""}`:"";
+    const wAttr=S.replay?` data-a="replay-goto" data-v="${wPly}" role="button" tabindex="0"`:"";
+    const bAttr=(S.replay&&mv[i+1])?` data-a="replay-goto" data-v="${bPly}" role="button" tabindex="0"`:"";
+    rows+=`<div class="m-num">${i/2+1}.</div>`+
+      `<div class="m-san${wCls}"${wAttr}>${formatMoveLogCell(mv[i])}</div>`+
+      `<div class="m-san${bCls}"${bAttr}>${mv[i+1]?formatMoveLogCell(mv[i+1]):""}</div>`;
   }
   dr.innerHTML=
     `<div class="drawer-hdr"><h3>${t("moveHistoryTitle")}</h3><button data-a="close-drawer" class="icon-btn" aria-label="${t("cancel")}">${IC.close}</button></div>`+
     `<div class="drawer-body">`+
       `${S.ex?`<div class="card" style="padding:12px"><div class="mu" style="font-weight:700;margin-bottom:4px">${t("lastMove")}</div><div>${S.ex}</div></div>`:""}`+
       `${mv.length?`<div class="moves-grid">${rows}</div>`:`<div class="mu">${t("noMovesYet")}</div>`}`+
+      `${(S.replay)?`<button data-a="open-analysis" class="pri" style="width:100%">${t("anBtn")}</button>`:""}`+
       `${(S.over&&mv.length&&!S.replay&&(S.mode==="basic"||S.mode==="bot"||S.mode==="coach"||S.mode==="sandbox"))?`<button data-a="start-replay" class="pri" style="width:100%">${t("replayMatch")}</button>`:""}`+
-      `<div style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="cpfen">${t("copyFen")}</button><button data-a="cppgn" ${mv.length?"":"disabled"}>${t("copyPgn")}</button>${S.copied?`<span class="mu" style="align-self:center;color:var(--ac);font-weight:700">${S.copied}</span>`:""}</div>`+
+      `<div style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="open-import">${t("importGame")}</button><button data-a="cpfen">${t("copyFen")}</button><button data-a="cppgn" ${mv.length?"":"disabled"}>${t("copyPgn")}</button>${S.copied?`<span class="mu" style="align-self:center;color:var(--ac);font-weight:700">${S.copied}</span>`:""}</div>`+
       `<code>${S.g.fen()}</code>`+
     `</div>`;
 }
@@ -6889,6 +7766,114 @@ function renderPgnModal(){
     `<button data-a="close-pgn" style="width:100%">${t("cancel")}</button>`;
 }
 
+function escHtmlSafe(s){
+  return String(s||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function detectImportFormatHtml(raw){
+  if(!raw||!raw.trim())return "";
+  const previewBody=stripPgnCommentsAndVariations(raw.replace(/^\s*\[[^\]]*\]\s*$/gm," "));
+  const prevToks=previewBody.split(/\s+/).filter(Boolean)
+    .filter(tk=>!/^(1-0|0-1|1\/2-1\/2|\*|\$\d+|\d+\.+)$/.test(tk))
+    .map(tk=>tk.replace(/[!?]+$/,"").replace(/^\d+\.+/,"")).filter(Boolean);
+  if(!prevToks.length)return "";
+  const fmt=detectPgnFormatFromTokens(prevToks);
+  if(fmt==="modern")return `<div class="imp-fmt">${t("importDetectedModern")}</div>`;
+  if(fmt==="classic")return `<div class="imp-fmt">${t("importDetectedClassic")}</div>`;
+  return "";
+}
+function renderImportModal(){
+  const bg=$("#import-bg"),card=$("#import-modal");
+  if(!bg||!card)return;
+  bg.hidden=!S.importModalOpen;
+  if(!S.importModalOpen)return;
+  const tab=S.importTab==="file"?"file":"paste";
+  const fmtHtml=detectImportFormatHtml(S.importText);
+  const errHtml=S.importErr?`<div class="imp-err">${escHtmlSafe(S.importErr)}</div>`:"";
+  card.innerHTML=
+    `<div class="sb-hdr"><h3>${t("importTitle")}</h3><button data-a="close-import" class="icon-btn" aria-label="${t("cancel")}">${IC.close}</button></div>`+
+    `<div class="mu" style="margin-top:-4px;font-size:12px">${t("importSub")}</div>`+
+    `<div class="imp-tabs">`+
+      `<button data-a="import-tab" data-tab="paste" class="${tab==="paste"?"on":""}">${t("importTabPaste")}</button>`+
+      `<button data-a="import-tab" data-tab="file" class="${tab==="file"?"on":""}">${t("importTabFile")}</button>`+
+    `</div>`+
+    (tab==="paste"
+      ?`<textarea id="import-pgn-input" class="imp-textarea" placeholder="${escHtmlSafe(t("importPlaceholder"))}">${escHtmlSafe(S.importText)}</textarea>`
+      :`<div class="imp-file-box">`+
+        `<button data-a="import-pick-file" class="pri">${t("importPickFile")}</button>`+
+        `<div class="mu" style="font-size:11.5px">${t("importFileHint")}</div>`+
+        `${S.importFileName?`<div class="imp-file-name">${escHtmlSafe(t("importFileLoaded",{name:S.importFileName}))}</div>`:""}`+
+      `</div>`)+
+    `<div id="imp-fmt-slot">${fmtHtml}</div>`+
+    `<div id="imp-err-slot">${errHtml}</div>`+
+    `<div class="imp-acts">`+
+      `<button data-a="import-submit" class="pri">${t("importSubmitBtn")}</button>`+
+      `<button data-a="import-clear">${t("importClearBtn")}</button>`+
+      `<button data-a="close-import">${t("cancel")}</button>`+
+    `</div>`;
+}
+function renderAnalysisModal(){
+  const bg=$("#analysis-bg"),card=$("#analysis-modal");
+  if(!bg||!card)return;
+  bg.hidden=!S.analysisModalOpen;
+  if(!S.analysisModalOpen)return;
+  const rp=S.replay;
+  if(!rp){bg.hidden=true;return}
+  const meta=rp.importedMeta;
+  const players=(meta&&meta.headers&&(meta.headers.White||meta.headers.Black))
+    ?`${escHtmlSafe(meta.headers.White||"?")} vs ${escHtmlSafe(meta.headers.Black||"?")}`:"";
+  const fmtBadge=meta?(meta.format==="modern"?t("importBadgeModern"):t("importBadgeClassic")):"";
+
+  if(S.analysisProgress){
+    const pct=S.analysisProgress.tot?Math.round(S.analysisProgress.cur/S.analysisProgress.tot*100):0;
+    card.innerHTML=
+      `<div class="sb-hdr"><h3>${t("anTitle")}</h3><button data-a="close-analysis" class="icon-btn" aria-label="${t("anClose")}">${IC.close}</button></div>`+
+      `<div class="an-prog">`+
+        `<div class="mu" style="font-weight:700">${t("anRunning",{cur:S.analysisProgress.cur,tot:S.analysisProgress.tot})}</div>`+
+        `<div class="bar"><i style="width:${pct}%"></i></div>`+
+      `</div>`+
+      `<button data-a="close-analysis" style="width:100%">${t("anClose")}</button>`;
+    return;
+  }
+  const an=rp.analysis;
+  if(!an){
+    card.innerHTML=
+      `<div class="sb-hdr"><h3>${t("anTitle")}</h3><button data-a="close-analysis" class="icon-btn" aria-label="${t("anClose")}">${IC.close}</button></div>`+
+      `<button data-a="close-analysis" style="width:100%">${t("anClose")}</button>`;
+    return;
+  }
+  const sevLabel={inaccuracy:t("anInacc"),mistake:t("anMistake"),blunder:t("anBlunder")};
+  const issuesHtml=an.issues.length
+    ?`<div class="mu" style="font-size:11.5px">${t("anTapJump")}</div>`+
+     `<div class="an-list">${an.issues.map(it=>
+       `<button data-a="an-jump" data-v="${it.ply}" class="an-item">`+
+         `<div class="an-item-top">`+
+           `<span class="an-mv">${it.moveNum}. ${it.side==="w"?colName("w"):colName("b")} · ${escHtmlSafe(it.san)}</span>`+
+           `<span class="an-badge ${it.sev}">${sevLabel[it.sev]||it.sev}</span>`+
+         `</div>`+
+         `<div class="an-why">${escHtmlSafe(it.why)}</div>`+
+         `${it.best?`<div class="an-best">${escHtmlSafe(t("anBetter",{mv:it.best}))}</div>`:""}`+
+       `</button>`
+     ).join("")}</div>`
+    :`<div class="an-meta"><div class="an-sub" style="color:var(--ac)">${t("anNoIssues")}</div></div>`;
+
+  card.innerHTML=
+    `<div class="sb-hdr"><h3>${t("anTitle")}</h3><button data-a="close-analysis" class="icon-btn" aria-label="${t("anClose")}">${IC.close}</button></div>`+
+    `<div class="an-meta">`+
+      `<div class="an-res">${t("anResultLbl")}: ${escHtmlSafe(an.result)}</div>`+
+      `<div class="an-sub">${t("anTotalMoves",{moves:an.moves,plies:an.plies})}${players?` · ${players}`:""}</div>`+
+      `${fmtBadge?`<div class="an-sub" style="color:var(--hint)">${escHtmlSafe(fmtBadge)}</div>`:""}`+
+    `</div>`+
+    `<div class="an-grid">`+
+      `<div class="an-stat good"><b>${an.counts.good}</b>${t("anGood")}</div>`+
+      `<div class="an-stat inacc"><b>${an.counts.inaccuracy}</b>${t("anInacc")}</div>`+
+      `<div class="an-stat mist"><b>${an.counts.mistake}</b>${t("anMistake")}</div>`+
+      `<div class="an-stat blun"><b>${an.counts.blunder}</b>${t("anBlunder")}</div>`+
+    `</div>`+
+    issuesHtml+
+    `<div class="an-note">${t("anEngineNote")}</div>`+
+    `<button data-a="close-analysis" class="pri" style="width:100%">${t("anClose")}</button>`;
+}
+
 function renderSandboxModal(){
   const bg=$("#sb-bg");
   bg.hidden=!S.sbSetupOpen||S.p2ModalOpen;
@@ -7007,6 +7992,8 @@ function renderUIOnly(){
   renderColorModal();
   renderP2Modal();
   renderPgnModal();
+  renderImportModal();
+  renderAnalysisModal();
   renderSandboxModal();
   renderPromoModal();
   renderMateModal();
@@ -7144,12 +8131,7 @@ document.addEventListener("click",e=>{
   else if(a==="close-color"){S.colorModalOpen=false;renderUIOnly()}
   else if(a==="coach-hint")coachHint();
   else if(a==="coach-undo")undo();
-  else if(a==="coach-cont"){
-    S.coachPending=null;S.coachArrows=[];S.coachTone="";
-    setCoach("coachContinueMsg");
-    renderUIOnly();
-    triggerBotMove();
-  }
+  else if(a==="coach-cont"){S.coachPending=null;S.coachArrows=[];renderUIOnly()}
   else if(a==="mate-restart"){
     S.mateModalOpen=false;
     if(S.mode==="bot")startBot(S.col);
@@ -7204,9 +8186,18 @@ document.addEventListener("click",e=>{
   else if(a==="replay-prev"){if(S.replay){stopReplayAuto();stepReplay(S.replay.idx-1,true)}}
   else if(a==="replay-next"){if(S.replay){stopReplayAuto();stepReplay(S.replay.idx+1,true)}}
   else if(a==="replay-last"){if(S.replay){stopReplayAuto();stepReplay(S.replay.frames.length-1,true)}}
-  else if(a==="replay-goto"){if(S.replay){stopReplayAuto();stepReplay(+d.v,true)}}
+  else if(a==="replay-goto"){if(S.replay){stopReplayAuto();S.drawerOpen=false;stepReplay(+d.v,true)}}
   else if(a==="replay-toggle")toggleReplayAuto();
   else if(a==="replay-exit")exitReplayMode();
+  else if(a==="open-import"){S.menuOpen=false;S.drawerOpen=false;S.mateModalOpen=false;S.importErr="";S.importModalOpen=true;renderUIOnly()}
+  else if(a==="close-import"){S.importModalOpen=false;S.importErr="";renderUIOnly()}
+  else if(a==="import-tab"){S.importTab=d.tab==="file"?"file":"paste";S.importErr="";renderUIOnly()}
+  else if(a==="import-pick-file"){const fi=$("#import-pgn-file");if(fi){fi.value="";fi.click()}}
+  else if(a==="import-clear"){S.importText="";S.importFileName="";S.importErr="";renderUIOnly()}
+  else if(a==="import-submit"){importPgnIntoReplay(S.importText,S.importFileName)}
+  else if(a==="open-analysis"){S.drawerOpen=false;startReplayAnalysis()}
+  else if(a==="close-analysis"){S.analysisTok++;S.analysisModalOpen=false;S.analysisProgress=null;renderUIOnly()}
+  else if(a==="an-jump"){S.analysisModalOpen=false;if(S.replay){stopReplayAuto();stepReplay(+d.v,true)}}
 });
 
 $("#menu-backdrop").addEventListener("click",()=>{S.menuOpen=false;renderUIOnly()});
@@ -7214,6 +8205,8 @@ $("#drawer-bg").addEventListener("click",()=>{S.drawerOpen=false;renderUIOnly()}
 $("#color-bg").addEventListener("click",e=>{if(e.target.id==="color-bg"){S.colorModalOpen=false;renderUIOnly()}});
 $("#p2-bg").addEventListener("click",e=>{if(e.target.id==="p2-bg"){S.p2ModalOpen=false;renderUIOnly()}});
 $("#pgn-bg").addEventListener("click",e=>{if(e.target.id==="pgn-bg"){S.pgnModalOpen=false;renderUIOnly()}});
+$("#import-bg").addEventListener("click",e=>{if(e.target.id==="import-bg"){S.importModalOpen=false;S.importErr="";renderUIOnly()}});
+$("#analysis-bg").addEventListener("click",e=>{if(e.target.id==="analysis-bg"){S.analysisTok++;S.analysisModalOpen=false;S.analysisProgress=null;renderUIOnly()}});
 $("#sb-bg").addEventListener("click",e=>{if(e.target.id==="sb-bg"){S.sbSetupOpen=false;renderUIOnly()}});
 $("#promo-bg").addEventListener("click",e=>{
   if(e.target.id==="promo-bg"){
@@ -7251,7 +8244,7 @@ bdEl.addEventListener("pointerdown",e=>{
     rc={s:sqAtClient(e.clientX,e.clientY),c:e.shiftKey?"red":e.ctrlKey?"yellow":e.altKey?"blue":"green"};
     return;
   }
-  if(e.button!==0||S.pp||S.menuOpen||S.drawerOpen||S.colorModalOpen||S.p2ModalOpen||S.pgnModalOpen||S.sbSetupOpen||S.mateModalOpen)return;
+  if(e.button!==0||S.pp||S.menuOpen||S.drawerOpen||S.colorModalOpen||S.p2ModalOpen||S.pgnModalOpen||S.importModalOpen||S.analysisModalOpen||S.sbSetupOpen||S.mateModalOpen)return;
   if(S.flipBusy)return;
   cacheBoardRect();
   const sq=sqAtClient(e.clientX,e.clientY);if(!sq)return;
@@ -7376,6 +8369,8 @@ document.addEventListener("keydown",e=>{
   if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
   if(e.key==="Escape"){
     if(S.mateModalOpen){S.mateModalOpen=false;renderUIOnly()}
+    else if(S.analysisModalOpen){S.analysisTok++;S.analysisModalOpen=false;S.analysisProgress=null;renderUIOnly()}
+    else if(S.importModalOpen){S.importModalOpen=false;S.importErr="";renderUIOnly()}
     else if(S.pp){S.pp=null;renderUIOnly()}
     else if(S.pgnModalOpen){S.pgnModalOpen=false;renderUIOnly()}
     else if(S.p2ModalOpen){S.p2ModalOpen=false;renderUIOnly()}
@@ -7412,8 +8407,34 @@ document.addEventListener("input",e=>{
         document.querySelectorAll('#menu-pop button[data-a="psz"]').forEach(btn=>btn.classList.toggle("on",+btn.dataset.v===P.pieceBoost));
       });
     }
+  }else if(e.target.id==="import-pgn-input"){
+    S.importText=e.target.value;
+    S.importErr="";
+    const fs=$("#imp-fmt-slot"),es=$("#imp-err-slot");
+    if(fs)fs.innerHTML=detectImportFormatHtml(S.importText);
+    if(es)es.innerHTML="";
   }
 });
+
+const _impFileEl=$("#import-pgn-file");
+if(_impFileEl){
+  _impFileEl.addEventListener("change",e=>{
+    const file=e.target.files&&e.target.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      S.importText=String(reader.result||"");
+      S.importFileName=file.name||"";
+      S.importErr="";
+      renderUIOnly();
+    };
+    reader.onerror=()=>{
+      S.importErr=t("importErrFileRead");
+      renderUIOnly();
+    };
+    reader.readAsText(file);
+  });
+}
 
 /* Real-Time Local Midnight Countdown & Rollover Ticker */
 setInterval(()=>{
