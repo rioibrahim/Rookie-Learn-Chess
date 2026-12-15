@@ -79,7 +79,7 @@ jobs:
 
           value = os.environ["ANDROID_KEYSTORE_BASE64"]
           value = re.sub(r"\s+", "", value).replace("-", "+").replace("_", "/")
-          value = re.sub(r"[^A-Za-z0-9+/=]", "", value).rstrip("=")
+          value = re.sub(r"[^A-Za-z0-9+/=]", "", value).replace("=", "")
           value += "=" * (-len(value) % 4)
           try:
               keystore = base64.b64decode(value, validate=True)
