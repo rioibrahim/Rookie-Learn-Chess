@@ -81,20 +81,8 @@ jobs:
             tr -d '\r\n ' < debug.keystore.base64 | base64 --decode > android/app/persistent.keystore
             SIGN_MODE="debug"
           else
-            echo "No persistent signing keystore found; generating an ephemeral debug keystore."
-            keytool -genkeypair -v \
-              -keystore android/app/persistent.keystore \
-              -storepass android \
-              -keypass android \
-              -alias androiddebugkey \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storetype PKCS12 \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              -noprompt
-            echo "::warning::Using an ephemeral debug keystore. APK upgrades require a persistent keystore; configure the ANDROID_* signing secrets or commit debug.keystore.base64."
-            SIGN_MODE="debug"
+            echo "::error::No persistent signing keystore found. Configure ANDROID_KEYSTORE_BASE64, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD in GitHub Secrets, or add a persistent debug.keystore(.base64) to the repository."
+            exit 1
           fi
           echo "SIGN_MODE=$SIGN_MODE" >> "$GITHUB_ENV"
 
