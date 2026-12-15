@@ -7074,11 +7074,18 @@ function recordMoveTimingAndSwitchClock(mv){
     // Still keep un-timed entry empty unless timer is active
     return;
   }
-  tickGameClock();
-  if(c.timedOut)return;
   const now=performance.now();
-  const thinkMs=c.turnStartTs?Math.max(0,Math.round(now-c.turnStartTs)):0;
   const side=mv.color==="b"?"b":"w";
+  const elapsed=c.lastTick?Math.max(0,now-c.lastTick):0;
+  const estRem=Math.max(0,Math.round((side==="w"?c.wMs:c.bMs)-elapsed));
+  const thinkMs=c.turnStartTs?Math.max(0,Math.round(now-c.turnStartTs)):0;
+  // Record the move timing BEFORE tickGameClock so even a buzzer-beater timeout saves this ply
+  S.moveTimings[ply-1]={ply,color:side,remMs:estRem,thinkMs};
+  tickGameClock();
+  if(c.timedOut){
+    S.moveTimings[ply-1]={ply,color:side,remMs:Math.max(0,Math.round(side==="w"?c.wMs:c.bMs)),thinkMs};
+    return;
+  }
   const remMs=Math.max(0,Math.round(side==="w"?c.wMs:c.bMs));
   S.moveTimings[ply-1]={ply,color:side,remMs,thinkMs};
   if(S.over||S.g.game_over()){
@@ -7596,6 +7603,18 @@ function saveMatchState(){
       coachArgs:S.coachArgs,
       coachVariant:S.coachVariant,
       coachTone:S.coachTone,
+      matchStartTs:S.matchStartTs||Date.now(),
+      tcMs:S.tcMs||0,
+      tcLabel:S.tcLabel||"Infinite",
+      clk:S.clk&&S.clk.enabled?{
+        enabled:true,
+        wMs:Math.max(0,Math.round(S.clk.wMs||0)),
+        bMs:Math.max(0,Math.round(S.clk.bMs||0)),
+        active:S.clk.active||"",
+        paused:!!S.clk.paused,
+        timedOut:!!S.clk.timedOut
+      }:null,
+      moveTimings:Array.isArray(S.moveTimings)?S.moveTimings.slice():[],
       ts:Date.now()
     };
     if(S.mode==="sandbox"){
@@ -7664,6 +7683,34 @@ function restoreMatchState(){
       if(typeof d.coachVariant==="number")S.coachVariant=d.coachVariant;
       if(d.coachCat)setCoachCategory(d.coachCat,d.coachArgs||null,true);
       else if(d.coachKey)setCoach(d.coachKey,d.coachArgs||null,true);
+    }
+    if(d.matchStartTs)S.matchStartTs=d.matchStartTs;
+    stopGameClock();
+    if(d.clk&&d.clk.enabled&&d.tcMs>0){
+      S.tcMs=Math.max(0,Math.round(d.tcMs));
+      S.tcLabel=d.tcLabel||`${Math.round(S.tcMs/60000)} min`;
+      S.moveTimings=Array.isArray(d.moveTimings)?d.moveTimings.slice(0,S.g.history().length):[];
+      S.clk={
+        enabled:true,
+        wMs:Math.max(0,Math.round(d.clk.wMs||0)),
+        bMs:Math.max(0,Math.round(d.clk.bMs||0)),
+        active:d.clk.active||S.g.turn(),
+        running:false,
+        paused:!!d.clk.paused,
+        lastTick:0,
+        turnStartTs:0,
+        timedOut:!!d.clk.timedOut,
+        rafId:0,
+        intId:0
+      };
+      if(!S.over&&!S.clk.paused&&!S.clk.timedOut){
+        beginTurnClock(S.g.turn());
+      }
+    }else{
+      S.tcMs=0;
+      S.tcLabel="Infinite";
+      S.moveTimings=[];
+      S.clk={enabled:false,wMs:0,bMs:0,active:"",running:false,paused:false,lastTick:0,turnStartTs:0,timedOut:false,rafId:0,intId:0};
     }
     refreshTranslatedState();
     return true;
@@ -9355,9 +9402,18 @@ function undo(){
   if(S.mode==="puz"&&S.pzStep===1&&g.history().length>=2){n=2;S.pzStep=0}
   S.over="";S.overSpec=null;
   let lastAnim=null,undone=0;
+  if(!Array.isArray(S.redoTimings))S.redoTimings=[];
   while(n--&&g.history().length){
     const m=g.undo();S.redo.push(m);
+    const pt=Array.isArray(S.moveTimings)&&S.moveTimings.length>g.history().length?S.moveTimings.pop():null;
+    S.redoTimings.push(pt);
     lastAnim={m,rev:true};undone++;
+  }
+  if(Array.isArray(S.moveTimings)&&S.moveTimings.length>g.history().length){
+    S.moveTimings.length=g.history().length;
+  }
+  if(S.clk&&S.clk.enabled&&!S.over&&!S.clk.paused&&!S.clk.timedOut){
+    beginTurnClock(g.turn());
   }
   if(isAutoFlipTurn())S.flip=g.turn()==="b";
   S.solved=false;S.sel=null;S.legal=[];S.hint=null;S.hintArrow=null;S.hm="";S.hmSpec=null;S.bad=false;
@@ -9381,12 +9437,22 @@ function redo(){
   const g=S.g,o=S.redo.pop();if(!o)return;
   const m=g.move({from:o.from,to:o.to,promotion:o.promotion||"q"});
   if(!m)return;
+  if(Array.isArray(S.redoTimings)&&S.redoTimings.length){
+    const rt=S.redoTimings.pop();
+    if(rt&&S.clk&&S.clk.enabled)S.moveTimings[g.history().length-1]=rt;
+  }
   let lastM=m,redone=1;
   const isVsAi=(S.mode==="bot"||S.mode==="coach");
   if(isVsAi&&!g.game_over()&&g.turn()!==S.col&&S.redo.length){
     const o2=S.redo.pop();
     const m2=g.move({from:o2.from,to:o2.to,promotion:o2.promotion||"q"});
-    if(m2){lastM=m2;redone++}
+    if(m2){
+      if(Array.isArray(S.redoTimings)&&S.redoTimings.length){
+        const rt2=S.redoTimings.pop();
+        if(rt2&&S.clk&&S.clk.enabled)S.moveTimings[g.history().length-1]=rt2;
+      }
+      lastM=m2;redone++;
+    }
   }
   if(isAutoFlipTurn())S.flip=g.turn()==="b";
   S.coachPending=null;S.coachArrows=[];S.hintArrow=null;S.hm="";S.hmSpec=null;
@@ -10460,32 +10526,46 @@ function resolveHistoryMatchMeta(rec){
   return {mode:effMode,modeLabel,title,matchup,wName,bName,wType,bType,wDiff,bDiff,pgnWhite,pgnBlack,players,resLbl,badgeCls};
 }
 function buildTimingPayloadFromHistoryRec(rec){
-  if(!rec||!rec.tcMs||rec.tcMs<=0||!Array.isArray(rec.moveTimings)||!Array.isArray(rec.moves)||!rec.moves.length)return null;
-  if(rec.moveTimings.length!==rec.moves.length)return null;
-  const mvArr=[];
-  for(let i=0;i<rec.moves.length;i++){
-    const mt=rec.moveTimings[i];
-    const mv=rec.moves[i];
-    if(!mt||!mv||mt.color!==mv.color)return null;
-    const mk=canonicalMoveKey(mv);
-    if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(mk))return null;
-    mvArr.push([mv.color,Math.max(0,Math.round(mt.remMs)),Math.max(0,Math.round(mt.thinkMs)),mk]);
+  if(!rec||!Array.isArray(rec.moves)||!rec.moves.length)return null;
+  if(rec.tcMs>0&&Array.isArray(rec.moveTimings)&&rec.moveTimings.length===rec.moves.length){
+    const mvArr=[];
+    let ok=true;
+    for(let i=0;i<rec.moves.length;i++){
+      const mt=rec.moveTimings[i];
+      const mv=rec.moves[i];
+      if(!mt||!mv||mt.color!==mv.color){ok=false;break}
+      const mk=canonicalMoveKey(mv);
+      if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(mk)){ok=false;break}
+      mvArr.push([mv.color,Math.max(0,Math.round(mt.remMs)),Math.max(0,Math.round(mt.thinkMs)),mk]);
+    }
+    if(ok){
+      const hm=resolveHistoryMatchMeta(rec);
+      const startFen=normalizeFenForFingerprint(rec.startFen||RC_STD_FEN);
+      const fp=computeGameFingerprint(startFen,rec.moves);
+      return {
+        sig:RC_META_SIG,
+        v:RC_META_VER,
+        gid:rec.gid||rec.id||`rc-${Date.now().toString(36)}`,
+        mode:hm.mode==="unknown"?"":hm.mode,
+        players:hm.players,
+        tc:rec.tcLabel||`${Math.round(rec.tcMs/60000)} min`,
+        init:{w:Math.max(0,Math.round(rec.tcMs)),b:Math.max(0,Math.round(rec.tcMs))},
+        startFen,
+        fp,
+        m:mvArr
+      };
+    }
   }
-  const hm=resolveHistoryMatchMeta(rec);
-  const startFen=normalizeFenForFingerprint(rec.startFen||RC_STD_FEN);
-  const fp=computeGameFingerprint(startFen,rec.moves);
-  return {
-    sig:RC_META_SIG,
-    v:RC_META_VER,
-    gid:rec.gid||rec.id||`rc-${Date.now().toString(36)}`,
-    mode:hm.mode==="unknown"?"":hm.mode,
-    players:hm.players,
-    tc:rec.tcLabel||`${Math.round(rec.tcMs/60000)} min`,
-    init:{w:Math.max(0,Math.round(rec.tcMs)),b:Math.max(0,Math.round(rec.tcMs))},
-    startFen,
-    fp,
-    m:mvArr
-  };
+  // Safe fallback: recover validated timing metadata embedded inside rec.pgn if present
+  if(rec.pgn&&typeof extractRookieMeta==="function"){
+    const meta=extractRookieMeta(rec.pgn);
+    if(meta&&meta.timing&&meta.status==="valid"){
+      const startFen=normalizeFenForFingerprint(rec.startFen||RC_STD_FEN);
+      const check=validateTimingAgainstGame(meta.timing,{startFen,moves:rec.moves});
+      if(check&&check.ok)return meta.timing;
+    }
+  }
+  return null;
 }
 function buildMatchPgn(rec){
   const hm=resolveHistoryMatchMeta(rec);
@@ -10542,7 +10622,6 @@ function autoSaveCompletedMatch(key,vars,resCode){
   const fp=`${S.mode}|${isBvb?`${S.bvbW}-${S.bvbB}`:S.col}|${pgnResult}|${uciSeq}`;
   if(S.matchSavedFp===fp)return;
   const list=loadGameHistory();
-  if(list.some(x=>x.fp===fp)){S.matchSavedFp=fp;return}
   const now=Date.now();
   const startedAt=S.matchStartTs&&S.matchStartTs<=now?S.matchStartTs:now;
   const durationSec=Math.max(1,Math.round((now-startedAt)/1000));
@@ -10678,11 +10757,12 @@ function computeCheckmateArrows(fen){
   if(kr===-1)return [];
   const sqName=(r,c)=>"abcdefgh"[c]+(8-r);
   const inBounds=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+  // Treat the mated king's square as transparent so sliding attackers also cover the escape square behind the king
   const clearLine=(r1,c1,r2,c2)=>{
     const dr=Math.sign(r2-r1),dc=Math.sign(c2-c1);
     let r=r1+dr,c=c1+dc;
     while(r!==r2||c!==c2){
-      if(bd[r][c])return false;
+      if(bd[r][c]&&!(r===kr&&c===kc))return false;
       r+=dr;c+=dc;
     }
     return true;
@@ -10701,15 +10781,7 @@ function computeCheckmateArrows(fen){
     if(p.type==="q")return (adr===adc||dr===0||dc===0)&&clearLine(pr,pc,tr,tc);
     return false;
   };
-  const arrows=[];
-  const seen=new Set();
-  const addArrow=(from,to)=>{
-    const k=from+">"+to;
-    if(seen.has(k)||from===to)return;
-    seen.add(k);
-    arrows.push({a:from,b:to,c:"red"});
-  };
-  // Collect target squares: the checkmated king + every adjacent escape square not blocked by friendly piece
+  // Targets: the checkmated king + every adjacent escape/capture square not occupied by a friendly piece
   const targets=[[kr,kc]];
   for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
     if(dr===0&&dc===0)continue;
@@ -10719,12 +10791,40 @@ function computeCheckmateArrows(fen){
     if(occ&&occ.color===matedCol)continue;
     targets.push([nr,nc]);
   }
-  const kingSq=sqName(kr,kc);
+  const arrows=[];
+  const seen=new Set();
+  const addArrow=(from,to)=>{
+    const k=from+">"+to;
+    if(seen.has(k)||from===to)return;
+    seen.add(k);
+    arrows.push({a:from,b:to,c:"red"});
+  };
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const p=bd[r][c];
     if(!p||p.color!==atkCol)continue;
-    if(attacksSq(r,c,p,kr,kc)){
-      addArrow(sqName(r,c),kingSq);
+    const isSlider=p.type==="b"||p.type==="r"||p.type==="q";
+    const fromSq=sqName(r,c);
+    if(isSlider){
+      // Collapse collinear targets along each ray into ONE straight arrow to the farthest covered target
+      const bestByDir={};
+      for(const[tr,tc]of targets){
+        if(!attacksSq(r,c,p,tr,tc))continue;
+        const dr=Math.sign(tr-r),dc=Math.sign(tc-c);
+        const dKey=dr+","+dc;
+        const dist=Math.max(Math.abs(tr-r),Math.abs(tc-c));
+        if(!bestByDir[dKey]||dist>bestByDir[dKey].dist){
+          bestByDir[dKey]={to:sqName(tr,tc),dist};
+        }
+      }
+      for(const dKey in bestByDir){
+        addArrow(fromSq,bestByDir[dKey].to);
+      }
+    }else{
+      for(const[tr,tc]of targets){
+        if(attacksSq(r,c,p,tr,tc)){
+          addArrow(fromSq,sqName(tr,tc));
+        }
+      }
     }
   }
   return arrows;
