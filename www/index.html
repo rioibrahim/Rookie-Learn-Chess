@@ -2937,8 +2937,18 @@ code.pgn-preview{
 .rp-mode-card span.rp-mode-desc{font-size:12px;color:var(--mu);line-height:1.4;white-space:normal;overflow-wrap:anywhere}
 .rp-mode-acts{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:2px}
 .pgn-clk-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
-.pgn-clk-opt{min-height:36px;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer}
-.pgn-clk-opt.on{border-color:var(--ac);background:rgba(129,182,76,.18)}
+.pgn-clk-opt{min-height:36px;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;border:1.5px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease,color .16s ease,text-shadow .16s ease}
+.pgn-clk-opt.on{
+  border-color:#22c55e;
+  background:rgba(34,197,94,.18);
+  color:#4ade80;
+  text-shadow:0 0 10px rgba(74,222,128,.75),0 0 20px rgba(34,197,94,.45);
+  box-shadow:0 0 0 1px rgba(34,197,94,.38),0 0 16px rgba(34,197,94,.28);
+}
+:root[data-theme="light"] .pgn-clk-opt.on{
+  color:#15803d;
+  text-shadow:0 0 8px rgba(34,197,94,.45);
+}
 .rc-pause-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
 .rc-meta-badge{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(129,182,76,.14);color:var(--ac);border:1px solid rgba(129,182,76,.35);max-width:100%;white-space:normal;line-height:1.25}
 .rc-meta-badge.warn{background:rgba(245,158,11,.14);color:#f59e0b;border-color:rgba(245,158,11,.35)}
@@ -8994,8 +9004,9 @@ function triggerBotMove(){
           setCoachCategory("neutral",{pieceType:m.piece,to:m.to});
         }
       }
-      snd(kind(m,S.g));clrDraw();endCheck();
+      snd(kind(m,S.g));clrDraw();
       recordMoveTimingAndSwitchClock(m);
+      endCheck();
       saveMatchState();
       render({m});
       if(isBvb&&!S.over&&!(S.clk&&(S.clk.paused||S.clk.timedOut))){
@@ -9211,15 +9222,15 @@ function doMove(f,t,pr,fromDrag){
       }
     }
   }else{
+    if(S.mode==="basic"||S.mode==="bot"||S.mode==="coach"||S.mode==="sandbox"){
+      recordMoveTimingAndSwitchClock(m);
+    }
     endCheck();
   }
 
   if(g.history().length===L){
     const pendingAutoFlip=isAutoFlipTurn()&&!S.over&&(g.turn()==="b")!==S.flip;
     cancelFlipTimer();
-    if(S.mode==="basic"||S.mode==="bot"||S.mode==="coach"||S.mode==="sandbox"){
-      recordMoveTimingAndSwitchClock(m);
-    }
     snd(sk);clrDraw();
     saveMatchState();
     render(animObj);
@@ -10184,7 +10195,7 @@ function renderPgnModal(){
         `<button type="button" data-a="pgn-clk" data-v="0" class="pgn-clk-opt${!useClk?" on":""}">Without Clock Data</button>`+
         `<button type="button" data-a="pgn-clk" data-v="1" class="pgn-clk-opt${useClk?" on":""}" ${hasTiming?"":"disabled"}>With Clock Data</button>`+
       `</div>`+
-      `${!hasTiming?`<div class="mu" style="font-size:11px">No clock data recorded in this game (Infinite mode).</div>`:""}`+
+      `${!hasTiming?`<div class="mu" style="font-size:11px">No clock data recorded for this game.</div>`:""}`+
     `</div>`+
     `<div class="pgn-preview-wrap"><div class="pgn-preview-lbl">${t("pgnPreviewLbl")}</div><code class="pgn-preview">${escHtmlSafe(preview)}</code></div>`+
     `<button data-a="pgn-copy" class="pri" style="width:100%">${t("pgnCopyBtn")}</button>`+
@@ -10517,7 +10528,7 @@ function autoSaveCompletedMatch(key,vars,resCode){
   const finalFen=g.fen();
   const isBvb=S.mode==="bvb";
   let pgnResult="*",result="draw";
-  if(key==="overMate"||key==="overKingCap"||key==="overNoPieces"){
+  if(key==="overMate"||key==="overKingCap"||key==="overNoPieces"||key==="overTimeout"){
     const wn=(vars&&vars.wn)||"w";
     pgnResult=wn==="w"?"1-0":"0-1";
     if(isBvb)result=wn==="w"?"white":"black";
@@ -10712,23 +10723,8 @@ function computeCheckmateArrows(fen){
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const p=bd[r][c];
     if(!p||p.color!==atkCol)continue;
-    const from=sqName(r,c);
-    let checksKing=false;
-    for(const[tr,tc]of targets){
-      if(attacksSq(r,c,p,tr,tc)){
-        const to=sqName(tr,tc);
-        addArrow(from,to);
-        if(to===kingSq)checksKing=true;
-      }
-    }
-    // If a checking knight also forks another major piece (Q/R), show the fork arrow too
-    if(checksKing&&p.type==="n"){
-      for(let qr=0;qr<8;qr++)for(let qc=0;qc<8;qc++){
-        const tp=bd[qr][qc];
-        if(tp&&tp.color===matedCol&&(tp.type==="q"||tp.type==="r")&&attacksSq(r,c,p,qr,qc)){
-          addArrow(from,sqName(qr,qc));
-        }
-      }
+    if(attacksSq(r,c,p,kr,kc)){
+      addArrow(sqName(r,c),kingSq);
     }
   }
   return arrows;
