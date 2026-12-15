@@ -2874,8 +2874,58 @@ code.pgn-preview{
 .rc-pause-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
 .rc-meta-badge{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(129,182,76,.14);color:var(--ac);border:1px solid rgba(129,182,76,.35);max-width:100%;white-space:normal;line-height:1.25}
 .rc-meta-badge.warn{background:rgba(245,158,11,.14);color:#f59e0b;border-color:rgba(245,158,11,.35)}
-#play-view.replay-active{gap:4px}
-#play-view.replay-active #bwrap{padding:0}
+#play-view.replay-active{
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  gap:6px;
+  justify-content:flex-start;
+  padding-bottom:14px;
+}
+#play-view.replay-active #bwrap{
+  flex:0 0 auto;
+  width:100%;
+  padding:0;
+}
+#play-view.replay-active #bw{
+  width:min(100%,520px);
+  max-height:none;
+  height:auto;
+  aspect-ratio:1/1;
+  margin:0 auto;
+}
+#play-view.replay-active #bctl{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:5px;
+  width:100%;
+  max-width:520px;
+  margin:0 auto;
+}
+#play-view.replay-active #bctl button{
+  min-height:42px;
+  min-width:0;
+  padding:0 4px;
+  font-size:12.5px;
+  font-weight:800;
+  border-radius:10px;
+  flex-direction:row;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#play-view.replay-active #bctl button.rp-play-main{
+  border-color:var(--ac);
+  background:rgba(129,182,76,.16);
+  color:var(--tx);
+}
+#play-view.replay-active #bctl button.rp-play-main.pri{
+  background:var(--ac);
+  color:var(--acon);
+}
+#play-view.replay-active #bctl button.rp-exit{
+  font-size:11.5px;
+}
+#play-view.replay-active #draw-bar{display:none!important}
 @media (max-width:420px){
   .rc-clock-digits{font-size:14.5px;padding:3px 6px}
   .rc-clock-name{font-size:11.5px}
@@ -3011,10 +3061,10 @@ code.pgn-preview{
     </div>
     <div id="cap-tray" aria-label="Captured pieces"></div>
     <div id="clock-bot" class="rc-clock-row" aria-label="Player clock" hidden></div>
-    <div id="replay-panel" role="region" aria-label="Post-game replay analyzer" hidden></div>
     <div id="coach-prompt" hidden></div>
     <div id="draw-bar" hidden></div>
     <div id="bctl"></div>
+    <div id="replay-panel" role="region" aria-label="Post-game replay analyzer" hidden></div>
   </section>
   <section id="me-view" hidden></section>
 </main>
@@ -8499,15 +8549,7 @@ function renderReplayPanel(){
       `<div class="rp-msg">${msgTxt}</div>`+
       finalAnHtml+
     `</div>`+
-    pillsHtml+
-    `<div class="rp-nav">`+
-      `<button data-a="replay-first" aria-label="First" ${rp.idx===0?"disabled":""}>|&lt;</button>`+
-      `<button data-a="replay-prev" aria-label="Previous" ${rp.idx===0?"disabled":""}>&lt;</button>`+
-      `<button data-a="replay-toggle" class="rp-play-main${rp.playing?" pri":""}">${rp.playing?t("replayPause"):t("replayPlay")}</button>`+
-      `<button data-a="replay-next" aria-label="Next" ${rp.idx>=tot?"disabled":""}>&gt;</button>`+
-      `<button data-a="replay-last" aria-label="Last" ${rp.idx>=tot?"disabled":""}>&gt;|</button>`+
-      `<button data-a="replay-exit" class="rp-exit">${t("replayExit")}</button>`+
-    `</div>`
+    pillsHtml
   );
 }
 
@@ -9404,16 +9446,30 @@ function renderCapturedTray(){
 }
 
 function renderActionBar(){
-  const mv=S.g.history(),disRep=!!S.replay;
-  const canPause=!disRep&&!S.over&&S.clk&&S.clk.enabled&&(S.mode==="basic"||S.mode==="bot"||S.mode==="bvb"||S.mode==="coach"||S.mode==="sandbox");
+  if(S.replay){
+    const rp=S.replay,tot=rp.frames.length-1;
+    setHtmlIfChanged($("#bctl"),
+      `<button type="button" data-a="replay-first" aria-label="First" ${rp.idx===0?"disabled":""}>|&lt;</button>`+
+      `<button type="button" data-a="replay-prev" aria-label="Previous" ${rp.idx===0?"disabled":""}>&lt;</button>`+
+      `<button type="button" data-a="replay-toggle" class="rp-play-main${rp.playing?" pri":""}" aria-label="${rp.playing?t("replayPause"):t("replayPlay")}">${rp.playing?t("replayPause"):t("replayPlay")}</button>`+
+      `<button type="button" data-a="replay-next" aria-label="Next" ${rp.idx>=tot?"disabled":""}>&gt;</button>`+
+      `<button type="button" data-a="replay-last" aria-label="Last" ${rp.idx>=tot?"disabled":""}>&gt;|</button>`+
+      `<button type="button" data-a="replay-exit" class="rp-exit" aria-label="${t("replayExit")}">${t("replayExit")}</button>`
+    );
+    const db=$("#draw-bar");
+    if(db)db.hidden=true;
+    return;
+  }
+  const mv=S.g.history();
+  const canPause=!S.over&&S.clk&&S.clk.enabled&&(S.mode==="basic"||S.mode==="bot"||S.mode==="bvb"||S.mode==="coach"||S.mode==="sandbox");
   setHtmlIfChanged($("#bctl"),
     `<button data-a="restart" aria-label="${t("restart")}">${IC.restart}<span>${t("restart")}</span></button>`+
     `${canPause?`<button data-a="clk-pause" class="${S.clk.paused?"on":""}" aria-label="${S.clk.paused?"Resume":"Pause"}">${IC.play}<span>${S.clk.paused?"Resume":"Pause"}</span></button>`:""}`+
-    `<button data-a="undo" aria-label="${t("undo")}" ${mv.length&&!disRep&&S.mode!=="bvb"?"":"disabled"}>${IC.undo}<span>${t("undo")}</span></button>`+
-    `<button data-a="redo" aria-label="${t("redo")}" ${S.redo.length&&!disRep&&S.mode!=="bvb"?"":"disabled"}>${IC.redo}<span>${t("redo")}</span></button>`+
+    `<button data-a="undo" aria-label="${t("undo")}" ${mv.length&&S.mode!=="bvb"?"":"disabled"}>${IC.undo}<span>${t("undo")}</span></button>`+
+    `<button data-a="redo" aria-label="${t("redo")}" ${S.redo.length&&S.mode!=="bvb"?"":"disabled"}>${IC.redo}<span>${t("redo")}</span></button>`+
     `<button data-a="dm" class="${S.dm?"on":""}" aria-label="${t("draw")}">${IC.draw}<span>${t("draw")}</span></button>`+
     `<button data-a="flip" aria-label="${t("flip")}" ${S.mode==="sandbox"?"disabled":""}>${IC.flip}<span>${t("flip")}</span></button>`+
-    `<button data-a="hint" aria-label="${t("hint")}" ${S.over||disRep||S.mode==="bvb"?"disabled":""}>${IC.hint}<span>${t("hint")}</span></button>`+
+    `<button data-a="hint" aria-label="${t("hint")}" ${S.over||S.mode==="bvb"?"disabled":""}>${IC.hint}<span>${t("hint")}</span></button>`+
     `<button data-a="drawer" class="${S.drawerOpen?"on":""}" aria-label="${t("moves")}">${IC.list}<span>${t("moves")}${mv.length?` (${mv.length})`:""}</span></button>`
   );
   renderDrawBar();
