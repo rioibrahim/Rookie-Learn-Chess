@@ -1282,21 +1282,25 @@ code{
   background:rgba(0,0,0,.64);
   display:grid;
   place-items:center;
-  padding:16px;
+  padding:12px;
+  overflow-y:auto;
+  box-sizing:border-box;
 }
 .modal-card{
   width:min(390px,100%);
-  max-height:calc(100dvh - 32px);
+  max-width:100%;
+  max-height:calc(100dvh - 24px);
   overflow-y:auto;
   background:var(--pn);
   border:1px solid var(--bd);
-  border-radius:20px;
-  padding:20px 18px 18px;
+  border-radius:18px;
+  padding:16px 16px 14px;
   box-shadow:var(--shadow);
   display:flex;
   flex-direction:column;
-  gap:14px;
+  gap:10px;
   text-align:center;
+  box-sizing:border-box;
   animation:popIn .16s ease-out;
 }
 .modal-card h3{margin:0;font-size:19px;font-weight:800}
@@ -1776,17 +1780,21 @@ code.pgn-preview{
   flex:0 0 auto;
   background:var(--pn);
   border:1px solid var(--bd);
-  border-radius:14px;
-  padding:10px 11px;
+  border-radius:12px;
+  padding:8px 10px;
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:6px;
+  width:100%;
+  max-width:520px;
+  margin:0 auto;
+  box-sizing:border-box;
 }
 .rp-top{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
+  gap:6px;
   flex-wrap:wrap;
 }
 .rp-title-grp{
@@ -1797,13 +1805,13 @@ code.pgn-preview{
   flex:1 1 auto;
 }
 .rp-step{
-  font-size:12.5px;
+  font-size:12px;
   font-weight:800;
   font-variant-numeric:tabular-nums;
   white-space:nowrap;
 }
 .rp-mv{
-  font-size:12px;
+  font-size:11.5px;
   font-weight:700;
   color:var(--mu);
   white-space:nowrap;
@@ -1813,9 +1821,9 @@ code.pgn-preview{
 .rp-phase{
   display:inline-flex;
   align-items:center;
-  padding:2px 8px;
+  padding:1px 7px;
   border-radius:999px;
-  font-size:10.5px;
+  font-size:9.5px;
   font-weight:800;
   letter-spacing:.04em;
   text-transform:uppercase;
@@ -1827,72 +1835,73 @@ code.pgn-preview{
   display:inline-flex;
   align-items:center;
   gap:4px;
-  padding:3px 10px;
+  padding:2px 8px;
   border-radius:999px;
-  font-size:11px;
+  font-size:10px;
   font-weight:900;
   letter-spacing:.03em;
   text-transform:uppercase;
   flex:0 0 auto;
 }
-.rp-badge.genius{background:rgba(245,158,11,.2);color:#f59e0b;border:1px solid rgba(245,158,11,.55);box-shadow:0 0 10px rgba(245,158,11,.25)}
-.rp-badge.brilliant{background:rgba(20,184,166,.2);color:#14b8a6;border:1px solid rgba(20,184,166,.5)}
-.rp-badge.good{background:rgba(34,197,94,.16);color:#22c55e;border:1px solid rgba(34,197,94,.42)}
-.rp-badge.mistake{background:rgba(249,115,22,.18);color:#f97316;border:1px solid rgba(249,115,22,.48)}
-.rp-badge.blunder{background:rgba(255,30,60,.22);color:#ff2442;border:1.5px solid #ff1e3c;box-shadow:0 0 10px rgba(255,30,60,.45)}
+.rp-badge.genius{background:rgba(245,158,11,.18);color:#f59e0b;border:1px solid rgba(245,158,11,.5)}
+.rp-badge.brilliant{background:rgba(20,184,166,.18);color:#14b8a6;border:1px solid rgba(20,184,166,.48)}
+.rp-badge.good{background:rgba(34,197,94,.14);color:#22c55e;border:1px solid rgba(34,197,94,.4)}
+.rp-badge.mistake{background:rgba(249,115,22,.16);color:#f97316;border:1px solid rgba(249,115,22,.46)}
+.rp-badge.blunder{background:rgba(255,30,60,.18);color:#ff2442;border:1px solid rgba(255,30,60,.55)}
 .rp-badge.start{background:var(--pn2);color:var(--mu);border:1px solid var(--bd)}
 .rp-comm-box{
   display:flex;
   flex-direction:column;
-  gap:4px;
-  padding:9px 11px;
-  border-radius:10px;
+  gap:3px;
+  padding:6px 9px;
+  border-radius:9px;
   background:var(--pn2);
-  border-left:4px solid var(--bd);
+  border-left:3px solid var(--bd);
 }
-.rp-comm-box.genius{border-left-color:#f59e0b;background:rgba(245,158,11,.11)}
-.rp-comm-box.brilliant{border-left-color:#14b8a6;background:rgba(20,184,166,.11)}
-.rp-comm-box.good{border-left-color:#22c55e;background:rgba(34,197,94,.09)}
-.rp-comm-box.mistake{border-left-color:#f97316;background:rgba(249,115,22,.11)}
-.rp-comm-box.blunder{border-left-color:#ff1e3c;background:linear-gradient(135deg,rgba(255,30,60,.2),rgba(239,68,68,.11));box-shadow:0 0 14px rgba(255,30,60,.22)}
+.rp-comm-box.genius{border-left-color:#f59e0b;background:rgba(245,158,11,.09)}
+.rp-comm-box.brilliant{border-left-color:#14b8a6;background:rgba(20,184,166,.09)}
+.rp-comm-box.good{border-left-color:#22c55e;background:rgba(34,197,94,.08)}
+.rp-comm-box.mistake{border-left-color:#f97316;background:rgba(249,115,22,.09)}
+.rp-comm-box.blunder{border-left-color:#ff1e3c;background:rgba(255,30,60,.12)}
 .rp-comm-hdr{
   display:flex;
   align-items:center;
-  gap:6px;
-  font-size:10.5px;
+  gap:5px;
+  font-size:9.5px;
   font-weight:800;
   letter-spacing:.05em;
   text-transform:uppercase;
   color:var(--mu);
 }
-.rp-comm-dot{width:7px;height:7px;border-radius:50%;background:var(--hint);flex:0 0 auto}
+.rp-comm-dot{width:6px;height:6px;border-radius:50%;background:var(--hint);flex:0 0 auto}
 .rp-comm-box.genius .rp-comm-dot{background:#f59e0b}
 .rp-comm-box.brilliant .rp-comm-dot{background:#14b8a6}
 .rp-comm-box.good .rp-comm-dot{background:#22c55e}
 .rp-comm-box.mistake .rp-comm-dot{background:#f97316}
 .rp-comm-box.blunder .rp-comm-dot{background:#ff1e3c}
 .rp-msg{
-  font-size:12.5px;
-  line-height:1.42;
+  font-size:12px;
+  line-height:1.35;
   font-weight:600;
   color:var(--tx);
+  overflow-wrap:anywhere;
 }
 .rp-comm-box.blunder .rp-msg{color:#ff4761;font-weight:700}
 :root[data-theme="light"] .rp-comm-box.blunder .rp-msg{color:#d90429}
-.rp-comm-box.start .rp-msg{color:var(--mu);font-weight:500;font-size:12px}
+.rp-comm-box.start .rp-msg{color:var(--mu);font-weight:500;font-size:11.5px}
 .rp-pills{
   display:flex;
   align-items:center;
-  gap:5px;
+  gap:4px;
   overflow-x:auto;
   scrollbar-width:none;
   padding-bottom:1px;
 }
 .rp-pills::-webkit-scrollbar{display:none}
 .rp-pill{
-  min-height:28px!important;
-  padding:0 9px!important;
-  font-size:11px!important;
+  min-height:26px!important;
+  padding:0 8px!important;
+  font-size:10.5px!important;
   border-radius:999px!important;
   flex:0 0 auto;
 }
@@ -1903,20 +1912,37 @@ code.pgn-preview{
 }
 .rp-nav{
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr)) auto;
+  grid-template-columns:repeat(6,minmax(0,1fr));
   gap:5px;
-  align-items:center;
+  align-items:stretch;
+  width:100%;
 }
 .rp-nav button{
-  min-height:42px;
-  padding:0 6px;
-  font-size:13px;
+  min-height:38px;
+  min-width:0;
+  padding:0 4px;
+  font-size:12px;
   font-weight:800;
-  border-radius:10px;
+  border-radius:9px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.rp-nav button.rp-play-main{
+  border-color:var(--ac);
+  background:rgba(129,182,76,.16);
+  color:var(--tx);
+}
+.rp-nav button.rp-play-main.pri{
+  background:var(--ac);
+  color:var(--acon);
 }
 .rp-nav button.rp-exit{
-  padding:0 11px;
-  font-size:12px;
+  padding:0 6px;
+  font-size:11px;
 }
 .rp-sub-row{
   display:flex;
@@ -1993,16 +2019,33 @@ code.pgn-preview{
 /* Import Game & Game Analysis Modals */
 .modal-card.imp-card,.modal-card.an-card,.modal-card.ba-card,.modal-card.hist-card{
   width:min(480px,100%);
-  max-height:calc(100dvh - 24px);
+  max-height:calc(100dvh - 20px);
   text-align:left;
-  gap:10px;
+  gap:8px;
 }
-.ba-card,.hist-card{
+.modal-card.imp-card,.ba-card,.hist-card{
   padding:14px 14px 12px;
   display:flex;
   flex-direction:column;
   overflow:hidden;
 }
+.imp-scroll{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  padding-right:2px;
+}
+.imp-meta-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  width:100%;
+}
+.imp-meta-row:empty{display:none}
 .hist-scroll{
   display:flex;
   flex-direction:column;
@@ -2583,17 +2626,17 @@ code.pgn-preview{
 .imp-tabs button{min-height:40px;font-size:13px;font-weight:700;border-radius:10px}
 .imp-textarea{
   width:100%;
-  min-height:132px;
-  max-height:220px;
+  min-height:112px;
+  max-height:36dvh;
   resize:vertical;
   padding:10px 11px;
-  border-radius:12px;
+  border-radius:10px;
   border:1px solid var(--bd);
   background:var(--pn2);
   color:var(--tx);
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
   font-size:12px;
-  line-height:1.45;
+  line-height:1.4;
   box-sizing:border-box;
 }
 .imp-textarea:focus{outline:none;border-color:var(--ac)}
@@ -2603,8 +2646,8 @@ code.pgn-preview{
   align-items:center;
   justify-content:center;
   gap:8px;
-  padding:18px 12px;
-  border-radius:12px;
+  padding:16px 12px;
+  border-radius:10px;
   border:1.5px dashed var(--bd);
   background:var(--pn2);
   text-align:center;
@@ -2618,19 +2661,20 @@ code.pgn-preview{
 .imp-fmt{
   display:inline-flex;
   align-items:center;
-  gap:6px;
-  align-self:flex-start;
-  font-size:11px;
+  gap:5px;
+  font-size:10.5px;
   font-weight:800;
-  padding:3px 9px;
+  padding:3px 8px;
   border-radius:999px;
   background:var(--ac-soft);
   color:var(--ac);
   border:1px solid var(--ac-ring);
+  max-width:100%;
+  white-space:normal;
 }
 .imp-err{
   width:100%;
-  padding:9px 11px;
+  padding:8px 10px;
   border-radius:10px;
   background:rgba(239,68,68,.13);
   border:1px solid rgba(239,68,68,.45);
@@ -2639,14 +2683,18 @@ code.pgn-preview{
   font-weight:700;
   line-height:1.38;
   box-sizing:border-box;
+  overflow-wrap:anywhere;
 }
 .imp-acts{
+  flex:0 0 auto;
   display:grid;
-  grid-template-columns:1.2fr 1fr 1fr;
-  gap:7px;
+  grid-template-columns:1.25fr 1fr 1fr;
+  gap:6px;
   width:100%;
+  padding-top:4px;
+  border-top:1px solid var(--bd);
 }
-.imp-acts button{min-height:42px;font-size:12.5px;font-weight:700;border-radius:10px;padding:0 8px}
+.imp-acts button{min-height:40px;font-size:12.5px;font-weight:700;border-radius:10px;padding:0 8px;white-space:nowrap}
 @media (max-width:380px){
   .imp-acts{grid-template-columns:1fr 1fr}
   .imp-acts button.pri{grid-column:1 / -1}
@@ -2749,41 +2797,41 @@ code.pgn-preview{
 }
 /* ---------- Modern Chess Clock, Time Control, Bot vs Bot & Real-Time Replay ---------- */
 .rc-clock-row{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:6px 12px;border-radius:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:4px 10px;border-radius:10px;
   background:var(--pn);border:1px solid var(--bd);
   width:100%;max-width:520px;margin:0 auto;box-sizing:border-box;
   transition:border-color .18s,background .18s,opacity .18s;
 }
 .rc-clock-row[hidden]{display:none!important}
 .rc-clock-row.active{border-color:var(--ac);background:var(--pn2)}
-.rc-clock-row.paused{opacity:.72}
+.rc-clock-row.paused{opacity:.76}
 .rc-clock-row.low{border-color:#f59e0b}
 .rc-clock-row.crit,.rc-clock-row.expired{border-color:#ef4444;background:rgba(239,68,68,.09)}
-.rc-clock-meta{display:flex;align-items:center;gap:8px;min-width:0}
-.rc-clock-dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;border:1px solid rgba(0,0,0,.35)}
+.rc-clock-meta{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
+.rc-clock-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;border:1px solid rgba(0,0,0,.35)}
 .rc-clock-dot.w{background:#f4f4f2}
 .rc-clock-dot.b{background:#232320;border-color:rgba(255,255,255,.35)}
-.rc-clock-name{font-size:12.5px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rc-clock-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);padding:1px 6px;border-radius:999px;border:1px solid var(--bd);white-space:nowrap}
+.rc-clock-name{font-size:12px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-clock-tag{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);padding:1px 5px;border-radius:999px;border:1px solid var(--bd);white-space:nowrap;flex:0 0 auto}
 .rc-clock-row.active .rc-clock-tag{color:var(--ac);border-color:var(--ac)}
 .rc-clock-row.expired .rc-clock-tag{color:#ef4444;border-color:#ef4444}
 .rc-clock-digits{
   font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
   font-variant-numeric:tabular-nums;
-  font-size:20px;font-weight:800;letter-spacing:.04em;line-height:1;
-  color:var(--mu);padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.14);
-  white-space:nowrap;
+  font-size:16px;font-weight:800;letter-spacing:.03em;line-height:1;
+  color:var(--mu);padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.16);
+  white-space:nowrap;flex:0 0 auto;
 }
-.rc-clock-row.active .rc-clock-digits{color:var(--tx);background:rgba(0,0,0,.22)}
+.rc-clock-row.active .rc-clock-digits{color:var(--tx);background:rgba(0,0,0,.24)}
 .rc-clock-row.low .rc-clock-digits{color:#f59e0b}
 .rc-clock-row.crit .rc-clock-digits,.rc-clock-row.expired .rc-clock-digits{color:#ef4444}
 .face-layout #clock-top{transform:rotate(180deg)}
-.tc-sec{width:100%;display:flex;flex-direction:column;gap:6px;margin-top:4px;text-align:left}
-.tc-lbl{font-size:11.5px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.tc-sec{width:100%;display:flex;flex-direction:column;gap:6px;margin-top:2px;text-align:left}
+.tc-lbl{font-size:11px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
 .tc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .tc-opt{
-  min-height:36px;padding:6px 8px;border-radius:9px;font-size:12px;font-weight:700;
+  min-height:34px;padding:5px 6px;border-radius:9px;font-size:11.5px;font-weight:700;
   border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;
 }
 .tc-opt.on{border-color:var(--ac);background:rgba(129,182,76,.18);color:var(--tx)}
@@ -2804,29 +2852,39 @@ code.pgn-preview{
 .bvb-diff-btn.on{border-color:var(--ac);background:rgba(129,182,76,.18)}
 .m-clk-row{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--mu);margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
 .m-clk-row .m-think{opacity:.78}
-.rp-mode-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rp-mode-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .rp-spd-row{display:flex;align-items:center;gap:4px}
-.rp-spd-btn{min-height:28px;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:700;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer}
+.rp-spd-btn{min-height:26px;padding:2px 7px;border-radius:7px;font-size:10.5px;font-weight:700;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer}
 .rp-spd-btn.on{border-color:var(--ac);background:rgba(129,182,76,.22);color:var(--tx)}
-.rp-mode-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.rp-mode-choices{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box}
 .rp-mode-card{
-  display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px;border-radius:12px;
+  display:flex;flex-direction:column;gap:3px;text-align:left;padding:11px 12px;border-radius:12px;
   border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;
+  width:100%;min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;
 }
 .rp-mode-card.on{border-color:var(--ac);background:rgba(129,182,76,.14)}
-.rp-mode-card:disabled{opacity:.48;cursor:not-allowed}
-.rp-mode-card strong{font-size:13px}
-.rp-mode-card span{font-size:11px;color:var(--mu);line-height:1.35}
+.rp-mode-card:disabled{opacity:.5;cursor:not-allowed}
+.rp-mode-card-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.rp-mode-card strong{font-size:13.5px;font-weight:800;line-height:1.25}
+.rp-mode-card-tag{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:999px;background:var(--ac-soft);color:var(--ac);border:1px solid var(--ac-ring);flex:0 0 auto}
+.rp-mode-card span.rp-mode-desc{font-size:12px;color:var(--mu);line-height:1.4;white-space:normal;overflow-wrap:anywhere}
 .pgn-clk-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
 .pgn-clk-opt{min-height:36px;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer}
 .pgn-clk-opt.on{border-color:var(--ac);background:rgba(129,182,76,.18)}
 .rc-pause-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
-.rc-meta-badge{font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(129,182,76,.14);color:var(--ac);border:1px solid rgba(129,182,76,.35)}
+.rc-meta-badge{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(129,182,76,.14);color:var(--ac);border:1px solid rgba(129,182,76,.35);max-width:100%;white-space:normal;line-height:1.25}
 .rc-meta-badge.warn{background:rgba(245,158,11,.14);color:#f59e0b;border-color:rgba(245,158,11,.35)}
+#play-view.replay-active{gap:4px}
+#play-view.replay-active #bwrap{padding:0}
 @media (max-width:420px){
-  .rc-clock-digits{font-size:17px;padding:3px 6px}
+  .rc-clock-digits{font-size:14.5px;padding:3px 6px}
+  .rc-clock-name{font-size:11.5px}
   .tc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .rp-mode-choices{grid-template-columns:1fr}
+  .rp-nav button{min-height:36px;font-size:11.5px}
+}
+@media (max-height:560px){
+  .imp-textarea{min-height:76px;max-height:30dvh}
+  .modal-card{padding:12px}
 }
 </style>
 </head>
@@ -7078,20 +7136,19 @@ function renderRpModeModal(){
   const hasTiming=!!(tm&&Array.isArray(tm.m)&&tm.m.length>0);
   const badMeta=S.pendingReplay.opts&&S.pendingReplay.opts.metaStatus==="invalid";
   card.innerHTML=
-    `<div class="modal-emblem">${IC.list}</div>`+
-    `<h3>Choose Replay Mode</h3>`+
-    `<div class="mu">${hasTiming?`Timing data found (${escHtmlSafe(tm.tc||"Timed")})`:(badMeta?"Timing metadata was invalid or corrupted. Playing in Quick Replay mode only.":"This game does not contain recorded timing data.")}</div>`+
+    `<div class="sb-hdr"><h3>Choose Replay Mode</h3><button type="button" data-a="close-rp-mode" class="icon-btn" aria-label="${t("cancel")}">${IC.close}</button></div>`+
+    `<div class="mu" style="text-align:left;font-size:12px;line-height:1.4;margin-top:-2px">${hasTiming?`Timing data detected (${escHtmlSafe(tm.tc||"Timed")}). Select how you want to play back this game.`:(badMeta?"Timing metadata was invalid or corrupted. Playing in Quick Replay mode only.":"This game does not contain recorded timing data.")}</div>`+
     `<div class="rp-mode-choices">`+
       `<button type="button" data-a="rp-pick-mode" data-mode="quick" class="rp-mode-card on">`+
-        `<strong>Quick Replay</strong>`+
-        `<span>Default instant playback with full move analysis.</span>`+
+        `<div class="rp-mode-card-hdr"><strong>Quick Replay</strong><span class="rp-mode-card-tag">Default</span></div>`+
+        `<span class="rp-mode-desc">Default instant playback with full move analysis.</span>`+
       `</button>`+
       `<button type="button" data-a="rp-pick-mode" data-mode="realtime" class="rp-mode-card" ${hasTiming?"":"disabled"}>`+
-        `<strong>Real-Time Replay</strong>`+
-        `<span>${hasTiming?"Reproduces original thinking times and live MM:SS:MS clocks.":"Unavailable — no valid timing metadata found."}</span>`+
+        `<div class="rp-mode-card-hdr"><strong>Real-Time Replay</strong>${hasTiming?`<span class="rp-mode-card-tag">Clock</span>`:""}</div>`+
+        `<span class="rp-mode-desc">${hasTiming?"Reproduces original thinking times and displays live chess clocks.":"Unavailable — no valid timing metadata found."}</span>`+
       `</button>`+
     `</div>`+
-    `<button type="button" data-a="close-rp-mode" style="width:100%">${t("cancel")}</button>`;
+    `<button type="button" data-a="close-rp-mode" style="width:100%;min-height:40px">${t("cancel")}</button>`;
 }
 function computeCapturedState(){
   if(S.replay&&S.replay.frames[S.replay.idx]){
@@ -8446,7 +8503,7 @@ function renderReplayPanel(){
     `<div class="rp-nav">`+
       `<button data-a="replay-first" aria-label="First" ${rp.idx===0?"disabled":""}>|&lt;</button>`+
       `<button data-a="replay-prev" aria-label="Previous" ${rp.idx===0?"disabled":""}>&lt;</button>`+
-      `<button data-a="replay-toggle" class="${rp.playing?"pri":""}">${rp.playing?t("replayPause"):t("replayPlay")}</button>`+
+      `<button data-a="replay-toggle" class="rp-play-main${rp.playing?" pri":""}">${rp.playing?t("replayPause"):t("replayPlay")}</button>`+
       `<button data-a="replay-next" aria-label="Next" ${rp.idx>=tot?"disabled":""}>&gt;</button>`+
       `<button data-a="replay-last" aria-label="Last" ${rp.idx>=tot?"disabled":""}>&gt;|</button>`+
       `<button data-a="replay-exit" class="rp-exit">${t("replayExit")}</button>`+
@@ -9725,20 +9782,22 @@ function renderImportModal(){
   const errHtml=S.importErr?`<div class="imp-err">${escHtmlSafe(S.importErr)}</div>`:"";
   card.innerHTML=
     `<div class="sb-hdr"><h3>${t("importTitle")}</h3><button data-a="close-import" class="icon-btn" aria-label="${t("cancel")}">${IC.close}</button></div>`+
-    `<div class="mu" style="margin-top:-4px;font-size:12px">${t("importSub")}</div>`+
-    `<div class="imp-tabs">`+
-      `<button data-a="import-tab" data-tab="paste" class="${tab==="paste"?"on":""}">${t("importTabPaste")}</button>`+
-      `<button data-a="import-tab" data-tab="file" class="${tab==="file"?"on":""}">${t("importTabFile")}</button>`+
+    `<div class="imp-scroll">`+
+      `<div class="mu" style="font-size:12px;line-height:1.35">${t("importSub")}</div>`+
+      `<div class="imp-tabs">`+
+        `<button data-a="import-tab" data-tab="paste" class="${tab==="paste"?"on":""}">${t("importTabPaste")}</button>`+
+        `<button data-a="import-tab" data-tab="file" class="${tab==="file"?"on":""}">${t("importTabFile")}</button>`+
+      `</div>`+
+      (tab==="paste"
+        ?`<textarea id="import-pgn-input" class="imp-textarea" placeholder="${escHtmlSafe(t("importPlaceholder"))}">${escHtmlSafe(S.importText)}</textarea>`
+        :`<div class="imp-file-box">`+
+          `<button data-a="import-pick-file" class="pri">${t("importPickFile")}</button>`+
+          `<div class="mu" style="font-size:11.5px">${t("importFileHint")}</div>`+
+          `${S.importFileName?`<div class="imp-file-name">${escHtmlSafe(t("importFileLoaded",{name:S.importFileName}))}</div>`:""}`+
+        `</div>`)+
+      `<div id="imp-fmt-slot" class="imp-meta-row">${fmtHtml}</div>`+
+      `<div id="imp-err-slot">${errHtml}</div>`+
     `</div>`+
-    (tab==="paste"
-      ?`<textarea id="import-pgn-input" class="imp-textarea" placeholder="${escHtmlSafe(t("importPlaceholder"))}">${escHtmlSafe(S.importText)}</textarea>`
-      :`<div class="imp-file-box">`+
-        `<button data-a="import-pick-file" class="pri">${t("importPickFile")}</button>`+
-        `<div class="mu" style="font-size:11.5px">${t("importFileHint")}</div>`+
-        `${S.importFileName?`<div class="imp-file-name">${escHtmlSafe(t("importFileLoaded",{name:S.importFileName}))}</div>`:""}`+
-      `</div>`)+
-    `<div id="imp-fmt-slot">${fmtHtml}</div>`+
-    `<div id="imp-err-slot">${errHtml}</div>`+
     `<div class="imp-acts">`+
       `<button data-a="import-submit" class="pri">${t("importSubmitBtn")}</button>`+
       `<button data-a="import-clear">${t("importClearBtn")}</button>`+
@@ -10403,6 +10462,7 @@ function renderUIOnly(){
   document.body.classList.toggle("rm",!!P.fx.rm);
   const isPlay=S.tab==="play";
   $("#play-view").hidden=!isPlay;
+  $("#play-view").classList.toggle("replay-active",!!S.replay);
   $("#me-view").hidden=isPlay;
 
   renderHeaderAndMenu();
