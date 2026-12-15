@@ -2302,6 +2302,7 @@ code.pgn-preview{
   letter-spacing:.3px;
 }
 .hist-mini-bd{
+  position:relative;
   width:100%;
   max-width:160px;
   aspect-ratio:1/1;
@@ -2313,6 +2314,40 @@ code.pgn-preview{
   border-radius:7px;
   overflow:hidden;
   border:1.5px solid var(--bd);
+}
+.hist-arrow-ov{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:2;
+}
+.hist-mate-row{
+  display:flex;
+  justify-content:center;
+  margin-top:-2px;
+}
+.hist-mate-btn{
+  min-height:34px;
+  padding:5px 14px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+  border:1.5px solid var(--bd);
+  background:var(--pn2);
+  color:var(--tx);
+  cursor:pointer;
+  transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;
+}
+.hist-mate-btn.on{
+  border-color:#ef4444;
+  background:rgba(239,68,68,.18);
+  color:#f87171;
+  box-shadow:0 0 12px rgba(239,68,68,.28);
+}
+:root[data-theme="light"] .hist-mate-btn.on{
+  color:#b91c1c;
 }
 .hist-msq{
   display:grid;
@@ -6742,6 +6777,20 @@ function syncReplayArrow(rp,idx){
     if(col)S.dr.a=[{a:mv.from,b:mv.to,c:col}];
   }
 }
+function renderDrawArrowSvg(r,flipOverride){
+  const col=DC[r.c]||r.c;
+  const pt=sq=>{
+    const f=sq.charCodeAt(0)-97,rk=8-parseInt(sq[1],10);
+    if(flipOverride===false)return [f*10+5,rk*10+5];
+    if(flipOverride===true)return [(7-f)*10+5,(7-rk)*10+5];
+    return xySvg(sq);
+  };
+  const[x1,y1]=pt(r.a),[x2,y2]=pt(r.b),dx=x2-x1,dy=y2-y1,kn=Math.abs(dx*dy)===200;
+  const[cx,cy]=kn?(Math.abs(dx)>Math.abs(dy)?[x2,y1]:[x1,y2]):[x1,y1];
+  const l=Math.hypot(x2-cx,y2-cy);if(!l)return "";
+  const ux=(x2-cx)/l,uy=(y2-cy)/l,bx=x2-ux*3.4,by=y2-uy*3.4;
+  return `<g fill="${col}" stroke="${col}" opacity="${r.pv?.55:(r.hint?.92:(r.coach?.82:.86))}"><polyline points="${x1},${y1} ${cx},${cy} ${bx},${by}" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><polygon stroke="none" points="${x2},${y2} ${bx-uy*2.3},${by+ux*2.3} ${bx+uy*2.3},${by-ux*2.3}"/></g>`;
+}
 function ov(){
   const e=$("#ov");if(!e)return;
   let h="";const D=S.dr;
@@ -6762,14 +6811,7 @@ function ov(){
       if(S.mode==="coach"&&S.coachArrows.length)for(const a of S.coachArrows)L.push(a);
       if(S.hintArrow&&(S.mode==="basic"||S.mode==="bot"||S.mode==="sandbox"))L.push(S.hintArrow);
     }
-    for(const r of L){
-      const col=DC[r.c]||r.c;
-      const[x1,y1]=xySvg(r.a),[x2,y2]=xySvg(r.b),dx=x2-x1,dy=y2-y1,kn=Math.abs(dx*dy)===200;
-      const[cx,cy]=kn?(Math.abs(dx)>Math.abs(dy)?[x2,y1]:[x1,y2]):[x1,y1];
-      const l=Math.hypot(x2-cx,y2-cy);if(!l)continue;
-      const ux=(x2-cx)/l,uy=(y2-cy)/l,bx=x2-ux*3.4,by=y2-uy*3.4;
-      h+=`<g fill="${col}" stroke="${col}" opacity="${r.pv?.55:(r.hint?.92:(r.coach?.82:.86))}"><polyline points="${x1},${y1} ${cx},${cy} ${bx},${by}" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><polygon stroke="none" points="${x2},${y2} ${bx-uy*2.3},${by+ux*2.3} ${bx+uy*2.3},${by-ux*2.3}"/></g>`;
-    }
+    for(const r of L)h+=renderDrawArrowSvg(r);
   }
   if(h===_ovCache)return;
   _ovCache=h;
@@ -10609,7 +10651,89 @@ function renderHistItemHtml(m){
     `<button data-a="hist-fav" data-id="${m.id}" class="hist-fav ${m.fav?"on":""}" aria-label="Favorite">${m.fav?"★":"☆"}</button>`+
   `</div>`;
 }
-function renderMiniBoardHtml(fen){
+function computeCheckmateArrows(fen){
+  if(!fen)return [];
+  let g;
+  try{g=new Chess(fen)}catch(e){return []}
+  if(!g||typeof g.in_checkmate!=="function"||!g.in_checkmate())return [];
+  const bd=g.board();
+  const matedCol=g.turn();
+  const atkCol=matedCol==="w"?"b":"w";
+  let kr=-1,kc=-1;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=bd[r][c];
+    if(p&&p.type==="k"&&p.color===matedCol){kr=r;kc=c;}
+  }
+  if(kr===-1)return [];
+  const sqName=(r,c)=>"abcdefgh"[c]+(8-r);
+  const inBounds=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+  const clearLine=(r1,c1,r2,c2)=>{
+    const dr=Math.sign(r2-r1),dc=Math.sign(c2-c1);
+    let r=r1+dr,c=c1+dc;
+    while(r!==r2||c!==c2){
+      if(bd[r][c])return false;
+      r+=dr;c+=dc;
+    }
+    return true;
+  };
+  const attacksSq=(pr,pc,p,tr,tc)=>{
+    const dr=tr-pr,dc=tc-pc,adr=Math.abs(dr),adc=Math.abs(dc);
+    if(adr===0&&adc===0)return false;
+    if(p.type==="p"){
+      const dir=p.color==="w"?-1:1;
+      return dr===dir&&adc===1;
+    }
+    if(p.type==="n")return (adr===2&&adc===1)||(adr===1&&adc===2);
+    if(p.type==="k")return adr<=1&&adc<=1;
+    if(p.type==="b")return adr===adc&&clearLine(pr,pc,tr,tc);
+    if(p.type==="r")return (dr===0||dc===0)&&clearLine(pr,pc,tr,tc);
+    if(p.type==="q")return (adr===adc||dr===0||dc===0)&&clearLine(pr,pc,tr,tc);
+    return false;
+  };
+  const arrows=[];
+  const seen=new Set();
+  const addArrow=(from,to)=>{
+    const k=from+">"+to;
+    if(seen.has(k)||from===to)return;
+    seen.add(k);
+    arrows.push({a:from,b:to,c:"red"});
+  };
+  // Collect target squares: the checkmated king + every adjacent escape square not blocked by friendly piece
+  const targets=[[kr,kc]];
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    if(dr===0&&dc===0)continue;
+    const nr=kr+dr,nc=kc+dc;
+    if(!inBounds(nr,nc))continue;
+    const occ=bd[nr][nc];
+    if(occ&&occ.color===matedCol)continue;
+    targets.push([nr,nc]);
+  }
+  const kingSq=sqName(kr,kc);
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=bd[r][c];
+    if(!p||p.color!==atkCol)continue;
+    const from=sqName(r,c);
+    let checksKing=false;
+    for(const[tr,tc]of targets){
+      if(attacksSq(r,c,p,tr,tc)){
+        const to=sqName(tr,tc);
+        addArrow(from,to);
+        if(to===kingSq)checksKing=true;
+      }
+    }
+    // If a checking knight also forks another major piece (Q/R), show the fork arrow too
+    if(checksKing&&p.type==="n"){
+      for(let qr=0;qr<8;qr++)for(let qc=0;qc<8;qc++){
+        const tp=bd[qr][qc];
+        if(tp&&tp.color===matedCol&&(tp.type==="q"||tp.type==="r")&&attacksSq(r,c,p,qr,qc)){
+          addArrow(from,sqName(qr,qc));
+        }
+      }
+    }
+  }
+  return arrows;
+}
+function renderMiniBoardHtml(fen,arrows){
   let g;
   try{g=fen?new Chess(fen):new Chess()}catch(e){g=new Chess()}
   const bd=g.board();
@@ -10618,7 +10742,10 @@ function renderMiniBoardHtml(fen){
     const p=bd[r][c];
     html+=`<div class="hist-msq ${(r+c)%2?"d":"l"}">${p?pieceUse(p.type,p.color):""}</div>`;
   }
-  return `<div class="hist-mini-bd">${html}</div>`;
+  const ovHtml=Array.isArray(arrows)&&arrows.length
+    ?`<svg class="hist-arrow-ov" viewBox="0 0 80 80" shape-rendering="geometricPrecision" aria-hidden="true">${arrows.map(a=>renderDrawArrowSvg(a,false)).join("")}</svg>`
+    :"";
+  return `<div class="hist-mini-bd">${html}${ovHtml}</div>`;
 }
 function replaySavedMatch(rec){
   if(!rec||!rec.moves||!rec.moves.length)return;
@@ -10690,8 +10817,17 @@ function renderGameHistoryModal(){
         `</div>`+
         `<div class="hist-boards">`+
           `<div class="hist-bd-wrap"><div class="hist-bd-lbl">${t("ghStartPos")}</div>${renderMiniBoardHtml(selRec.startFen)}</div>`+
-          `<div class="hist-bd-wrap"><div class="hist-bd-lbl">${t("ghFinalPos")}</div>${renderMiniBoardHtml(selRec.finalFen)}</div>`+
+          (()=>{
+            const mateArr=computeCheckmateArrows(selRec.finalFen);
+            const showArr=!!(S.histMateArrows&&mateArr.length);
+            return `<div class="hist-bd-wrap"><div class="hist-bd-lbl">${t("ghFinalPos")}</div>${renderMiniBoardHtml(selRec.finalFen,showArr?mateArr:null)}</div>`;
+          })()+
         `</div>`+
+        (()=>{
+          const mateArr=computeCheckmateArrows(selRec.finalFen);
+          if(!mateArr.length)return "";
+          return `<div class="hist-mate-row"><button type="button" data-a="hist-mate-arrows" class="hist-mate-btn${S.histMateArrows?" on":""}" aria-pressed="${S.histMateArrows?"true":"false"}">Checkmate Arrow</button></div>`;
+        })()+
         `<div class="ba-lbl">${t("ghCompleteMoves")}</div>`+
         `${selRec.moves.length?`<div class="hist-moves">${movesHtml}</div>`:`<div class="hist-empty">${t("ghNoMoves")}</div>`}`+
         confDel+
@@ -11331,8 +11467,8 @@ document.addEventListener("click",e=>{
   else if(a==="an-jump"){S.analysisModalOpen=false;if(S.replay){stopReplayAuto();stepReplay(+d.v,true)}}
   else if(a==="open-ba"){S.menuOpen=false;S.drawerOpen=false;S.baRenamingId="";S.boardAppOpen=true;renderUIOnly()}
   else if(a==="close-ba"){S.boardAppOpen=false;S.baRenamingId="";renderUIOnly()}
-  else if(a==="open-hist"){S.menuOpen=false;S.drawerOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;S.histOpenMenu="";S.histModalOpen=true;renderUIOnly()}
-  else if(a==="close-hist"){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;S.histOpenMenu="";renderUIOnly()}
+  else if(a==="open-hist"){S.menuOpen=false;S.drawerOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;S.histOpenMenu="";S.histMateArrows=false;S.histModalOpen=true;renderUIOnly()}
+  else if(a==="close-hist"){S.histModalOpen=false;S.histSelectedId="";S.histConfirmDelId="";S.histConfirmClear=false;S.histOpenMenu="";S.histMateArrows=false;renderUIOnly()}
   else if(a==="hist-dd-toggle"){
     const m=d.m==="date"?"date":"mode";
     S.histOpenMenu=(S.histOpenMenu===m)?"":m;
@@ -11344,8 +11480,9 @@ document.addEventListener("click",e=>{
     S.histOpenMenu="";
     renderUIOnly();
   }
-  else if(a==="hist-back"){S.histSelectedId="";S.histConfirmDelId="";renderUIOnly()}
-  else if(a==="hist-open"){if(e.target.closest('[data-a="hist-fav"]'))return;S.histSelectedId=d.id;S.histConfirmDelId="";renderUIOnly()}
+  else if(a==="hist-mate-arrows"){S.histMateArrows=!S.histMateArrows;renderUIOnly()}
+  else if(a==="hist-back"){S.histSelectedId="";S.histConfirmDelId="";S.histMateArrows=false;renderUIOnly()}
+  else if(a==="hist-open"){if(e.target.closest('[data-a="hist-fav"]'))return;S.histSelectedId=d.id;S.histConfirmDelId="";S.histMateArrows=false;renderUIOnly()}
   else if(a==="hist-fav"){
     e.stopPropagation();
     const list=loadGameHistory();
