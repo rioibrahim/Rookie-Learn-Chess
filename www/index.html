@@ -6792,7 +6792,9 @@ const RC_TC_PRESETS=[
 const RC_META_START="%%ROOKIE_CHESS_DATA_START%%";
 const RC_META_END="%%ROOKIE_CHESS_DATA_END%%";
 const RC_META_SIG="ROOKIE_CHESS_TIMING";
-const RC_META_VER=1;
+const RC_META_VER=2;
+const RC_STD_FEN="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const RC_TIMING_MISMATCH_MSG="Timing data mismatch. This clock data belongs to a different game.";
 
 function fmtClockMs(ms){
   const v=Math.max(0,Math.floor(Number(ms)||0));
@@ -6992,15 +6994,24 @@ function resumeGameClock(){
 }
 function getPlayerClockLabel(side){
   const wn=colName(side);
-  if(S.replay&&S.replay.importedMeta&&S.replay.importedMeta.headers){
-    const h=S.replay.importedMeta.headers;
-    const n=side==="w"?h.White:h.Black;
-    if(n&&n!=="?")return n;
+  if(S.replay&&S.replay.importedMeta){
+    const impP=S.replay.importedMeta.players&&S.replay.importedMeta.players[side];
+    if(impP&&impP.name){
+      const dStr=impP.type==="bot"&&impP.diff&&impP.diff!=="coach"
+        ?` · ${impP.diff.charAt(0).toUpperCase()+impP.diff.slice(1)}`
+        :"";
+      return `${impP.name} (${wn}${dStr})`;
+    }
+    if(S.replay.importedMeta.headers){
+      const h=S.replay.importedMeta.headers;
+      const n=side==="w"?h.White:h.Black;
+      if(n&&n!=="?")return n;
+    }
   }
   if(S.mode==="bvb"){
     const diffId=side==="w"?S.bvbW:S.bvbB;
     const bm=BOT_MODES.find(b=>b.id===diffId)||BOT_MODES[0];
-    return `${wn} · ${botName(bm)}`;
+    return `Bot ${side==="w"?"1":"2"} (${wn} · ${botName(bm)})`;
   }
   if(S.mode==="bot"){
     if(side===S.col)return `${wn} (You)`;
@@ -7062,19 +7073,156 @@ function generateRookieGameId(){
   S.exportGid=`rc-${Date.now().toString(36)}-${rand}`;
   return S.exportGid;
 }
+function sha256Hex(ascii){
+  const str=unescape(encodeURIComponent(String(ascii||"")));
+  const rightRotate=(v,a)=>(v>>>a)|(v<<(32-a));
+  const mathPow=Math.pow,maxWord=mathPow(2,32);
+  let i,j,result="";
+  const words=[];
+  const bitLen=str.length*8;
+  let hash=[],k=[];
+  let primeCounter=0;
+  const isComposite={};
+  for(let candidate=2;primeCounter<64;candidate++){
+    if(!isComposite[candidate]){
+      for(i=0;i<313;i+=candidate)isComposite[i]=candidate;
+      hash[primeCounter]=(mathPow(candidate,0.5)*maxWord)|0;
+      k[primeCounter++]=(mathPow(candidate,1/3)*maxWord)|0;
+    }
+  }
+  let s=str+"\x80";
+  while((s.length%64)-56)s+="\x00";
+  for(i=0;i<s.length;i++){
+    j=s.charCodeAt(i);
+    words[i>>2]|=j<<(((3-i)%4)*8);
+  }
+  words[words.length]=(bitLen/maxWord)|0;
+  words[words.length]=bitLen;
+  for(j=0;j<words.length;){
+    const w=words.slice(j,j+=16);
+    const oldHash=hash.slice(0);
+    hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      const w15=w[i-15],w2=w[i-2];
+      const a=hash[0],e=hash[4];
+      const temp1=hash[7]
+        +(rightRotate(e,6)^rightRotate(e,11)^rightRotate(e,25))
+        +((e&hash[5])^((~e)&hash[6]))
+        +k[i]
+        +(w[i]=(i<16)?w[i]:(
+          w[i-16]
+          +(rightRotate(w15,7)^rightRotate(w15,18)^(w15>>>3))
+          +w[i-7]
+          +(rightRotate(w2,17)^rightRotate(w2,19)^(w2>>>10))
+        )|0);
+      const temp2=(rightRotate(a,2)^rightRotate(a,13)^rightRotate(a,22))
+        +((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash);
+      hash[4]=(hash[4]+temp1)|0;
+    }
+    for(i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0;
+  }
+  for(i=0;i<8;i++){
+    for(j=3;j+1;j--){
+      const b=(hash[i]>>(j*8))&255;
+      result+=(b<16?"0":"")+b.toString(16);
+    }
+  }
+  return result;
+}
+function normalizeFenForFingerprint(fen){
+  const f=String(fen||"").trim().replace(/\s+/g," ");
+  return f||RC_STD_FEN;
+}
+function canonicalMoveKey(m){
+  if(!m)return "";
+  const from=String(m.from||"").toLowerCase();
+  const to=String(m.to||"").toLowerCase();
+  const promo=String(m.promotion||"").toLowerCase();
+  return from+to+promo;
+}
+function canonicalizeGameForFingerprint(startFen,moves){
+  const normFen=normalizeFenForFingerprint(startFen);
+  const seq=(Array.isArray(moves)?moves:[]).map(m=>`${m.color==="b"?"b":"w"}:${canonicalMoveKey(m)}`).join(" ");
+  return `${normFen}|${seq}`;
+}
+function computeGameFingerprint(startFen,moves){
+  return sha256Hex(canonicalizeGameForFingerprint(startFen,moves));
+}
+function diffLabelCap(diffId){
+  const d=String(diffId||"").trim();
+  if(!d)return "";
+  const bm=typeof BOT_MODES!=="undefined"?BOT_MODES.find(b=>b.id===d):null;
+  if(bm)return botName(bm);
+  return d.charAt(0).toUpperCase()+d.slice(1);
+}
+function buildPlayersMetaForMode(mode){
+  const m=mode||S.mode||"basic";
+  if(m==="bvb"){
+    return {
+      w:{type:"bot",name:"Bot 1",diff:String(S.bvbW||"easy")},
+      b:{type:"bot",name:"Bot 2",diff:String(S.bvbB||"easy")}
+    };
+  }
+  if(m==="bot"){
+    const hName=P.name||t("defaultPlayerName")||"Player";
+    const bDiff=String(P.diff||"easy");
+    return S.col==="b"
+      ?{w:{type:"bot",name:"Bot",diff:bDiff},b:{type:"human",name:hName,diff:""}}
+      :{w:{type:"human",name:hName,diff:""},b:{type:"bot",name:"Bot",diff:bDiff}};
+  }
+  if(m==="coach"){
+    const hName=P.name||t("defaultPlayerName")||"Player";
+    return S.col==="b"
+      ?{w:{type:"bot",name:"Coach Gemini",diff:"coach"},b:{type:"human",name:hName,diff:""}}
+      :{w:{type:"human",name:hName,diff:""},b:{type:"bot",name:"Coach Gemini",diff:"coach"}};
+  }
+  return {
+    w:{type:"human",name:P.name||"Player",diff:""},
+    b:{type:"human",name:"Player",diff:""}
+  };
+}
+function sanitizePlayersMeta(obj){
+  if(!obj||typeof obj!=="object")return null;
+  const cleanSide=s=>{
+    if(!s||typeof s!=="object")return null;
+    const type=s.type==="bot"?"bot":"human";
+    const name=String(s.name||"").trim();
+    const diff=String(s.diff||"").trim();
+    return name?{type,name,diff}:null;
+  };
+  const w=cleanSide(obj.w),b=cleanSide(obj.b);
+  return (w&&b)?{w,b}:null;
+}
 function getCurrentTimingPayload(){
   if(S.replay&&S.replay.timing&&S.replay.timing.m&&S.replay.timing.m.length){
     return S.replay.timing;
   }
-  if(!S.clk||!S.clk.enabled||!S.moveTimings.length)return null;
-  const mvArr=S.moveTimings.filter(Boolean).map(mt=>[mt.color,Math.max(0,Math.round(mt.remMs)),Math.max(0,Math.round(mt.thinkMs))]);
+  if(!S.clk||!S.clk.enabled||!S.moveTimings.length||!S.g)return null;
+  const hist=S.g.history({verbose:true});
+  if(!hist||!hist.length)return null;
+  const mvArr=[];
+  for(let i=0;i<hist.length;i++){
+    const mt=S.moveTimings[i];
+    const mv=hist[i];
+    if(!mt||!mv||mt.color!==mv.color)return null;
+    const mk=canonicalMoveKey(mv);
+    if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(mk))return null;
+    mvArr.push([mv.color,Math.max(0,Math.round(mt.remMs)),Math.max(0,Math.round(mt.thinkMs)),mk]);
+  }
   if(!mvArr.length)return null;
+  const startFen=normalizeFenForFingerprint(S.g.isSandbox?"":RC_STD_FEN);
+  const fp=computeGameFingerprint(startFen,hist);
   return {
     sig:RC_META_SIG,
     v:RC_META_VER,
     gid:generateRookieGameId(),
+    mode:S.mode||"basic",
+    players:buildPlayersMetaForMode(S.mode),
     tc:S.tcLabel||`${Math.round(S.tcMs/60000)} min`,
     init:{w:Math.max(0,Math.round(S.tcMs)),b:Math.max(0,Math.round(S.tcMs))},
+    startFen,
+    fp,
     m:mvArr
   };
 }
@@ -7090,7 +7238,6 @@ function extractRookieMeta(rawText){
     return {pgnText:src,timing:null,status:"none"};
   }
   if(sIdx===-1||eIdx===-1||eIdx<=sIdx){
-    // Strip broken marker safely without crashing
     const cleaned=src.replace(RC_META_START,"").replace(RC_META_END,"").trim();
     return {pgnText:cleaned,timing:null,status:"invalid"};
   }
@@ -7100,24 +7247,84 @@ function extractRookieMeta(rawText){
   const body=src.slice(sIdx+RC_META_START.length,eIdx).trim();
   try{
     const obj=JSON.parse(body);
-    if(!obj||obj.sig!==RC_META_SIG||obj.v!==RC_META_VER||typeof obj.gid!=="string"||!obj.gid.trim())return {pgnText,timing:null,status:"invalid"};
-    if(!obj.init||typeof obj.init.w!=="number"||typeof obj.init.b!=="number"||!isFinite(obj.init.w)||!isFinite(obj.init.b)||obj.init.w<0||obj.init.b<0)return {pgnText,timing:null,status:"invalid"};
-    if(!Array.isArray(obj.m))return {pgnText,timing:null,status:"invalid"};
+    if(!obj||obj.sig!==RC_META_SIG||obj.v!==RC_META_VER||typeof obj.gid!=="string"||!obj.gid.trim()){
+      return {pgnText,timing:null,status:"invalid"};
+    }
+    if(typeof obj.fp!=="string"||!/^[0-9a-f]{64}$/i.test(obj.fp.trim())){
+      return {pgnText,timing:null,status:"invalid"};
+    }
+    if(!obj.init||typeof obj.init.w!=="number"||typeof obj.init.b!=="number"||!isFinite(obj.init.w)||!isFinite(obj.init.b)||obj.init.w<0||obj.init.b<0){
+      return {pgnText,timing:null,status:"invalid"};
+    }
+    if(!Array.isArray(obj.m)||!obj.m.length){
+      return {pgnText,timing:null,status:"invalid"};
+    }
     const cleanM=[];
     for(const item of obj.m){
-      if(!Array.isArray(item)||item.length<3)return {pgnText,timing:null,status:"invalid"};
-      const[sd,rem,thk]=item;
-      if((sd!=="w"&&sd!=="b")||typeof rem!=="number"||typeof thk!=="number"||!isFinite(rem)||!isFinite(thk)||rem<0||thk<0)return {pgnText,timing:null,status:"invalid"};
-      cleanM.push([sd,Math.round(rem),Math.round(thk)]);
+      if(!Array.isArray(item)||item.length<4)return {pgnText,timing:null,status:"invalid"};
+      const[sd,rem,thk,mk]=item;
+      if((sd!=="w"&&sd!=="b")||typeof rem!=="number"||typeof thk!=="number"||!isFinite(rem)||!isFinite(thk)||rem<0||thk<0){
+        return {pgnText,timing:null,status:"invalid"};
+      }
+      if(typeof mk!=="string"||!/^[a-h][1-8][a-h][1-8][qrbn]?$/i.test(mk)){
+        return {pgnText,timing:null,status:"invalid"};
+      }
+      cleanM.push([sd,Math.round(rem),Math.round(thk),mk.toLowerCase()]);
     }
+    const validModes=["basic","bot","bvb","coach","sandbox"];
+    const mode=validModes.includes(obj.mode)?obj.mode:"";
+    const players=sanitizePlayersMeta(obj.players);
     return {
       pgnText,
-      timing:{sig:RC_META_SIG,v:RC_META_VER,gid:obj.gid,tc:String(obj.tc||"Custom"),init:{w:Math.round(obj.init.w),b:Math.round(obj.init.b)},m:cleanM},
+      timing:{
+        sig:RC_META_SIG,
+        v:RC_META_VER,
+        gid:obj.gid.trim(),
+        mode,
+        players,
+        tc:String(obj.tc||"Custom"),
+        init:{w:Math.round(obj.init.w),b:Math.round(obj.init.b)},
+        startFen:normalizeFenForFingerprint(obj.startFen),
+        fp:obj.fp.trim().toLowerCase(),
+        m:cleanM
+      },
       status:"valid"
     };
   }catch(e){
     return {pgnText,timing:null,status:"invalid"};
   }
+}
+function validateTimingAgainstGame(timing,parsedGame){
+  if(!timing||!parsedGame||!Array.isArray(parsedGame.moves)||!parsedGame.moves.length){
+    return {ok:false,reason:"invalid"};
+  }
+  if(timing.sig!==RC_META_SIG||timing.v!==RC_META_VER){
+    return {ok:false,reason:"invalid"};
+  }
+  const gameStartFen=normalizeFenForFingerprint(parsedGame.startFen);
+  const metaStartFen=normalizeFenForFingerprint(timing.startFen);
+  if(gameStartFen!==metaStartFen){
+    return {ok:false,reason:"mismatch"};
+  }
+  const expectedFp=computeGameFingerprint(gameStartFen,parsedGame.moves);
+  if(!timing.fp||timing.fp.toLowerCase()!==expectedFp){
+    return {ok:false,reason:"mismatch"};
+  }
+  if(!Array.isArray(timing.m)||timing.m.length!==parsedGame.moves.length){
+    return {ok:false,reason:"mismatch"};
+  }
+  for(let i=0;i<parsedGame.moves.length;i++){
+    const rec=timing.m[i];
+    const mv=parsedGame.moves[i];
+    if(!Array.isArray(rec)||rec.length<4)return {ok:false,reason:"mismatch"};
+    const[sd,rem,thk,mk]=rec;
+    if(sd!==mv.color)return {ok:false,reason:"mismatch"};
+    if(mk!==canonicalMoveKey(mv))return {ok:false,reason:"mismatch"};
+    if(typeof rem!=="number"||typeof thk!=="number"||!isFinite(rem)||!isFinite(thk)||rem<0||thk<0){
+      return {ok:false,reason:"invalid"};
+    }
+  }
+  return {ok:true,reason:"ok"};
 }
 
 /* ---------- Bot vs Bot Mode ---------- */
@@ -7184,10 +7391,17 @@ function renderRpModeModal(){
   if(!S.rpModePickOpen||!S.pendingReplay)return;
   const tm=S.pendingReplay.opts&&S.pendingReplay.opts.timing;
   const hasTiming=!!(tm&&Array.isArray(tm.m)&&tm.m.length>0);
-  const badMeta=S.pendingReplay.opts&&S.pendingReplay.opts.metaStatus==="invalid";
+  const metaStatus=S.pendingReplay.opts&&S.pendingReplay.opts.metaStatus;
+  const isMismatch=metaStatus==="mismatch";
+  const badMeta=metaStatus==="invalid";
+  const statusDesc=hasTiming
+    ?`Timing data detected (${escHtmlSafe(tm.tc||"Timed")}). Select how you want to play back this game.`
+    :(isMismatch
+      ?RC_TIMING_MISMATCH_MSG
+      :(badMeta?"Timing metadata was invalid or corrupted. Playing in Quick Replay mode only.":"This game does not contain recorded timing data."));
   card.innerHTML=
     `<div class="sb-hdr"><h3>Choose Replay Mode</h3><button type="button" data-a="close-rp-mode" class="icon-btn" aria-label="${t("cancel")}">${IC.close}</button></div>`+
-    `<div class="mu" style="text-align:left;font-size:12px;line-height:1.4;margin-top:-2px">${hasTiming?`Timing data detected (${escHtmlSafe(tm.tc||"Timed")}). Select how you want to play back this game.`:(badMeta?"Timing metadata was invalid or corrupted. Playing in Quick Replay mode only.":"This game does not contain recorded timing data.")}</div>`+
+    `<div class="mu" style="text-align:left;font-size:12px;line-height:1.4;margin-top:-2px${isMismatch?";color:#f87171;font-weight:700":""}">${escHtmlSafe(statusDesc)}</div>`+
     `<div class="rp-mode-choices">`+
       `<button type="button" data-a="rp-pick-mode" data-mode="quick" class="rp-mode-card on">`+
         `<div class="rp-mode-card-hdr"><strong>Quick Replay</strong><span class="rp-mode-card-tag">Default</span></div>`+
@@ -7195,7 +7409,7 @@ function renderRpModeModal(){
       `</button>`+
       `<button type="button" data-a="rp-pick-mode" data-mode="realtime" class="rp-mode-card" ${hasTiming?"":"disabled"}>`+
         `<div class="rp-mode-card-hdr"><strong>Real-Time Replay</strong>${hasTiming?`<span class="rp-mode-card-tag">Clock</span>`:""}</div>`+
-        `<span class="rp-mode-desc">${hasTiming?"Reproduces original thinking times and displays live chess clocks.":"Unavailable — no valid timing metadata found."}</span>`+
+        `<span class="rp-mode-desc">${hasTiming?"Reproduces original thinking times and displays live chess clocks.":(isMismatch?"Disabled — timing metadata belongs to a different game.":"Unavailable — no valid timing metadata found.")}</span>`+
       `</button>`+
     `</div>`+
     `<button type="button" data-a="close-rp-mode" style="width:100%;min-height:40px">${t("cancel")}</button>`;
@@ -8166,6 +8380,22 @@ function importPgnIntoReplay(rawText,fileName){
     renderUIOnly();
     return false;
   }
+  let finalTiming=null;
+  let metaStatus=extracted.status;
+  let importedMode="";
+  let importedPlayers=null;
+  if(extracted.status==="valid"&&extracted.timing){
+    const chk=validateTimingAgainstGame(extracted.timing,parsed);
+    if(chk.ok){
+      finalTiming=extracted.timing;
+      metaStatus="valid";
+      importedMode=extracted.timing.mode||"";
+      importedPlayers=extracted.timing.players||null;
+    }else{
+      finalTiming=null;
+      metaStatus=chk.reason==="mismatch"?"mismatch":"invalid";
+    }
+  }
   S.importErr="";
   S.importModalOpen=false;
   // Preserve original live game state even if already viewing another imported replay
@@ -8179,17 +8409,23 @@ function importPgnIntoReplay(rawText,fileName){
     result:parsed.result,
     finalStatus:parsed.finalStatus,
     fileName:fileName||"",
-    metaStatus:extracted.status
+    metaStatus,
+    mode:importedMode,
+    players:importedPlayers
   };
   openReplayModePicker(parsed.moves,{
     orig:preservedOrig,
     startFen:parsed.startFen,
     importedMeta:meta,
-    timing:extracted.timing,
-    metaStatus:extracted.status
+    timing:finalTiming,
+    metaStatus
   });
-  const fmtLbl=parsed.format==="modern"?t("pgnModernTitle"):t("pgnClassicTitle");
-  showToast(t("importSuccess",{n:parsed.moves.length,fmt:fmtLbl}));
+  if(metaStatus==="mismatch"){
+    showToast(RC_TIMING_MISMATCH_MSG);
+  }else{
+    const fmtLbl=parsed.format==="modern"?t("pgnModernTitle"):t("pgnClassicTitle");
+    showToast(t("importSuccess",{n:parsed.moves.length,fmt:fmtLbl}));
+  }
   return true;
 }
 function formatUciToReadable(fen,uci){
@@ -9822,7 +10058,19 @@ function detectImportFormatHtml(raw){
     else if(fmt==="classic")out+=`<div class="imp-fmt">${t("importDetectedClassic")}</div>`;
   }
   if(ext.status==="valid"&&ext.timing){
-    out+=`<div class="rc-meta-badge">Rookie Clock Data detected (${escHtmlSafe(ext.timing.tc)} · ${ext.timing.m.length} moves)</div>`;
+    const parsed=parseImportedPgn(ext.pgnText);
+    if(parsed.ok){
+      const chk=validateTimingAgainstGame(ext.timing,parsed);
+      if(chk.ok){
+        out+=`<div class="rc-meta-badge">Rookie Clock Data detected (${escHtmlSafe(ext.timing.tc)} · ${ext.timing.m.length} moves)</div>`;
+      }else if(chk.reason==="mismatch"){
+        out+=`<div class="rc-meta-badge warn">${escHtmlSafe(RC_TIMING_MISMATCH_MSG)}</div>`;
+      }else{
+        out+=`<div class="rc-meta-badge warn">Corrupted timing metadata ignored — Quick Replay available</div>`;
+      }
+    }else{
+      out+=`<div class="rc-meta-badge">Rookie Clock Data found (${escHtmlSafe(ext.timing.tc)} · ${ext.timing.m.length} moves)</div>`;
+    }
   }else if(ext.status==="invalid"){
     out+=`<div class="rc-meta-badge warn">Corrupted timing metadata ignored — Quick Replay available</div>`;
   }
@@ -9957,28 +10205,144 @@ function pgnDateStr(ts){
   return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
 }
 function histModeLabel(m){
+  if(m==="bvb")return "Bot vs Bot";
   if(m==="bot")return t("playBot");
   if(m==="coach")return t("coachGemini");
   if(m==="sandbox")return t("sandboxMode");
-  return t("play2p");
+  if(m==="basic")return t("play2p");
+  return "Unknown Mode";
+}
+function resolveHistoryMatchMeta(rec){
+  const r=rec||{};
+  const validModes=["bvb","bot","basic","coach","sandbox"];
+  let mode=validModes.includes(r.mode)?r.mode:"";
+  // Safe inference only for older records missing explicit mode metadata
+  if(!mode){
+    if(r.whiteType==="bot"&&r.blackType==="bot")mode="bvb";
+    else if(r.whiteType==="bot"||r.blackType==="bot"){
+      mode=(r.whiteName==="Coach Gemini"||r.blackName==="Coach Gemini")?"coach":"bot";
+    }else if(r.diff){
+      mode="bot";
+    }else if(typeof r.opponentName==="string"&&r.opponentName.trim()){
+      const opp=r.opponentName.trim();
+      if(/^Coach Gemini$/i.test(opp))mode="coach";
+      else if(/^Bot\b/i.test(opp))mode="bot";
+    }
+  }
+  const hasExplicitMode=!!mode;
+  const effMode=mode||"unknown";
+  const fmtDiff=d=>d&&d!=="coach"?diffLabelCap(d):"";
+
+  let wType=r.whiteType||(effMode==="bvb"?"bot":(effMode==="bot"||effMode==="coach"?(r.playerColor==="b"?"bot":"human"):"human"));
+  let bType=r.blackType||(effMode==="bvb"?"bot":(effMode==="bot"||effMode==="coach"?(r.playerColor==="b"?"human":"bot"):"human"));
+  let wDiff=r.whiteDiff||(effMode==="bvb"?r.bvbW:(wType==="bot"?r.diff:""));
+  let bDiff=r.blackDiff||(effMode==="bvb"?r.bvbB:(bType==="bot"?r.diff:""));
+  let wName=r.whiteName||"";
+  let bName=r.blackName||"";
+
+  if(effMode==="bvb"){
+    if(!wName)wName="Bot 1";
+    if(!bName)bName="Bot 2";
+  }else if(effMode==="bot"){
+    if(wType==="bot"){
+      if(!wName)wName="Bot";
+      if(!bName)bName=r.playerName||"Player";
+    }else{
+      if(!wName)wName=r.playerName||"Player";
+      if(!bName)bName="Bot";
+    }
+  }else if(effMode==="coach"){
+    if(wType==="bot"){
+      if(!wName)wName="Coach Gemini";
+      if(!bName)bName=r.playerName||"Player";
+    }else{
+      if(!wName)wName=r.playerName||"Player";
+      if(!bName)bName="Coach Gemini";
+    }
+  }else if(effMode==="basic"){
+    if(!wName)wName=r.playerName||"Player";
+    if(!bName)bName="Player";
+  }else{
+    if(!wName)wName=r.playerColor==="w"?(r.playerName||"Player"):(r.opponentName||"Unknown");
+    if(!bName)bName=r.playerColor==="b"?(r.playerName||"Player"):(r.opponentName||"Unknown");
+  }
+
+  const sideTag=(name,sideLbl,type,diff)=>{
+    const dStr=type==="bot"?fmtDiff(diff):"";
+    return `${name} (${sideLbl}${dStr?` · ${dStr}`:""})`;
+  };
+  const wLabel=sideTag(wName,colName("w"),wType,wDiff);
+  const bLabel=sideTag(bName,colName("b"),bType,bDiff);
+  const matchup=effMode==="unknown"
+    ?`${wName} vs ${bName}`
+    :`${wLabel} vs ${bLabel}`;
+  const title=effMode==="bvb"
+    ?`Bot 1${fmtDiff(wDiff)?` (${fmtDiff(wDiff)})`:""} vs Bot 2${fmtDiff(bDiff)?` (${fmtDiff(bDiff)})`:""}`
+    :(effMode==="unknown"
+      ?"Unknown Mode"
+      :(effMode==="basic"
+        ?`${wName} vs ${bName}`
+        :(r.opponentName||matchup)));
+
+  const isSideOutcome=effMode==="basic"||effMode==="bvb"||effMode==="sandbox"||effMode==="unknown";
+  const resLbl=isSideOutcome
+    ?(r.pgnResult==="1-0"?t("ghWhiteWon"):(r.pgnResult==="0-1"?t("ghBlackWon"):t("ghDraw")))
+    :(r.result==="win"?t("ghWin"):(r.result==="loss"?t("ghLoss"):t("ghDraw")));
+  const badgeCls=r.result==="win"?"win":(r.result==="loss"?"loss":"draw");
+  const modeLabel=hasExplicitMode?histModeLabel(effMode):"Unknown Mode";
+  const pgnWhite=wType==="bot"&&fmtDiff(wDiff)?`${wName} (${fmtDiff(wDiff)})`:wName;
+  const pgnBlack=bType==="bot"&&fmtDiff(bDiff)?`${bName} (${fmtDiff(bDiff)})`:bName;
+  const players={
+    w:{type:wType,name:wName,diff:String(wDiff||"")},
+    b:{type:bType,name:bName,diff:String(bDiff||"")}
+  };
+  return {mode:effMode,modeLabel,title,matchup,wName,bName,wType,bType,wDiff,bDiff,pgnWhite,pgnBlack,players,resLbl,badgeCls};
+}
+function buildTimingPayloadFromHistoryRec(rec){
+  if(!rec||!rec.tcMs||rec.tcMs<=0||!Array.isArray(rec.moveTimings)||!Array.isArray(rec.moves)||!rec.moves.length)return null;
+  if(rec.moveTimings.length!==rec.moves.length)return null;
+  const mvArr=[];
+  for(let i=0;i<rec.moves.length;i++){
+    const mt=rec.moveTimings[i];
+    const mv=rec.moves[i];
+    if(!mt||!mv||mt.color!==mv.color)return null;
+    const mk=canonicalMoveKey(mv);
+    if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(mk))return null;
+    mvArr.push([mv.color,Math.max(0,Math.round(mt.remMs)),Math.max(0,Math.round(mt.thinkMs)),mk]);
+  }
+  const hm=resolveHistoryMatchMeta(rec);
+  const startFen=normalizeFenForFingerprint(rec.startFen||RC_STD_FEN);
+  const fp=computeGameFingerprint(startFen,rec.moves);
+  return {
+    sig:RC_META_SIG,
+    v:RC_META_VER,
+    gid:rec.gid||rec.id||`rc-${Date.now().toString(36)}`,
+    mode:hm.mode==="unknown"?"":hm.mode,
+    players:hm.players,
+    tc:rec.tcLabel||`${Math.round(rec.tcMs/60000)} min`,
+    init:{w:Math.max(0,Math.round(rec.tcMs)),b:Math.max(0,Math.round(rec.tcMs))},
+    startFen,
+    fp,
+    m:mvArr
+  };
 }
 function buildMatchPgn(rec){
-  const ev=rec.mode==="bot"?`Rookie Chess (Bot ${rec.diff||"easy"})`:
-           rec.mode==="coach"?"Rookie Chess (Coach Gemini)":
-           rec.mode==="sandbox"?"Rookie Chess (Sandbox)":
-           "Rookie Chess (2-Player)";
-  const wName=rec.playerColor==="w"?(rec.playerName||"Player"):(rec.opponentName||"Opponent");
-  const bName=rec.playerColor==="b"?(rec.playerName||"Player"):(rec.opponentName||"Opponent");
+  const hm=resolveHistoryMatchMeta(rec);
+  const ev=hm.mode==="bvb"?`Rookie Chess (Bot vs Bot: ${diffLabelCap(hm.wDiff)||"Easy"} vs ${diffLabelCap(hm.bDiff)||"Easy"})`:
+           hm.mode==="bot"?`Rookie Chess (Bot ${rec.diff||"easy"})`:
+           hm.mode==="coach"?"Rookie Chess (Coach Gemini)":
+           hm.mode==="sandbox"?"Rookie Chess (Sandbox)":
+           hm.mode==="basic"?"Rookie Chess (2-Player)":
+           "Rookie Chess";
   const hdrs=[
     `[Event "${String(ev).replace(/"/g,"'")}"]`,
     `[Site "Rookie Chess"]`,
     `[Date "${pgnDateStr(rec.ts)}"]`,
-    `[White "${String(wName).replace(/"/g,"'")}"]`,
-    `[Black "${String(bName).replace(/"/g,"'")}"]`,
+    `[White "${String(hm.pgnWhite||"White").replace(/"/g,"'")}"]`,
+    `[Black "${String(hm.pgnBlack||"Black").replace(/"/g,"'")}"]`,
     `[Result "${rec.pgnResult||"*"}"]`
   ];
-  const stdFen="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-  if(rec.startFen&&rec.startFen!==stdFen){
+  if(rec.startFen&&normalizeFenForFingerprint(rec.startFen)!==RC_STD_FEN){
     hdrs.push(`[SetUp "1"]`);
     hdrs.push(`[FEN "${rec.startFen}"]`);
   }
@@ -9988,8 +10352,10 @@ function buildMatchPgn(rec){
     const b=rec.moves[i+1]?rec.moves[i+1].san||`${rec.moves[i+1].from}${rec.moves[i+1].to}`:"";
     parts.push(`${i/2+1}. ${w}${b?" "+b:""}`);
   }
-  const body=(parts.join(" ")+" "+(rec.pgnResult||"*")).trim();
-  return hdrs.join("\n")+"\n\n"+body;
+  let pgn=hdrs.join("\n")+"\n\n"+(parts.join(" ")+" "+(rec.pgnResult||"*")).trim();
+  const timingPayload=buildTimingPayloadFromHistoryRec(rec);
+  if(timingPayload)pgn+=encodeRookieMetaBlock(timingPayload);
+  return pgn;
 }
 function autoSaveCompletedMatch(key,vars,resCode){
   const g=S.g;
@@ -9997,29 +10363,35 @@ function autoSaveCompletedMatch(key,vars,resCode){
   const histMoves=g.history({verbose:true});
   if(!histMoves||!histMoves.length)return;
   const isSb=!!g.isSandbox;
-  const startFen=isSb?"":new Chess().fen();
+  const startFen=isSb?"":RC_STD_FEN;
   const finalFen=g.fen();
+  const isBvb=S.mode==="bvb";
   let pgnResult="*",result="draw";
   if(key==="overMate"||key==="overKingCap"||key==="overNoPieces"){
     const wn=(vars&&vars.wn)||"w";
     pgnResult=wn==="w"?"1-0":"0-1";
-    if(S.mode==="bot"||S.mode==="coach")result=wn===S.col?"win":"loss";
+    if(isBvb)result=wn==="w"?"white":"black";
+    else if(S.mode==="bot"||S.mode==="coach")result=wn===S.col?"win":"loss";
     else result=wn==="w"?"win":"loss";
   }else{
     pgnResult="1/2-1/2";
     result="draw";
   }
   const uciSeq=histMoves.map(m=>m.from+m.to+(m.promotion||"")).join(",");
-  const fp=`${S.mode}|${S.col}|${pgnResult}|${uciSeq}`;
+  const fp=`${S.mode}|${isBvb?`${S.bvbW}-${S.bvbB}`:S.col}|${pgnResult}|${uciSeq}`;
   if(S.matchSavedFp===fp)return;
   const list=loadGameHistory();
   if(list.some(x=>x.fp===fp)){S.matchSavedFp=fp;return}
   const now=Date.now();
   const startedAt=S.matchStartTs&&S.matchStartTs<=now?S.matchStartTs:now;
   const durationSec=Math.max(1,Math.round((now-startedAt)/1000));
-  const playerName=P.name||t("defaultPlayerName");
+  const players=buildPlayersMetaForMode(S.mode);
+  const wDiff=players.w.diff||"";
+  const bDiff=players.b.diff||"";
+  const playerName=isBvb?players.w.name:(P.name||t("defaultPlayerName"));
   const diffLabel=P.diff?P.diff.charAt(0).toUpperCase()+P.diff.slice(1):"Easy";
-  const opponentName=S.mode==="bot"?`Bot (${diffLabel})`:
+  const opponentName=isBvb?players.b.name:
+                     S.mode==="bot"?`Bot (${diffLabel})`:
                      S.mode==="coach"?"Coach Gemini":
                      S.mode==="sandbox"?t("sandboxMode"):
                      (S.col==="w"?colName("b"):colName("w"));
@@ -10027,16 +10399,33 @@ function autoSaveCompletedMatch(key,vars,resCode){
     from:m.from,to:m.to,promotion:m.promotion||"",san:m.san||`${m.from}${m.to}`,
     piece:m.piece,color:m.color,captured:m.captured||""
   }));
+  const clkOn=!!(S.clk&&S.clk.enabled&&S.tcMs>0);
+  const savedTimings=clkOn&&S.moveTimings.length===moves.length
+    ?S.moveTimings.map((mt,i)=>mt&&mt.color===moves[i].color?{ply:i+1,color:mt.color,remMs:Math.max(0,Math.round(mt.remMs)),thinkMs:Math.max(0,Math.round(mt.thinkMs))}:null)
+    :null;
+  const hasCompleteTimings=!!(savedTimings&&savedTimings.every(Boolean));
   const rec={
     id:"mh_"+now+"_"+Math.random().toString(36).slice(2,6),
+    gid:clkOn?generateRookieGameId():"",
     fp,ts:now,startedAt,durationSec,
     mode:S.mode,
     basicP2:S.basicP2||"face",
     diff:S.mode==="bot"?P.diff:"",
-    playerColor:S.mode==="basic"||S.mode==="sandbox"?"w":S.col,
+    bvbW:isBvb?S.bvbW:"",
+    bvbB:isBvb?S.bvbB:"",
+    whiteType:players.w.type,
+    blackType:players.b.type,
+    whiteName:players.w.name,
+    blackName:players.b.name,
+    whiteDiff:wDiff,
+    blackDiff:bDiff,
+    playerColor:isBvb||S.mode==="basic"||S.mode==="sandbox"?"w":S.col,
     playerName,opponentName,
     result,pgnResult,reason:key,
     startFen,finalFen,
+    tcMs:clkOn?Math.max(0,Math.round(S.tcMs)):0,
+    tcLabel:clkOn?(S.tcLabel||`${Math.round(S.tcMs/60000)} min`):"Infinite",
+    moveTimings:hasCompleteTimings?savedTimings:null,
     moves,
     totalMoves:Math.ceil(moves.length/2),
     plies:moves.length,
@@ -10063,7 +10452,7 @@ function computeHistoryStats(list){
       }
     }else if(m.result==="loss"){
       losses++;curStreak=0;
-    }else{
+    }else if(m.result==="draw"){
       draws++;curStreak=0;
     }
     if(!longestMatch||m.totalMoves>longestMatch.totalMoves||(m.totalMoves===longestMatch.totalMoves&&m.durationSec>longestMatch.durationSec)){
@@ -10072,7 +10461,7 @@ function computeHistoryStats(list){
   }
   return{
     total,wins,losses,draws,
-    winRate:total?Math.round(wins/total*100):0,
+    winRate:(wins+losses+draws)?Math.round(wins/(wins+losses+draws)*100):0,
     bestStreak,fastestWin,longestMatch
   };
 }
@@ -10081,20 +10470,36 @@ function filterGameHistory(list){
   const now=Date.now();
   const startOfToday=new Date();startOfToday.setHours(0,0,0,0);
   return list.filter(m=>{
+    const hm=resolveHistoryMatchMeta(m);
     if(S.histFilterRes==="fav"&&!m.fav)return false;
     if(S.histFilterRes==="win"&&m.result!=="win")return false;
     if(S.histFilterRes==="loss"&&m.result!=="loss")return false;
     if(S.histFilterRes==="draw"&&m.result!=="draw")return false;
-    if(S.histFilterMode!=="all"&&m.mode!==S.histFilterMode)return false;
+    if(S.histFilterMode!=="all"&&hm.mode!==S.histFilterMode)return false;
     if(S.histFilterDate==="today"&&m.ts<startOfToday.getTime())return false;
     if(S.histFilterDate==="7d"&&m.ts<now-7*86400000)return false;
     if(S.histFilterDate==="30d"&&m.ts<now-30*86400000)return false;
     if(q){
-      const hay=`${m.opponentName||""} ${m.playerName||""} ${m.mode||""} ${m.diff||""} ${formatHistDate(m.ts)}`.toLowerCase();
+      const hay=`${hm.title} ${hm.matchup} ${hm.modeLabel} ${hm.wName} ${hm.bName} ${hm.wDiff} ${hm.bDiff} ${m.opponentName||""} ${m.playerName||""} ${m.mode||""} ${m.diff||""} ${formatHistDate(m.ts)}`.toLowerCase();
       if(!hay.includes(q))return false;
     }
     return true;
   });
+}
+function renderHistItemHtml(m){
+  const hm=resolveHistoryMatchMeta(m);
+  const subMid=hm.mode==="bvb"
+    ?`${hm.modeLabel} · ${t("ghMoves",{n:m.totalMoves})} · ${formatHistDuration(m.durationSec)}`
+    :`${hm.modeLabel} · ${colName(m.playerColor||"w")} · ${t("ghMoves",{n:m.totalMoves})} · ${formatHistDuration(m.durationSec)}`;
+  return `<div class="hist-item" data-a="hist-open" data-id="${m.id}" role="button" tabindex="0">`+
+    `<span class="hist-res-badge ${hm.badgeCls}">${hm.resLbl}</span>`+
+    `<div class="hist-body">`+
+      `<div class="hist-title">${escHtmlSafe(hm.title)}</div>`+
+      `<div class="hist-sub">${escHtmlSafe(subMid)}</div>`+
+      `<div class="hist-sub">${formatHistDate(m.ts)}</div>`+
+    `</div>`+
+    `<button data-a="hist-fav" data-id="${m.id}" class="hist-fav ${m.fav?"on":""}" aria-label="Favorite">${m.fav?"★":"☆"}</button>`+
+  `</div>`;
 }
 function renderMiniBoardHtml(fen){
   let g;
@@ -10117,22 +10522,34 @@ function replaySavedMatch(rec){
   S.histSelectedId="";
   S.histConfirmDelId="";
   S.histConfirmClear=false;
-  buildReplaySession(rec.moves,{
+  const hm=resolveHistoryMatchMeta(rec);
+  const timingPayload=buildTimingPayloadFromHistoryRec(rec);
+  const replayOpts={
     orig:preservedOrig,
     startFen:rec.startFen||"",
+    timing:timingPayload,
+    metaStatus:timingPayload?"valid":"none",
     importedMeta:{
       format:"classic",
-      headers:{White:rec.playerColor==="w"?rec.playerName:rec.opponentName,Black:rec.playerColor==="b"?rec.playerName:rec.opponentName,Result:rec.pgnResult},
+      mode:hm.mode==="unknown"?"":hm.mode,
+      players:hm.players,
+      headers:{White:hm.pgnWhite,Black:hm.pgnBlack,Result:rec.pgnResult},
       result:rec.pgnResult||"*",
       finalStatus:rec.reason==="overMate"?"mate":(rec.result==="draw"?"draw":"ongoing"),
       fileName:""
     }
-  });
+  };
+  if(timingPayload){
+    openReplayModePicker(rec.moves,replayOpts);
+  }else{
+    buildReplaySession(rec.moves,replayOpts);
+  }
 }
 function exportSavedMatchPgn(rec){
   if(!rec)return;
-  const pgn=rec.pgn||buildMatchPgn(rec);
-  const safeName=`rookie_${rec.mode}_${pgnDateStr(rec.ts).replace(/\./g,"-")}.pgn`;
+  const pgn=buildMatchPgn(rec);
+  const hm=resolveHistoryMatchMeta(rec);
+  const safeName=`rookie_${hm.mode}_${pgnDateStr(rec.ts).replace(/\./g,"-")}.pgn`;
   try{
     const blob=new Blob([pgn],{type:"application/x-chess-pgn;charset=utf-8"});
     const url=URL.createObjectURL(blob);
@@ -10153,9 +10570,7 @@ function renderGameHistoryModal(){
   const selRec=S.histSelectedId?all.find(x=>x.id===S.histSelectedId):null;
 
   if(selRec){
-    const resLbl=selRec.mode==="basic"
-      ?(selRec.pgnResult==="1-0"?t("ghWhiteWon"):(selRec.pgnResult==="0-1"?t("ghBlackWon"):t("ghDraw")))
-      :(selRec.result==="win"?t("ghWin"):(selRec.result==="loss"?t("ghLoss"):t("ghDraw")));
+    const hm=resolveHistoryMatchMeta(selRec);
     let movesHtml="";
     for(let i=0;i<selRec.moves.length;i+=2){
       const w=selRec.moves[i]?escHtmlSafe(selRec.moves[i].san||""):"";
@@ -10166,16 +10581,16 @@ function renderGameHistoryModal(){
       ?`<div class="hist-confirm"><span>${t("ghConfirmDel")}</span><div class="hist-confirm-btns"><button data-a="hist-del-ok" data-id="${selRec.id}" class="pri" style="background:#ef4444;color:#fff">${t("ghYesDelete")}</button><button data-a="hist-del-cancel">${t("cancel")}</button></div></div>`
       :"";
     card.innerHTML=
-      `<div class="sb-hdr"><h3>${escHtmlSafe(selRec.opponentName||histModeLabel(selRec.mode))}</h3><button data-a="close-hist" class="icon-btn" aria-label="${t("ghClose")}">${IC.close}</button></div>`+
+      `<div class="sb-hdr"><h3>${escHtmlSafe(hm.title)}</h3><button data-a="close-hist" class="icon-btn" aria-label="${t("ghClose")}">${IC.close}</button></div>`+
       `<div class="hist-scroll">`+
         `<div class="hist-det-meta">`+
           `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">`+
-            `<span class="hist-res-badge ${selRec.result}">${resLbl}</span>`+
+            `<span class="hist-res-badge ${hm.badgeCls}">${hm.resLbl}</span>`+
             `<button data-a="hist-fav" data-id="${selRec.id}" class="hist-fav ${selRec.fav?"on":""}" aria-label="Favorite">${selRec.fav?"★":"☆"}</button>`+
           `</div>`+
-          `<div><b>${escHtmlSafe(selRec.playerName||"Player")}</b> (${colName(selRec.playerColor||"w")}) vs <b>${escHtmlSafe(selRec.opponentName||"Opponent")}</b></div>`+
-          `<div class="hist-sub">${histModeLabel(selRec.mode)} · ${formatHistDate(selRec.ts)}</div>`+
-          `<div class="hist-sub">${t("ghMoves",{n:selRec.totalMoves})} · ${formatHistDuration(selRec.durationSec)} · ${escHtmlSafe(selRec.pgnResult||"*")}</div>`+
+          `<div><b>${escHtmlSafe(hm.matchup)}</b></div>`+
+          `<div class="hist-sub">${escHtmlSafe(hm.modeLabel)} · ${formatHistDate(selRec.ts)}</div>`+
+          `<div class="hist-sub">${t("ghMoves",{n:selRec.totalMoves})} · ${formatHistDuration(selRec.durationSec)} · ${escHtmlSafe(selRec.pgnResult||"*")}${selRec.tcLabel&&selRec.tcMs>0?` · ${escHtmlSafe(selRec.tcLabel)}`:""}</div>`+
         `</div>`+
         `<div class="hist-boards">`+
           `<div class="hist-bd-wrap"><div class="hist-bd-lbl">${t("ghStartPos")}</div>${renderMiniBoardHtml(selRec.startFen)}</div>`+
@@ -10204,20 +10619,7 @@ function renderGameHistoryModal(){
   ].map(([v,lbl])=>`<button data-a="hist-fres" data-v="${v}" class="hist-chip ${S.histFilterRes===v?"on":""}">${lbl}</button>`).join("");
 
   const listHtml=filtered.length
-    ?`<div class="hist-list">${filtered.map(m=>{
-      const resLbl=m.mode==="basic"
-        ?(m.pgnResult==="1-0"?t("ghWhiteWon"):(m.pgnResult==="0-1"?t("ghBlackWon"):t("ghDraw")))
-        :(m.result==="win"?t("ghWin"):(m.result==="loss"?t("ghLoss"):t("ghDraw")));
-      return `<div class="hist-item" data-a="hist-open" data-id="${m.id}" role="button" tabindex="0">`+
-        `<span class="hist-res-badge ${m.result}">${resLbl}</span>`+
-        `<div class="hist-body">`+
-          `<div class="hist-title">${escHtmlSafe(m.opponentName||histModeLabel(m.mode))}</div>`+
-          `<div class="hist-sub">${histModeLabel(m.mode)} · ${colName(m.playerColor||"w")} · ${t("ghMoves",{n:m.totalMoves})} · ${formatHistDuration(m.durationSec)}</div>`+
-          `<div class="hist-sub">${formatHistDate(m.ts)}</div>`+
-        `</div>`+
-        `<button data-a="hist-fav" data-id="${m.id}" class="hist-fav ${m.fav?"on":""}" aria-label="Favorite">${m.fav?"★":"☆"}</button>`+
-      `</div>`;
-    }).join("")}</div>`
+    ?`<div class="hist-list">${filtered.map(renderHistItemHtml).join("")}</div>`
     :`<div class="hist-empty">${all.length?t("ghEmptyFilter"):t("ghEmpty")}</div>`;
 
   const confClear=S.histConfirmClear
@@ -10243,6 +10645,7 @@ function renderGameHistoryModal(){
         const modeOpts=[
           ["all",t("ghAllModes")],
           ["bot",t("playBot")],
+          ["bvb","Bot vs Bot"],
           ["basic",t("play2p")],
           ["coach",t("coachGemini")],
           ["sandbox",t("sandboxMode")]
@@ -11160,10 +11563,7 @@ document.addEventListener("input",e=>{
       const all=loadGameHistory();
       const filtered=filterGameHistory(all);
       slot.innerHTML=filtered.length
-        ?`<div class="hist-list">${filtered.map(m=>{
-          const resLbl=m.mode==="basic"?(m.pgnResult==="1-0"?t("ghWhiteWon"):(m.pgnResult==="0-1"?t("ghBlackWon"):t("ghDraw"))):(m.result==="win"?t("ghWin"):(m.result==="loss"?t("ghLoss"):t("ghDraw")));
-          return `<div class="hist-item" data-a="hist-open" data-id="${m.id}" role="button" tabindex="0"><span class="hist-res-badge ${m.result}">${resLbl}</span><div class="hist-body"><div class="hist-title">${escHtmlSafe(m.opponentName||histModeLabel(m.mode))}</div><div class="hist-sub">${histModeLabel(m.mode)} · ${colName(m.playerColor||"w")} · ${t("ghMoves",{n:m.totalMoves})} · ${formatHistDuration(m.durationSec)}</div><div class="hist-sub">${formatHistDate(m.ts)}</div></div><button data-a="hist-fav" data-id="${m.id}" class="hist-fav ${m.fav?"on":""}" aria-label="Favorite">${m.fav?"★":"☆"}</button></div>`;
-        }).join("")}</div>`
+        ?`<div class="hist-list">${filtered.map(renderHistItemHtml).join("")}</div>`
         :`<div class="hist-empty">${all.length?t("ghEmptyFilter"):t("ghEmpty")}</div>`;
     }
   }
