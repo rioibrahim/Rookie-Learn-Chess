@@ -2282,10 +2282,13 @@ code.pgn-preview{
 .hist-fav.on{color:#f59e0b;border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.12)}
 .hist-boards{
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;
+  align-items:start;
 }
 .hist-bd-wrap{
+  width:100%;
+  min-width:0;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -2300,11 +2303,13 @@ code.pgn-preview{
 }
 .hist-mini-bd{
   width:100%;
-  max-width:168px;
+  max-width:160px;
   aspect-ratio:1/1;
+  flex:0 0 auto;
+  box-sizing:border-box;
   display:grid;
-  grid-template-columns:repeat(8,1fr);
-  grid-template-rows:repeat(8,1fr);
+  grid-template-columns:repeat(8,minmax(0,1fr));
+  grid-template-rows:repeat(8,minmax(0,1fr));
   border-radius:7px;
   overflow:hidden;
   border:1.5px solid var(--bd);
@@ -2312,10 +2317,16 @@ code.pgn-preview{
 .hist-msq{
   display:grid;
   place-items:center;
+  min-width:0;
+  min-height:0;
+  width:100%;
+  height:100%;
+  aspect-ratio:1/1;
+  overflow:hidden;
 }
 .hist-msq.l{background:var(--lt)}
 .hist-msq.d{background:var(--dk)}
-.hist-msq svg{width:88%;height:88%;display:block}
+.hist-msq svg{width:86%;height:86%;max-width:100%;max-height:100%;display:block}
 .hist-moves{
   background:var(--pn2);
   border:1px solid var(--bd);
@@ -2859,15 +2870,37 @@ code.pgn-preview{
 .rp-mode-choices{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box}
 .rp-mode-card{
   display:flex;flex-direction:column;gap:3px;text-align:left;padding:11px 12px;border-radius:12px;
-  border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;
+  border:1.5px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer;
   width:100%;min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;
+  transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;
 }
-.rp-mode-card.on{border-color:var(--ac);background:rgba(129,182,76,.14)}
+.rp-mode-card.on{
+  border-color:#22c55e;
+  background:rgba(34,197,94,.16);
+  box-shadow:0 0 0 1px rgba(34,197,94,.35),0 0 16px rgba(34,197,94,.24);
+}
+.rp-mode-card.on strong{
+  color:#4ade80;
+  text-shadow:0 0 10px rgba(74,222,128,.7),0 0 20px rgba(34,197,94,.42);
+}
+:root[data-theme="light"] .rp-mode-card.on strong{
+  color:#15803d;
+  text-shadow:0 0 8px rgba(34,197,94,.45);
+}
+.rp-mode-card.on span.rp-mode-desc{
+  color:#bbf7d0;
+}
+:root[data-theme="light"] .rp-mode-card.on span.rp-mode-desc{
+  color:#166534;
+}
 .rp-mode-card:disabled{opacity:.5;cursor:not-allowed}
 .rp-mode-card-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
 .rp-mode-card strong{font-size:13.5px;font-weight:800;line-height:1.25}
 .rp-mode-card-tag{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:999px;background:var(--ac-soft);color:var(--ac);border:1px solid var(--ac-ring);flex:0 0 auto}
+.rp-mode-card.on .rp-mode-card-tag{background:rgba(34,197,94,.22);color:#4ade80;border-color:rgba(74,222,128,.6);text-shadow:0 0 8px rgba(74,222,128,.55)}
+:root[data-theme="light"] .rp-mode-card.on .rp-mode-card-tag{color:#15803d;border-color:rgba(22,163,74,.45);text-shadow:none}
 .rp-mode-card span.rp-mode-desc{font-size:12px;color:var(--mu);line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+.rp-mode-acts{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:2px}
 .pgn-clk-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
 .pgn-clk-opt{min-height:36px;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;border:1px solid var(--bd);background:var(--pn2);color:var(--tx);cursor:pointer}
 .pgn-clk-opt.on{border-color:var(--ac);background:rgba(129,182,76,.18)}
@@ -2944,12 +2977,25 @@ code.pgn-preview{
 }
 #play-view.replay-active #replay-panel{
   flex:1 1 0;
-  min-height:84px;
+  min-height:96px;
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;
+  padding-bottom:calc(36px + env(safe-area-inset-bottom,0px));
+  scroll-padding-bottom:36px;
+}
+#play-view.replay-active #replay-panel .rp-pills{
+  flex:0 0 auto;
+  padding:4px 0 10px;
+  margin-top:2px;
+}
+#play-view.replay-active #replay-panel .rp-pill{
+  min-height:32px!important;
+  padding:0 11px!important;
+  font-size:11px!important;
 }
 #play-view.replay-active #draw-bar{display:none!important}
+#pgn-bg{z-index:120}
 @media (max-width:420px){
   .rc-clock-digits{font-size:14.5px;padding:3px 6px}
   .rc-clock-name{font-size:11.5px}
@@ -7405,6 +7451,7 @@ function openReplayModePicker(moves,opts){
   const o=opts||{};
   if(!moves||!moves.length)return;
   S.pendingReplay={moves,opts:o};
+  S.rpModeChoice="quick";
   S.rpModePickOpen=true;
   renderUIOnly();
 }
@@ -7418,8 +7465,9 @@ function renderRpModeModal(){
   const metaStatus=S.pendingReplay.opts&&S.pendingReplay.opts.metaStatus;
   const isMismatch=metaStatus==="mismatch";
   const badMeta=metaStatus==="invalid";
+  const chosen=(S.rpModeChoice==="realtime"&&hasTiming)?"realtime":"quick";
   const statusDesc=hasTiming
-    ?`Timing data detected (${escHtmlSafe(tm.tc||"Timed")}). Select how you want to play back this game.`
+    ?`Timing data detected (${escHtmlSafe(tm.tc||"Timed")}). Select a replay mode, then press Start.`
     :(isMismatch
       ?RC_TIMING_MISMATCH_MSG
       :(badMeta?"Timing metadata was invalid or corrupted. Playing in Quick Replay mode only.":"This game does not contain recorded timing data."));
@@ -7427,16 +7475,19 @@ function renderRpModeModal(){
     `<div class="sb-hdr"><h3>Choose Replay Mode</h3><button type="button" data-a="close-rp-mode" class="icon-btn" aria-label="${t("cancel")}">${IC.close}</button></div>`+
     `<div class="mu" style="text-align:left;font-size:12px;line-height:1.4;margin-top:-2px${isMismatch?";color:#f87171;font-weight:700":""}">${escHtmlSafe(statusDesc)}</div>`+
     `<div class="rp-mode-choices">`+
-      `<button type="button" data-a="rp-pick-mode" data-mode="quick" class="rp-mode-card on">`+
-        `<div class="rp-mode-card-hdr"><strong>Quick Replay</strong><span class="rp-mode-card-tag">Default</span></div>`+
+      `<button type="button" data-a="rp-pick-mode" data-mode="quick" class="rp-mode-card${chosen==="quick"?" on":""}" aria-pressed="${chosen==="quick"?"true":"false"}">`+
+        `<div class="rp-mode-card-hdr"><strong>Quick Replay</strong><span class="rp-mode-card-tag">${chosen==="quick"?"Selected":"Default"}</span></div>`+
         `<span class="rp-mode-desc">Default instant playback with full move analysis.</span>`+
       `</button>`+
-      `<button type="button" data-a="rp-pick-mode" data-mode="realtime" class="rp-mode-card" ${hasTiming?"":"disabled"}>`+
-        `<div class="rp-mode-card-hdr"><strong>Real-Time Replay</strong>${hasTiming?`<span class="rp-mode-card-tag">Clock</span>`:""}</div>`+
+      `<button type="button" data-a="rp-pick-mode" data-mode="realtime" class="rp-mode-card${chosen==="realtime"?" on":""}" aria-pressed="${chosen==="realtime"?"true":"false"}" ${hasTiming?"":"disabled"}>`+
+        `<div class="rp-mode-card-hdr"><strong>Real-Time Replay</strong>${hasTiming?`<span class="rp-mode-card-tag">${chosen==="realtime"?"Selected":"Clock"}</span>`:""}</div>`+
         `<span class="rp-mode-desc">${hasTiming?"Reproduces original thinking times and displays live chess clocks.":(isMismatch?"Disabled — timing metadata belongs to a different game.":"Unavailable — no valid timing metadata found.")}</span>`+
       `</button>`+
     `</div>`+
-    `<button type="button" data-a="close-rp-mode" style="width:100%;min-height:40px">${t("cancel")}</button>`;
+    `<div class="rp-mode-acts">`+
+      `<button type="button" data-a="rp-start-mode" class="pri" style="width:100%;min-height:42px;font-weight:800">Start Replay</button>`+
+      `<button type="button" data-a="close-rp-mode" style="width:100%;min-height:40px">${t("cancel")}</button>`+
+    `</div>`;
 }
 function computeCapturedState(){
   if(S.replay&&S.replay.frames[S.replay.idx]){
@@ -9998,30 +10049,60 @@ function formatModernMoveToken(m){
   const chk=(m.san&&m.san.endsWith("#"))?"#":((m.san&&m.san.endsWith("+"))?"+":"");
   return `${m.to}(${pname})${promo}${chk}`;
 }
-function formatPgnExport(style,withClock){
+function formatPgnExportForMoves(moves,style,withClock,opts){
+  const o=opts||{};
+  const list=Array.isArray(moves)?moves:[];
+  if(!list.length)return "";
+  const parts=[];
+  for(let i=0;i<list.length;i+=2){
+    const wTok=style==="modern"?formatModernMoveToken(list[i]):(list[i].san||`${list[i].from}${list[i].to}`);
+    const bTok=list[i+1]?" "+(style==="modern"?formatModernMoveToken(list[i+1]):(list[i+1].san||`${list[i+1].from}${list[i+1].to}`)):"";
+    parts.push(`${i/2+1}. ${wTok}${bTok}`);
+  }
+  let base=parts.join(" ");
+  if(o.headers&&o.headers.length){
+    base=o.headers.join("\n")+"\n\n"+(base+(o.pgnResult?" "+o.pgnResult:"")).trim();
+  }else if(o.pgnResult){
+    base=(base+" "+o.pgnResult).trim();
+  }
+  if(withClock&&o.timingPayload){
+    base+=encodeRookieMetaBlock(o.timingPayload);
+  }
+  return base;
+}
+function formatPgnExport(style,withClock,rec){
+  const targetRec=rec||S.pgnExportRec||null;
+  if(targetRec){
+    const hm=resolveHistoryMatchMeta(targetRec);
+    const ev=hm.mode==="bvb"?`Rookie Chess (Bot vs Bot: ${diffLabelCap(hm.wDiff)||"Easy"} vs ${diffLabelCap(hm.bDiff)||"Easy"})`:
+             hm.mode==="bot"?`Rookie Chess (Bot ${targetRec.diff||"easy"})`:
+             hm.mode==="coach"?"Rookie Chess (Coach Gemini)":
+             hm.mode==="sandbox"?"Rookie Chess (Sandbox)":
+             hm.mode==="basic"?"Rookie Chess (2-Player)":
+             "Rookie Chess";
+    const hdrs=[
+      `[Event "${String(ev).replace(/"/g,"'")}"]`,
+      `[Site "Rookie Chess"]`,
+      `[Date "${pgnDateStr(targetRec.ts)}"]`,
+      `[White "${String(hm.pgnWhite||"White").replace(/"/g,"'")}"]`,
+      `[Black "${String(hm.pgnBlack||"Black").replace(/"/g,"'")}"]`,
+      `[Result "${targetRec.pgnResult||"*"}"]`
+    ];
+    if(targetRec.startFen&&normalizeFenForFingerprint(targetRec.startFen)!==RC_STD_FEN){
+      hdrs.push(`[SetUp "1"]`);
+      hdrs.push(`[FEN "${targetRec.startFen}"]`);
+    }
+    const tp=withClock?buildTimingPayloadFromHistoryRec(targetRec):null;
+    return formatPgnExportForMoves(targetRec.moves,style,withClock,{headers:hdrs,pgnResult:targetRec.pgnResult||"*",timingPayload:tp});
+  }
   const g=S.g;if(!g)return "";
   const hist=g.history({verbose:true});
   let base="";
   if(style==="modern"){
-    const parts=[];
-    for(let i=0;i<hist.length;i+=2){
-      const wTok=formatModernMoveToken(hist[i]);
-      const bTok=hist[i+1]?" "+formatModernMoveToken(hist[i+1]):"";
-      parts.push(`${i/2+1}. ${wTok}${bTok}`);
-    }
-    base=parts.join(" ");
+    base=formatPgnExportForMoves(hist,"modern",false);
   }else{
     const raw=typeof g.pgn==="function"?g.pgn():"";
-    if(raw)base=raw;
-    else{
-      const parts=[];
-      for(let i=0;i<hist.length;i+=2){
-        const wTok=hist[i].san||"";
-        const bTok=hist[i+1]?" "+(hist[i+1].san||""):"";
-        parts.push(`${i/2+1}. ${wTok}${bTok}`);
-      }
-      base=parts.join(" ");
-    }
+    base=raw||formatPgnExportForMoves(hist,"classic",false);
   }
   if(withClock){
     const payload=getCurrentTimingPayload();
@@ -10029,13 +10110,16 @@ function formatPgnExport(style,withClock){
   }
   return base;
 }
+function getActivePgnTimingPayload(){
+  return S.pgnExportRec?buildTimingPayloadFromHistoryRec(S.pgnExportRec):getCurrentTimingPayload();
+}
 function renderPgnModal(){
   const bg=$("#pgn-bg");
   if(!bg)return;
   bg.hidden=!S.pgnModalOpen;
   if(!S.pgnModalOpen)return;
   const fmt=S.pgnFormat==="modern"?"modern":"classic";
-  const hasTiming=!!getCurrentTimingPayload();
+  const hasTiming=!!getActivePgnTimingPayload();
   const useClk=hasTiming&&!!S.pgnWithClock;
   const preview=formatPgnExport(fmt,useClk)||t("noMovesYet");
   $("#pgn-modal").innerHTML=
@@ -10563,27 +10647,15 @@ function replaySavedMatch(rec){
       fileName:""
     }
   };
-  if(timingPayload){
-    openReplayModePicker(rec.moves,replayOpts);
-  }else{
-    buildReplaySession(rec.moves,replayOpts);
-  }
+  openReplayModePicker(rec.moves,replayOpts);
 }
 function exportSavedMatchPgn(rec){
   if(!rec)return;
-  const pgn=buildMatchPgn(rec);
-  const hm=resolveHistoryMatchMeta(rec);
-  const safeName=`rookie_${hm.mode}_${pgnDateStr(rec.ts).replace(/\./g,"-")}.pgn`;
-  try{
-    const blob=new Blob([pgn],{type:"application/x-chess-pgn;charset=utf-8"});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    a.href=url;a.download=safeName;
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1200);
-  }catch(e){}
-  copyText(pgn,"PGN");
-  showToast(t("ghExportedToast"));
+  S.pgnExportRec=rec;
+  S.pgnFormat=S.pgnFormat||"classic";
+  S.pgnWithClock=!!buildTimingPayloadFromHistoryRec(rec);
+  S.pgnModalOpen=true;
+  renderUIOnly();
 }
 function renderGameHistoryModal(){
   const bg=$("#hist-bg"),card=$("#hist-modal");
@@ -11164,11 +11236,33 @@ document.addEventListener("click",e=>{
   else if(a==="set"){if(d.k==="spd")P.fx.spd=+d.v;else P.fx[d.k]=!P.fx[d.k];save();renderUIOnly()}
   else if(a==="theme"){P.theme=d.v;save();applyTheme();renderUIOnly()}
   else if(a==="cpfen")copyText(S.g.fen(),"FEN");
-  else if(a==="cppgn"){S.pgnFormat=S.pgnFormat||"classic";S.pgnModalOpen=true;renderUIOnly()}
+  else if(a==="cppgn"){S.pgnExportRec=null;S.pgnFormat=S.pgnFormat||"classic";S.pgnModalOpen=true;renderUIOnly()}
   else if(a==="pgn-pick"){S.pgnFormat=(d.fmt==="modern")?"modern":"classic";renderUIOnly()}
   else if(a==="pgn-clk"){S.pgnWithClock=d.v==="1";renderUIOnly()}
-  else if(a==="pgn-copy"){const useClk=!!(S.pgnWithClock&&getCurrentTimingPayload());const txt=formatPgnExport(S.pgnFormat,useClk);S.pgnModalOpen=false;copyText(txt,"PGN")}
-  else if(a==="close-pgn"){S.pgnModalOpen=false;renderUIOnly()}
+  else if(a==="pgn-copy"){
+    const rec=S.pgnExportRec;
+    const useClk=!!(S.pgnWithClock&&getActivePgnTimingPayload());
+    const txt=formatPgnExport(S.pgnFormat,useClk,rec);
+    S.pgnModalOpen=false;S.pgnExportRec=null;
+    if(rec){
+      const hm=resolveHistoryMatchMeta(rec);
+      const safeName=`rookie_${hm.mode}_${pgnDateStr(rec.ts).replace(/\./g,"-")}.pgn`;
+      try{
+        const blob=new Blob([txt],{type:"application/x-chess-pgn;charset=utf-8"});
+        const url=URL.createObjectURL(blob);
+        const aEl=document.createElement("a");
+        aEl.href=url;aEl.download=safeName;
+        document.body.appendChild(aEl);aEl.click();aEl.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1200);
+      }catch(e){}
+      copyText(txt,"PGN");
+      showToast(t("ghExportedToast"));
+    }else{
+      copyText(txt,"PGN");
+    }
+    renderUIOnly();
+  }
+  else if(a==="close-pgn"){S.pgnModalOpen=false;S.pgnExportRec=null;renderUIOnly()}
   else if(a==="tc-pick"){
     const ms=parseInt(d.ms,10);
     if(ms===-1){S.tcIsCustom=true;}
@@ -11182,9 +11276,17 @@ document.addEventListener("click",e=>{
   else if(a==="clk-pause"){if(S.clk&&S.clk.paused)resumeGameClock();else pauseGameClock()}
   else if(a==="rp-pick-mode"){
     const pr=S.pendingReplay;
+    const hasTiming=!!(pr&&pr.opts&&pr.opts.timing&&pr.opts.timing.m&&pr.opts.timing.m.length);
+    if(d.mode==="realtime"&&hasTiming)S.rpModeChoice="realtime";
+    else S.rpModeChoice="quick";
+    renderUIOnly();
+  }
+  else if(a==="rp-start-mode"){
+    const pr=S.pendingReplay;
+    const hasTiming=!!(pr&&pr.opts&&pr.opts.timing&&pr.opts.timing.m&&pr.opts.timing.m.length);
+    const mode=(S.rpModeChoice==="realtime"&&hasTiming)?"realtime":"quick";
     S.rpModePickOpen=false;S.pendingReplay=null;
     if(pr){
-      const mode=(d.mode==="realtime"&&pr.opts&&pr.opts.timing&&pr.opts.timing.m&&pr.opts.timing.m.length)?"realtime":"quick";
       buildReplaySession(pr.moves,{...pr.opts,replayMode:mode});
     }else renderUIOnly();
   }
@@ -11356,7 +11458,7 @@ $("#menu-backdrop").addEventListener("click",()=>{S.menuOpen=false;renderUIOnly(
 $("#drawer-bg").addEventListener("click",()=>{S.drawerOpen=false;renderUIOnly()});
 $("#color-bg").addEventListener("click",e=>{if(e.target.id==="color-bg"){S.colorModalOpen=false;renderUIOnly()}});
 $("#p2-bg").addEventListener("click",e=>{if(e.target.id==="p2-bg"){S.p2ModalOpen=false;renderUIOnly()}});
-$("#pgn-bg").addEventListener("click",e=>{if(e.target.id==="pgn-bg"){S.pgnModalOpen=false;renderUIOnly()}});
+$("#pgn-bg").addEventListener("click",e=>{if(e.target.id==="pgn-bg"){S.pgnModalOpen=false;S.pgnExportRec=null;renderUIOnly()}});
 $("#import-bg").addEventListener("click",e=>{if(e.target.id==="import-bg"){S.importModalOpen=false;S.importErr="";renderUIOnly()}});
 $("#analysis-bg").addEventListener("click",e=>{if(e.target.id==="analysis-bg"){S.analysisTok++;S.analysisModalOpen=false;S.analysisProgress=null;renderUIOnly()}});
 $("#board-app-bg").addEventListener("click",e=>{if(e.target.id==="board-app-bg"){S.boardAppOpen=false;S.baRenamingId="";renderUIOnly()}});
