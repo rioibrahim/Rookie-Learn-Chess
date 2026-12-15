@@ -64,9 +64,13 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_STORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            if [ -z "$ANDROID_STORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 is set, but one or more required secrets (ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD) are missing."
+              exit 1
+            fi
             echo "Using persistent release keystore from GitHub Secrets."
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/persistent.keystore
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/persistent.keystore
             SIGN_MODE="release"
           elif [ -f debug.keystore ]; then
             echo "Using persistent repository debug.keystore."
@@ -74,10 +78,10 @@ jobs:
             SIGN_MODE="debug"
           elif [ -f debug.keystore.base64 ]; then
             echo "Using persistent repository debug.keystore.base64."
-            base64 --decode debug.keystore.base64 > android/app/persistent.keystore
+            tr -d '\r\n ' < debug.keystore.base64 | base64 --decode > android/app/persistent.keystore
             SIGN_MODE="debug"
           else
-            echo "::error::No persistent signing keystore found. Do not auto-generate a new random key; restore the original keystore or configure ANDROID_KEYSTORE_BASE64 secrets."
+            echo "::error::No persistent signing keystore found (checked GitHub Secrets, ./debug.keystore, and ./debug.keystore.base64). Push debug.keystore.base64 to the repository root or configure ANDROID_KEYSTORE_BASE64, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD in GitHub Secrets."
             exit 1
           fi
           echo "SIGN_MODE=$SIGN_MODE" >> "$GITHUB_ENV"
