@@ -70,7 +70,31 @@ jobs:
               exit 1
             fi
             echo "Using persistent release keystore from GitHub Secrets."
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/persistent.keystore
+            python3 - <<'PY'
+          import base64
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          value = os.environ["ANDROID_KEYSTORE_BASE64"]
+          value = re.sub(r"\s+", "", value).replace("-", "+").replace("_", "/")
+          value = re.sub(r"[^A-Za-z0-9+/=]", "", value).rstrip("=")
+          value += "=" * (-len(value) % 4)
+          try:
+              keystore = base64.b64decode(value, validate=True)
+          except Exception:
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 is not valid Base64. Replace it with the complete encoded keystore.")
+          Path("android/app/persistent.keystore").write_bytes(keystore)
+          PY
+            if ! keytool -list \
+              -keystore android/app/persistent.keystore \
+              -storetype PKCS12 \
+              -storepass:env ANDROID_STORE_PASSWORD \
+              -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+              echo "::error::The decoded keystore does not match ANDROID_STORE_PASSWORD and ANDROID_KEY_ALIAS. Check those secrets and ensure ANDROID_KEYSTORE_BASE64 was copied completely."
+              exit 1
+            fi
             SIGN_MODE="release"
           elif [ -f debug.keystore ]; then
             echo "Using persistent repository debug.keystore."
