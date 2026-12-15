@@ -6437,16 +6437,13 @@ function getReplayLabelColor(quality){
 function syncReplayArrow(rp,idx){
   S.dr={a:[],h:{}};
   S.ds=null;
-  if(!rp||!rp.frames||idx<=0)return;
-  for(let i=Math.min(idx,rp.frames.length-1);i>=1;i--){
-    const f=rp.frames[i];
-    const cm=f&&f.comm;
-    const mv=f&&f.move;
-    if(mv&&cm&&cm.isKey&&cm.quality&&cm.quality!=="good"&&cm.quality!=="start"){
-      const col=getReplayLabelColor(cm.quality);
-      if(col)S.dr.a=[{a:mv.from,b:mv.to,c:col}];
-      break;
-    }
+  if(!rp||!rp.frames||idx<=0||idx>=rp.frames.length)return;
+  const f=rp.frames[idx];
+  const cm=f&&f.comm;
+  const mv=f&&f.move;
+  if(mv&&cm&&cm.isKey&&cm.quality&&cm.quality!=="good"&&cm.quality!=="start"){
+    const col=getReplayLabelColor(cm.quality);
+    if(col)S.dr.a=[{a:mv.from,b:mv.to,c:col}];
   }
 }
 function ov(){
