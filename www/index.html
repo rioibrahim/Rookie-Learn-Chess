@@ -9361,10 +9361,10 @@ function endCheck(){
     S.mateWin=wn;S.mateReason="";
     if(S.mode==="basic"||S.mode==="bot"||S.mode==="coach"||S.mode==="sandbox")S.mateModalOpen=true;
   }
-  else if(g.in_stalemate()){key="overStale";res="d"}
-  else if(g.in_threefold_repetition()){key="overRep";res="d"}
-  else if(g.insufficient_material()){key="overInsuff";res="d"}
-  else if(g.in_draw()){key="over50";res="d"}
+  else if(g.in_stalemate()){key="overStale";res="d";S.mateWin="";S.mateReason="draw"}
+  else if(g.in_threefold_repetition()){key="overRep";res="d";S.mateWin="";S.mateReason="draw"}
+  else if(g.insufficient_material()){key="overInsuff";res="d";S.mateWin="";S.mateReason="draw"}
+  else if(g.in_draw()){key="over50";res="d";S.mateWin="";S.mateReason="draw"}
   if(key){
     stopGameClock();
     S.overSpec={key,vars};
@@ -9601,6 +9601,9 @@ function refreshTranslatedState(){
 function currentBotMeta(){return BOT_MODES.find(b=>b.id===P.diff)||BOT_MODES[0]}
 function modeLabel(){
   if(S.replay)return `${t("replayTitle")} (${S.replay.idx}/${S.replay.frames.length-1})`;
+  if(S.mode==="bvb"){
+    return `Bot vs Bot · ${diffLabelCap(S.bvbW)||"Easy"} vs ${diffLabelCap(S.bvbB)||"Easy"}`;
+  }
   if(S.mode==="bot"){
     const bm=currentBotMeta();
     const badge=bm.red?`<span class="mittens-pill" style="padding:1px 6px;font-size:10px">Mittens</span>`:botName(bm);
@@ -10097,10 +10100,15 @@ function renderMateModal(){
   const bg=$("#mate-bg");
   bg.hidden=!S.mateModalOpen;
   if(!S.mateModalOpen)return;
+  const overKey=S.overSpec&&S.overSpec.key||"";
+  const isDraw=S.mateReason==="draw"||overKey==="overStale"||overKey==="overRep"||overKey==="overInsuff"||overKey==="over50";
   const wn=colName(S.mateWin);
   let headline=t("checkmate");
   let sub=t("mateSub",{winner:wn});
-  if(S.mateReason==="timeout"){
+  if(isDraw){
+    headline=t("ghDraw")||"Draw";
+    sub=S.over||(overKey?t(overKey):"Draw");
+  }else if(S.mateReason==="timeout"){
     headline="Time Out!";
     sub=`${wn} wins on time.`;
   }else if(S.mateReason==="kingCap"){
