@@ -57,6 +57,62 @@ jobs:
             cp "app/src/main/res/$dir/ic_launcher_round.png" "android/app/src/main/res/$dir/"
           done
 
+      - name: Configure Persistent Signing Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_STORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "Using persistent release keystore from GitHub Secrets."
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/persistent.keystore
+            SIGN_MODE="release"
+          elif [ -f debug.keystore ]; then
+            echo "Using persistent repository debug.keystore."
+            cp debug.keystore android/app/persistent.keystore
+            SIGN_MODE="debug"
+          elif [ -f debug.keystore.base64 ]; then
+            echo "Using persistent repository debug.keystore.base64."
+            base64 --decode debug.keystore.base64 > android/app/persistent.keystore
+            SIGN_MODE="debug"
+          else
+            echo "::error::No persistent signing keystore found. Do not auto-generate a new random key; restore the original keystore or configure ANDROID_KEYSTORE_BASE64 secrets."
+            exit 1
+          fi
+          echo "SIGN_MODE=$SIGN_MODE" >> "$GITHUB_ENV"
+
+          cat <<'EOF' > /tmp/inject_signing.gradle
+              signingConfigs {
+                  persistent {
+                      storeFile file('persistent.keystore')
+                      storePassword System.getenv('ANDROID_STORE_PASSWORD') ?: 'android'
+                      keyAlias System.getenv('ANDROID_KEY_ALIAS') ?: 'androiddebugkey'
+                      keyPassword System.getenv('ANDROID_KEY_PASSWORD') ?: 'android'
+                  }
+              }
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.persistent
+                  }
+                  release {
+                      signingConfig signingConfigs.persistent
+                      minifyEnabled false
+                  }
+              }
+          EOF
+          python3 - <<'PY'
+          import re
+          path = "android/app/build.gradle"
+          text = open(path, "r", encoding="utf-8").read()
+          text = re.sub(r"signingConfigs\s*\{[^}]*\}", "", text, flags=re.S)
+          inject = open("/tmp/inject_signing.gradle", "r", encoding="utf-8").read()
+          if "android {" not in text:
+              raise SystemExit("android { block not found in android/app/build.gradle")
+          text = text.replace("android {\n", "android {\n" + inject + "\n", 1)
+          open(path, "w", encoding="utf-8").write(text)
+          PY
+
       - name: Increment Android Version Code & Version Name
         run: |
           RUN_NUM="${GITHUB_RUN_NUMBER:-1}"
@@ -64,18 +120,24 @@ jobs:
           sed -i -E "s/versionName \"[^\"]*\"/versionName \"1.0.${RUN_NUM}\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
-      - name: Build Debug APK
+      - name: Build Signed APK
+        env:
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Prepare Versioned APK Artifact
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk "android/app/build/outputs/apk/debug/Rookie-Learn-Chess-v${GITHUB_RUN_NUMBER}.apk"
+          if [ "$SIGN_MODE" = "release" ]; then
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/Rookie-Learn-Chess-v${GITHUB_RUN_NUMBER}.apk"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/Rookie-Learn-Chess-v${GITHUB_RUN_NUMBER}.apk"
+          fi
 
       - name: Upload File APK
         uses: actions/upload-artifact@v4
         with:
           name: Rookie-Learn-Chess-v${{ github.run_number }}.apk
-          path: android/app/build/outputs/apk/debug/Rookie-Learn-Chess-v${{ github.run_number }}.apk
+          path: android/app/build/outputs/apk/Rookie-Learn-Chess-v${{ github.run_number }}.apk

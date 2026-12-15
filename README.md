@@ -28,8 +28,8 @@ Offline-first chess for mobile and web — learn fundamentals, practice against 
 - **Sandbox** — Custom board editor with rule modifiers, hybrid piece moves, and presets.
 
 ### Replay, Analysis & History
-- **Match Commentator & Replay** — Chronological post-game replay with auto-play, move jumping, and a **Final Analytics** summary at checkmate.
-- **Game History** — Automatic local match archiving with search, win/loss/draw chips, mode & date filters, favorites, match details, and PGN export.
+- **Match Commentator & Replay** — Chronological post-game replay with auto-play, move jumping, **Final Analytics** at checkmate, and **special-move arrows** whose colors match their exact evaluation label text (`Genius`, `Brilliant`, `Mistake`, `Blunder`) while leaving ordinary moves arrow-free.
+- **Game History** — Automatic local match archiving with search, win/loss/draw chips, modern custom mode & date dropdowns, favorites, match details, and PGN export.
 - **Import Game** — Paste PGN text or import `.pgn` files supporting both Classic Algebraic (`1. e4 e5 2. Nf3`) and Rookie's Modern notation (`1. e4(Pawn) e5(Pawn)`).
 
 ### Customization & Audio
@@ -45,13 +45,19 @@ Offline-first chess for mobile and web — learn fundamentals, practice against 
 ```text
 ├── www/index.html               # Core Capacitor web app (engine, UI, audio, replay, history)
 ├── capacitor.config.json        # Capacitor 6 configuration
+├── debug.keystore               # Persistent signing keystore fallback for CI debug APKs
 ├── android/app/src/main/res/    # Android launcher resources & adaptive icon assets
 ├── app/                         # Native Android / Compose project module
-└── .github/workflows/build.yml  # Automated Android Debug APK CI workflow
+└── .github/workflows/build.yml  # Automated signed Android APK CI workflow
 ```
 
 ---
 
-## Build
+## Build & Persistent APK Signing
 
-Android APKs are built automatically via GitHub Actions (`.github/workflows/build.yml`) using Capacitor 6, bundling `www/` with the configured app metadata and launcher icons.
+Android APKs are built via GitHub Actions (`.github/workflows/build.yml`) using Capacitor 6 with a **persistent signing identity** so future APKs install directly over previous builds without losing local progress:
+
+- **Release signing (recommended):** Configure GitHub repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`.
+- **Debug signing fallback:** If release secrets are not set, the workflow reuses the repository's persistent `debug.keystore` (or `debug.keystore.base64`) instead of generating a new random keystore per build.
+- **Version increments:** Every CI run automatically increments `versionCode` and `versionName` while keeping `com.rookie.learnchess` unchanged.
+- **Note on older APKs:** Any APK previously built before persistent signing was enabled used a one-off ephemeral key that cannot be recovered. Back up/export important PGN games before replacing an older ephemerally-signed install; all subsequent updates signed with the same persistent keystore will preserve data in-place.

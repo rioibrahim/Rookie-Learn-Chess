@@ -6417,10 +6417,19 @@ function scheduleOv(){
   if(_ovRaf)return;
   _ovRaf=requestAnimationFrame(()=>{_ovRaf=0;ov()});
 }
+function getReplayLabelColor(quality){
+  if(!quality||quality==="good"||quality==="start")return "";
+  const badge=document.querySelector(`#replay-panel .rp-badge.${quality}`);
+  if(badge&&window.getComputedStyle){
+    const col=window.getComputedStyle(badge).color;
+    if(col)return col;
+  }
+  return "";
+}
 function ov(){
   const e=$("#ov");if(!e)return;
   let h="";const D=S.dr;
-  if(P.fx.hl){
+  if(!S.replay&&P.fx.hl){
     for(const[s,c]of Object.entries(D.h)){
       const[x,y]=xySvg(s);
       h+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="${DC[c]}" opacity=".5"/>`;
@@ -6430,15 +6439,28 @@ function ov(){
       h+=`<circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${DC[S.dc]}" stroke-width=".85" stroke-dasharray="1.6 1.2"/>`;
     }
   }
-  if(P.fx.arr||S.mode==="coach"||S.hintArrow||S.replay){
+  if(S.replay){
+    const curF=S.replay.frames[S.replay.idx];
+    const cm=curF&&curF.comm;
+    const mv=curF&&curF.move;
+    if(mv&&cm&&cm.isKey&&cm.quality&&cm.quality!=="good"&&cm.arrow){
+      const col=getReplayLabelColor(cm.quality);
+      if(col){
+        const a=mv.from,b=mv.to;
+        const[x1,y1]=xySvg(a),[x2,y2]=xySvg(b),dx=x2-x1,dy=y2-y1,kn=Math.abs(dx*dy)===200;
+        const[cx,cy]=kn?(Math.abs(dx)>Math.abs(dy)?[x2,y1]:[x1,y2]):[x1,y1];
+        const l=Math.hypot(x2-cx,y2-cy);
+        if(l){
+          const ux=(x2-cx)/l,uy=(y2-cy)/l,bx=x2-ux*3.4,by=y2-uy*3.4;
+          h+=`<g fill="${col}" stroke="${col}" opacity=".88"><polyline points="${x1},${y1} ${cx},${cy} ${bx},${by}" fill="none" stroke="rgba(0,0,0,.38)" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${x1},${y1} ${cx},${cy} ${bx},${by}" fill="none" stroke="${col}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><polygon stroke="rgba(0,0,0,.35)" stroke-width=".45" stroke-linejoin="round" points="${x2},${y2} ${bx-uy*2.3},${by+ux*2.3} ${bx+uy*2.3},${by-ux*2.3}"/></g>`;
+        }
+      }
+    }
+  }else if(P.fx.arr||S.mode==="coach"||S.hintArrow){
     const L=P.fx.arr?[...D.a]:[];
     if(P.fx.arr&&S.pv&&S.pv[0]!==S.pv[1])L.push({a:S.pv[0],b:S.pv[1],c:S.pv[2],pv:1});
     if(S.mode==="coach"&&S.coachArrows.length)for(const a of S.coachArrows)L.push(a);
     if(S.hintArrow&&(S.mode==="basic"||S.mode==="bot"||S.mode==="sandbox"))L.push(S.hintArrow);
-    if(S.replay){
-      const curF=S.replay.frames[S.replay.idx];
-      if(curF&&curF.event&&curF.event.arrow)L.push(curF.event.arrow);
-    }
     for(const r of L){
       const col=DC[r.c]||r.c;
       const[x1,y1]=xySvg(r.a),[x2,y2]=xySvg(r.b),dx=x2-x1,dy=y2-y1,kn=Math.abs(dx*dy)===200;
@@ -7199,6 +7221,8 @@ function buildReplaySession(origMoves,opts){
   }
   if(o.importedMeta)S.flip=false;
   else if(S.mode==="basic"&&S.basicP2==="same")S.flip=false;
+  S.dr={a:[],h:{}};S.ds=null;S.pv=null;
+  S.coachArrows=[];S.hintArrow=null;_ovCache="";
   S.replay={
     orig,
     frames,
@@ -7611,6 +7635,8 @@ function stepReplay(targetIdx,playEventSfx=true){
   const f=rp.frames[nextIdx];
   S.g=cloneAnalyzerGame(f);
   S.sel=null;S.legal=[];
+  S.dr={a:[],h:{}};S.ds=null;S.pv=null;
+  S.coachArrows=[];S.hintArrow=null;_ovCache="";
   S.last=f.move?[f.move.from,f.move.to]:null;
   S.ex=f.move?buildExplainText(f.move,f.inMate,f.inCheck,""):"";
   let anim=null;
@@ -7673,6 +7699,7 @@ function exitReplayMode(skipRender){
   S.last=o.last;S.over=o.over;S.overSpec=o.overSpec;
   S.mateWin=o.mateWin;S.mateReason=o.mateReason;
   S.sel=null;S.legal=[];
+  S.dr={a:[],h:{}};S.ds=null;S.pv=null;_ovCache="";
   if(!skipRender)render();
 }
 function computeFinalAnalytics(rp){
