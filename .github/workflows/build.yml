@@ -144,9 +144,16 @@ jobs:
       - name: Increment Android Version Code & Version Name
         run: |
           RUN_NUM="${GITHUB_RUN_NUMBER:-1}"
-          sed -i -E "s/versionCode [0-9]+/versionCode ${RUN_NUM}/" android/app/build.gradle
-          sed -i -E "s/versionName \"[^\"]*\"/versionName \"1.0.${RUN_NUM}\"/" android/app/build.gradle
+          VERSION_NAME="1.1.25"
+          VERSION_CODE="${RUN_NUM}"
+          if [ "$VERSION_CODE" -lt 25 ]; then
+            VERSION_CODE=25
+          fi
+          sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]*\"/versionName \"${VERSION_NAME}\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
+          echo "APK_NAME=Rookie-Learn-Chess ${VERSION_NAME}.apk" >> "$GITHUB_ENV"
 
       - name: Build Signed APK
         env:
@@ -158,14 +165,14 @@ jobs:
           chmod +x gradlew
           if [ "$SIGN_MODE" = "release" ]; then
             ./gradlew assembleRelease --no-daemon
-            cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/Rookie-Learn-Chess-v${GITHUB_RUN_NUMBER}.apk"
+            cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/${APK_NAME}"
           else
             ./gradlew assembleDebug --no-daemon
-            cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/Rookie-Learn-Chess-v${GITHUB_RUN_NUMBER}.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/${APK_NAME}"
           fi
 
       - name: Upload File APK
         uses: actions/upload-artifact@v4
         with:
-          name: Rookie-Learn-Chess-v${{ github.run_number }}.apk
-          path: android/app/build/outputs/apk/Rookie-Learn-Chess-v${{ github.run_number }}.apk
+          name: ${{ env.APK_NAME }}
+          path: android/app/build/outputs/apk/${{ env.APK_NAME }}

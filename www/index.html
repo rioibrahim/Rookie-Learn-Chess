@@ -172,6 +172,235 @@ button.mittens-btn.on{
   flex:0 0 auto;
 }
 
+/* ---------- Legendary Personalities Visual Identity ---------- */
+#color-modal,#bvb-modal{
+  max-height:88vh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.lp-sec-hdr{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+  margin:8px 0 6px;
+  padding-top:8px;
+  border-top:1px solid var(--bd);
+}
+.lp-sec-title{
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--tx);
+}
+.lp-sec-sub{
+  font-size:10px;
+  font-weight:700;
+  color:var(--mu);
+}
+.lp-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  width:100%;
+}
+.lp-card{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  width:100%;
+  min-height:48px;
+  padding:10px 11px;
+  border-radius:13px;
+  text-align:left;
+  white-space:normal;
+  box-sizing:border-box;
+  border:1.5px solid color-mix(in srgb, var(--lp-ac) 38%, var(--bd));
+  background:linear-gradient(135deg, color-mix(in srgb, var(--lp-bg) 78%, var(--pn)) 0%, var(--pn2) 100%);
+  color:var(--tx);
+  cursor:pointer;
+  transition:border-color .16s ease,box-shadow .16s ease,transform .12s ease,background .16s ease;
+}
+:root[data-theme="light"] .lp-card{
+  background:linear-gradient(135deg, color-mix(in srgb, var(--lp-ac) 16%, #ffffff) 0%, #f8fafc 100%);
+  border-color:color-mix(in srgb, var(--lp-ac) 52%, #cbd5e1);
+}
+.lp-card:hover:not(:disabled){
+  border-color:var(--lp-ac);
+  box-shadow:0 4px 16px color-mix(in srgb, var(--lp-ac) 24%, transparent);
+}
+.lp-card.on{
+  border-color:var(--lp-ac);
+  background:linear-gradient(135deg, var(--lp-bg) 0%, color-mix(in srgb, var(--lp-ac) 22%, var(--pn)) 100%);
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--lp-ac) 48%, transparent),0 6px 20px color-mix(in srgb, var(--lp-ac) 28%, transparent);
+}
+:root[data-theme="light"] .lp-card.on{
+  background:linear-gradient(135deg, color-mix(in srgb, var(--lp-ac) 28%, #ffffff) 0%, color-mix(in srgb, var(--lp-ac) 10%, #ffffff) 100%);
+}
+.lp-ava{
+  width:46px;
+  height:46px;
+  border-radius:12px;
+  flex:0 0 46px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--lp-bg);
+  border:1.5px solid color-mix(in srgb, var(--lp-ac) 65%, transparent);
+  box-shadow:inset 0 0 12px color-mix(in srgb, var(--lp-ac) 18%, transparent);
+  overflow:hidden;
+}
+.lp-ava svg{
+  width:38px;
+  height:38px;
+  display:block;
+}
+.lp-body{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+  flex:1 1 auto;
+}
+.lp-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.lp-name{
+  font-size:14px;
+  font-weight:800;
+  color:var(--lp-ac);
+  letter-spacing:.01em;
+  line-height:1.2;
+}
+:root[data-theme="light"] .lp-name{
+  color:var(--lp-bg);
+}
+.lp-card.on .lp-name{
+  text-shadow:0 0 10px color-mix(in srgb, var(--lp-ac) 38%, transparent);
+}
+.lp-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:2px 7px;
+  border-radius:999px;
+  font-size:9.5px;
+  font-weight:900;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--lp-badge-fg, #ffffff);
+  background:var(--lp-badge-bg, var(--lp-ac));
+  border:1px solid color-mix(in srgb, var(--lp-ac) 65%, transparent);
+  flex:0 0 auto;
+}
+.lp-style{
+  font-size:11px;
+  font-weight:700;
+  color:var(--tx);
+  opacity:.92;
+  line-height:1.25;
+}
+.lp-desc{
+  font-size:11px;
+  font-weight:500;
+  color:var(--mu);
+  line-height:1.32;
+}
+.lp-traits{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin-top:3px;
+}
+.lp-trait{
+  font-size:9.5px;
+  font-weight:700;
+  padding:1px 6px;
+  border-radius:999px;
+  color:var(--lp-ac);
+  background:color-mix(in srgb, var(--lp-bg) 72%, transparent);
+  border:1px solid color-mix(in srgb, var(--lp-ac) 34%, transparent);
+}
+:root[data-theme="light"] .lp-trait{
+  color:var(--lp-bg);
+  background:color-mix(in srgb, var(--lp-ac) 20%, #ffffff);
+}
+.lp-sel-preview{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  border-radius:11px;
+  border:1.5px solid var(--lp-ac);
+  background:color-mix(in srgb, var(--lp-bg) 52%, var(--pn2));
+  text-align:left;
+  box-sizing:border-box;
+}
+:root[data-theme="light"] .lp-sel-preview{
+  background:color-mix(in srgb, var(--lp-ac) 16%, #ffffff);
+}
+.lp-sel-preview .lp-ava{width:38px;height:38px;flex:0 0 38px;border-radius:10px}
+.lp-sel-preview .lp-ava svg{width:31px;height:31px}
+.lp-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  display:inline-block;
+  flex:0 0 8px;
+}
+.lp-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:1px 7px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:800;
+  line-height:1.35;
+  white-space:nowrap;
+  border:1px solid color-mix(in srgb, var(--lp-ac) 65%, transparent);
+  background:var(--lp-bg);
+  color:var(--lp-ac);
+}
+.bvb-lp-hdr{
+  font-size:9.5px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--mu);
+  margin:5px 0 2px;
+  padding-top:4px;
+  border-top:1px solid var(--bd);
+}
+.bvb-diff-btn.lp-bvb{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  border-color:color-mix(in srgb, var(--lp-ac) 40%, var(--bd));
+}
+.bvb-diff-btn.lp-bvb.on{
+  border-color:var(--lp-ac);
+  background:var(--lp-bg);
+  color:var(--lp-ac);
+  box-shadow:0 0 0 1px var(--lp-ac);
+}
+:root[data-theme="light"] .bvb-diff-btn.lp-bvb.on{
+  color:#ffffff;
+}
+.lp-hist-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-weight:800;
+}
+
 .icon-btn{
   width:44px;
   height:44px;
@@ -3453,15 +3682,129 @@ function formatMidnightCountdown(){
   return `${h}:${m}:${s}`;
 }
 
-/* ---------- 5 Bot Modes ---------- */
+/* ---------- Standard Bot Modes & Legendary Personalities ---------- */
 const BOT_MODES=[
   {id:"easy",name:{en:"Easy",id:"Mudah"},sub:{en:"Casual beginner",id:"Pemula santai"}},
   {id:"medium",name:{en:"Medium",id:"Sedang"},sub:{en:"Balanced club player",id:"Pemain klub seimbang"}},
   {id:"hard",name:{en:"Hard",id:"Sulit"},sub:{en:"Strong tactical search",id:"Analisis taktik kuat"}},
   {id:"nightmare",name:{en:"Nightmare",id:"Mimpi Buruk"},sub:{en:"Aggressive minimax search",id:"Pencarian minimax agresif"}},
-  {id:"mittens",name:{en:"Mittens",id:"Mittens"},sub:{en:"Maximum aggression",id:"Agresi maksimal"},red:true}
+  {id:"mittens",name:{en:"Mittens",id:"Mittens"},sub:{en:"Maximum aggression",id:"Agresi maksimal"},red:true},
+  {
+    id:"alien_trickster",
+    legendary:true,
+    name:{en:"Alien Trickster",id:"Alien Trickster"},
+    sub:{en:"Aggressive Gambit Specialist",id:"Spesialis Gambit Agresif"},
+    desc:{en:"Unpredictable attacks, dangerous gambits, and unexpected sacrifices.",id:"Serangan tak terduga, gambit berbahaya, dan pengorbanan mengejutkan."},
+    diffLabel:{en:"Medium",id:"Sedang"},
+    badgeBg:"#15803d",
+    badgeFg:"#ffffff",
+    accent:"#69E58A",
+    darkBg:"#174C27",
+    support:"#a78bfa",
+    traits:["Gambits","Traps","Attacks"]
+  },
+  {
+    id:"tactical_phantom",
+    legendary:true,
+    name:{en:"Tactical Phantom",id:"Tactical Phantom"},
+    sub:{en:"Tactical Fighter",id:"Petarung Taktis"},
+    desc:{en:"Relentless tactics, dangerous counterattacks, and creative combinations.",id:"Taktik tanpa henti, serangan balik berbahaya, dan kombinasi kreatif."},
+    diffLabel:{en:"Hard",id:"Sulit"},
+    badgeBg:"#0284c7",
+    badgeFg:"#ffffff",
+    accent:"#54C9FF",
+    darkBg:"#123B70",
+    support:"#22d3ee",
+    traits:["Tactics","Counterplay","Sharp"]
+  },
+  {
+    id:"endgame_titan",
+    legendary:true,
+    name:{en:"Endgame Titan",id:"Endgame Titan"},
+    sub:{en:"Universal Positional Master",id:"Master Posisi Universal"},
+    desc:{en:"Patient positional pressure, flexible strategy, and exceptional endgame technique.",id:"Tekanan posisi sabar, strategi fleksibel, dan teknik endgame luar biasa."},
+    diffLabel:{en:"Very Hard",id:"Sangat Sulit"},
+    badgeBg:"#2563eb",
+    badgeFg:"#ffffff",
+    accent:"#C7D7E8",
+    darkBg:"#35465C",
+    support:"#93c5fd",
+    traits:["Position","Strategy","Endgame"]
+  },
+  {
+    id:"classical_virtuoso",
+    legendary:true,
+    name:{en:"Classical Virtuoso",id:"Classical Virtuoso"},
+    sub:{en:"Classical Precision Master",id:"Master Presisi Klasik"},
+    desc:{en:"Precise preparation, disciplined development, and ruthless technical accuracy.",id:"Persiapan presisi, pengembangan disiplin, dan akurasi teknis tinggi."},
+    diffLabel:{en:"Expert",id:"Ahli"},
+    badgeBg:"#b91c1c",
+    badgeFg:"#ffffff",
+    accent:"#E7BF72",
+    darkBg:"#51202C",
+    support:"#f59e0b",
+    traits:["Classical","Precision","Endgame"]
+  }
 ];
+const STANDARD_BOT_MODES=BOT_MODES.filter(b=>!b.legendary);
+const LEGENDARY_BOT_MODES=BOT_MODES.filter(b=>b.legendary);
 const VALID_DIFFS=new Set(BOT_MODES.map(b=>b.id));
+function getBotMetaById(id){return BOT_MODES.find(b=>b.id===id)||null}
+function isLegendaryBot(id){const b=getBotMetaById(id);return !!(b&&b.legendary)}
+function botDesc(b){return b&&b.desc?(b.desc[P.lang]||b.desc.en):botSub(b)}
+function botDiffLbl(b){return b&&b.diffLabel?(b.diffLabel[P.lang]||b.diffLabel.en):""}
+function botAvatarSvg(id){
+  if(id==="alien_trickster"){
+    return `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`+
+      `<circle cx="24" cy="24" r="20" stroke="#a78bfa" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 3"/>`+
+      `<path d="M24 7C14.8 7 9.5 14.3 9.5 23.2c0 8.5 7.4 17.8 14.5 17.8s14.5-9.3 14.5-17.8C38.5 14.3 33.2 7 24 7z" fill="#0f351b" stroke="#69E58A" stroke-width="2.2"/>`+
+      `<ellipse cx="17.8" cy="23.5" rx="4.2" ry="2.7" transform="rotate(24 17.8 23.5)" fill="#69E58A"/>`+
+      `<ellipse cx="30.2" cy="23.5" rx="4.2" ry="2.7" transform="rotate(-24 30.2 23.5)" fill="#69E58A"/>`+
+      `<circle cx="17.2" cy="23.2" r="1.2" fill="#0b2412"/>`+
+      `<circle cx="30.8" cy="23.2" r="1.2" fill="#0b2412"/>`+
+      `<path d="M20.2 31.8c2.3 1.8 5.3 1.8 7.6 0" stroke="#69E58A" stroke-width="1.8" stroke-linecap="round"/>`+
+      `<circle cx="24" cy="12.5" r="1.8" fill="#a78bfa"/>`+
+    `</svg>`;
+  }
+  if(id==="tactical_phantom"){
+    return `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`+
+      `<path d="M24 6L38 14v12c0 8.8-6.4 13.7-14 16-7.6-2.3-14-7.2-14-16V14L24 6z" fill="#0c284e" stroke="#54C9FF" stroke-width="2"/>`+
+      `<path d="M13 21l11-4.5L35 21l-3.5 9.5L24 27l-7.5 3.5L13 21z" fill="#091d3a" stroke="#22d3ee" stroke-width="1.4"/>`+
+      `<path d="M16.2 22.8l5 1.8-4 1.6-1-3.4zM31.8 22.8l-5 1.8 4 1.6 1-3.4z" fill="#54C9FF"/>`+
+      `<path d="M25.2 10.5l-4.2 6h3.2l-1.4 5 4.4-6.2h-3.1l1.1-4.8z" fill="#22d3ee"/>`+
+    `</svg>`;
+  }
+  if(id==="endgame_titan"){
+    return `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`+
+      `<path d="M13 11h5v4h3.5v-4h5v4H30v-4h5v10l-3 4v10l-8 7-8-7V25l-3-4V11z" fill="#243347" stroke="#C7D7E8" stroke-width="2" stroke-linejoin="round"/>`+
+      `<rect x="16.5" y="22.5" width="15" height="3.6" rx="1.8" fill="#C7D7E8"/>`+
+      `<path d="M24 26v12.5" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round"/>`+
+      `<path d="M18.5 32.5h11" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round" stroke-opacity=".8"/>`+
+    `</svg>`;
+  }
+  if(id==="classical_virtuoso"){
+    return `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`+
+      `<circle cx="24" cy="24" r="19" fill="#3a1620" stroke="#E7BF72" stroke-width="1.8"/>`+
+      `<path d="M12.5 31L10.5 17l7.5 6 6-10 6 10 7.5-6-2 14h-23z" fill="#51202C" stroke="#E7BF72" stroke-width="2" stroke-linejoin="round"/>`+
+      `<circle cx="24" cy="12" r="2.2" fill="#E7BF72"/>`+
+      `<circle cx="10.5" cy="16.5" r="1.8" fill="#f59e0b"/>`+
+      `<circle cx="37.5" cy="16.5" r="1.8" fill="#f59e0b"/>`+
+      `<rect x="13" y="32.5" width="22" height="4" rx="2" fill="#E7BF72"/>`+
+    `</svg>`;
+  }
+  return "";
+}
+function botAccentPillHtml(id,labelOverride){
+  const bm=getBotMetaById(id);
+  if(!bm)return escHtmlSafe(labelOverride||id||"Bot");
+  if(bm.legendary){
+    return `<span class="lp-pill" style="--lp-ac:${bm.accent};--lp-bg:${bm.darkBg}"><span class="lp-dot" style="background:${bm.accent}"></span><span>${escHtmlSafe(labelOverride||botName(bm))}</span></span>`;
+  }
+  if(bm.red){
+    return `<span class="mittens-pill" style="padding:1px 6px;font-size:10px">${escHtmlSafe(labelOverride||botName(bm))}</span>`;
+  }
+  return escHtmlSafe(labelOverride||botName(bm));
+}
 
 /* ---------- Persistent Profile ---------- */
 const def={
@@ -5618,12 +5961,27 @@ const RDIR=[[-1,0],[1,0],[0,-1],[0,1]];
 const KDIR=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
 
 const DIFF_CFG={
-  easy:     {maxD:1,budget:55, qd:0,noise:280,agg:0},
-  medium:   {maxD:2,budget:140,qd:2,noise:65, agg:5},
-  hard:     {maxD:3,budget:240,qd:4,noise:16, agg:11},
-  nightmare:{maxD:4,budget:380,qd:4,noise:10, agg:24},
-  mittens:  {maxD:5,budget:500,qd:5,noise:8,  agg:42}
+  easy:              {maxD:1,budget:55, qd:0,noise:280,agg:0, persona:""},
+  medium:            {maxD:2,budget:140,qd:2,noise:65, agg:5, persona:""},
+  hard:              {maxD:3,budget:240,qd:4,noise:16, agg:11,persona:""},
+  nightmare:         {maxD:4,budget:380,qd:4,noise:10, agg:24,persona:""},
+  mittens:           {maxD:5,budget:500,qd:5,noise:8,  agg:42,persona:""},
+  alien_trickster:   {maxD:2,budget:195,qd:3,noise:36, agg:22,persona:"alien_trickster"},
+  tactical_phantom:  {maxD:3,budget:295,qd:4,noise:18, agg:16,persona:"tactical_phantom"},
+  endgame_titan:     {maxD:4,budget:435,qd:4,noise:10, agg:3, persona:"endgame_titan"},
+  classical_virtuoso:{maxD:5,budget:565,qd:5,noise:4,  agg:9, persona:"classical_virtuoso"}
 };
+
+const PST_K_END=[
+  -50,-30,-20,-10,-10,-20,-30,-50,
+  -30,-10, 10, 15, 15, 10,-10,-30,
+  -20, 10, 28, 32, 32, 28, 10,-20,
+  -10, 15, 32, 42, 42, 32, 15,-10,
+  -10, 15, 32, 42, 42, 32, 15,-10,
+  -20, 10, 28, 32, 32, 28, 10,-20,
+  -30,-10, 10, 15, 15, 10,-10,-30,
+  -50,-30,-20,-10,-10,-20,-30,-50
+];
 
 const OPEN_BOOK={
   "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4","d2d4","c2c4","g1f3","b2b3"],
@@ -5646,6 +6004,80 @@ const OPEN_BOOK={
   "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b":["e7e6","c7c6","d5c4","g8f6"],
   "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w":["c2c4","g1f3","c1f4","c1g5"],
   "rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b":["e7e6","g7g6","c7c5","e7e5"]
+};
+const PERSONA_OPENINGS={
+  alien_trickster:{
+    // Signature Alien Gambit vs Caro-Kann Defense + sharp attacking gambits
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
+    "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4"],
+    "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w":["b1c3"],
+    "rnbqkbnr/pp2pppp/2p5/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w":["c3e4"],
+    "rnbqkb1r/pp2pppp/2p2n2/8/3PN3/8/PPP2PPP/R1BQKBNR w":["e4g5"],
+    "rnbqkb1r/pp2ppp1/2p2n1p/6N1/3P4/8/PPP2PPP/R1BQKBNR w":["g5f7"],
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w":["f2f4","d2d4"],
+    "rnbqkbnr/pppp1ppp/8/8/3pP3/8/PPP2PPP/RNBQKBNR w":["c2c3","f1c4"],
+    "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4","b1c3"],
+    "rnbqkbnr/pp1ppppp/8/8/3pP3/8/PPP2PPP/RNBQKBNR w":["c2c3","g1f3"],
+    "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4","b1c3"],
+    "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR w":["b1c3","e4e5"],
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5","e7e5","g8f6"],
+    "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["d7d5","f7f5","e7e5"],
+    "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b":["e7e5","d5c4"],
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b":["g8f6","b8c6"]
+  },
+  tactical_phantom:{
+    // Sicilian Najdorf, King's Indian Defense, and dynamic sharp systems
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
+    "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3"],
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3","f1c4","d2d4"],
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5"],
+    "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b":["d7d6","b8c6"],
+    "rnbqkbnr/pp2pppp/3p4/2p5/3PP3/5N2/PPP2PPP/RNBQKB1R b":["c5d4"],
+    "rnbqkbnr/pp2pppp/3p4/8/3NP3/8/PPP2PPP/RNBQKB1R b":["g8f6"],
+    "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b":["a7a6"],
+    "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["g8f6"],
+    "rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b":["g7g6"],
+    "rnbqkb1r/pppppp1p/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR b":["f8g7"],
+    "rnbqkb1r/pppppp1p/5np1/8/2PP4/5N2/PP2PPPP/RNBQKB1R b":["f8g7"],
+    "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b":["c7c5","g8f6","e7e5"],
+    "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b":["g8f6","c7c5","g7g6"]
+  },
+  endgame_titan:{
+    // Universal flexible repertoire: 1.e4/d4/c4/Nf3 & solid adaptable Black structures
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["d2d4","c2c4","g1f3","e2e4"],
+    "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w":["c2c4","g1f3","c1f4"],
+    "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w":["c2c4","g1f3"],
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3","f1b5"],
+    "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3","c2c3","b1c3"],
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["e7e5","c7c6","e7e6","c7c5"],
+    "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["d7d5","g8f6","e7e6"],
+    "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b":["e7e5","g8f6","e7e6","c7c5"],
+    "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b":["d7d5","g8f6","c7c5"],
+    "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b":["e7e6","c7c6"],
+    "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b":["g8f6","a7a6"]
+  },
+  classical_virtuoso:{
+    // 1.e4, Ruy Lopez, Open Sicilian Sozin Attack; Black: Sicilian Najdorf, KID/Grunfeld/Nimzo
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3"],
+    "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w":["f1b5"],
+    "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w":["b5a4"],
+    "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3"],
+    "rnbqkbnr/pp2pppp/3p4/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w":["d2d4"],
+    "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w":["f1c4","c1g5"],
+    "r1bqkb1r/pp2pppp/2np1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w":["f1c4"],
+    "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4"],
+    "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4"],
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5"],
+    "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b":["d7d6"],
+    "rnbqkbnr/pp2pppp/3p4/2p5/3PP3/5N2/PPP2PPP/RNBQKB1R b":["c5d4"],
+    "rnbqkbnr/pp2pppp/3p4/8/3NP3/8/PPP2PPP/RNBQKB1R b":["g8f6"],
+    "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b":["a7a6"],
+    "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["g8f6"],
+    "rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b":["g7g6","e7e6"],
+    "rnbqkb1r/pppppp1p/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR b":["f8g7","d7d5"],
+    "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/2N5/PP2PPPP/R1BQKBNR b":["f8b4"]
+  }
 };
 const EASY_OPEN_W=["e2e3","d2d3","e2e4","d2d4","a2a3","h2h3","b1c3","g1f3","c2c3","b2b3","g2g3"];
 const EASY_OPEN_B=["e7e6","d7d6","e7e5","c7c5","a7a6","h7h6","b8c6","g8f6","c7c6","b7b6"];
@@ -5839,26 +6271,89 @@ function unmake(st,u){
   st.cr=u.cr;st.ep=u.ep;st.wk=u.wk;st.bk=u.bk;
 }
 
-function evalBoard(st,agg,aiSide){
+function boardPhase(b){
+  let ph=0;
+  for(let sq=0;sq<64;sq++){
+    const a=Math.abs(b[sq]);
+    if(a===2||a===3)ph+=1;
+    else if(a===4)ph+=2;
+    else if(a===5)ph+=4;
+  }
+  return ph;
+}
+function evalBoard(st,agg,aiSide,persona){
   const b=st.b;
   let sc=0;
   const enemyKing=aiSide===1?st.bk:st.wk;
   const ekr=enemyKing>>3,ekc=enemyKing&7;
+  const endMode=(persona==="endgame_titan"||persona==="classical_virtuoso");
+  const ph=endMode?boardPhase(b):24;
+  const isEnd=ph<=10;
+  let wB=0,bB=0;
+  const wFileP=endMode?new Int8Array(8):null;
+  const bFileP=endMode?new Int8Array(8):null;
   for(let sq=0;sq<64;sq++){
     const p=b[sq];if(!p)continue;
+    const r=sq>>3,c=sq&7;
     if(p>0){
-      sc+=VAL[p]+PSTS[p][sq];
+      if(p===3)wB++;
+      if(p===1&&wFileP)wFileP[c]++;
+      const pstVal=(p===6&&isEnd)?PST_K_END[sq]:PSTS[p][sq];
+      sc+=VAL[p]+pstVal;
       if(agg&&aiSide===1&&p<6){
-        const d=Math.abs((sq>>3)-ekr)+Math.abs((sq&7)-ekc);
+        const d=Math.abs(r-ekr)+Math.abs(c-ekc);
         sc+=Math.max(0,8-d)*((agg*0.4)|0);
       }
     }else{
-      const ap=-p,r=sq>>3,c=sq&7;
-      sc-=VAL[ap]+PSTS[ap][(7-r)*8+c];
+      const ap=-p;
+      if(ap===3)bB++;
+      if(ap===1&&bFileP)bFileP[c]++;
+      const pstVal=(ap===6&&isEnd)?PST_K_END[(7-r)*8+c]:PSTS[ap][(7-r)*8+c];
+      sc-=VAL[ap]+pstVal;
       if(agg&&aiSide===-1&&ap<6){
         const d=Math.abs(r-ekr)+Math.abs(c-ekc);
         sc-=Math.max(0,8-d)*((agg*0.4)|0);
       }
+    }
+  }
+  if(endMode){
+    if(wB>=2)sc+=(persona==="endgame_titan"?34:28);
+    if(bB>=2)sc-=(persona==="endgame_titan"?34:28);
+    // Pawn structure: doubled, isolated, passed pawn awareness
+    for(let f=0;f<8;f++){
+      const wp=wFileP[f],bp=bFileP[f];
+      if(wp>1)sc-=16*(wp-1);
+      if(bp>1)sc+=16*(bp-1);
+      if(wp>0&&(f===0||wFileP[f-1]===0)&&(f===7||wFileP[f+1]===0))sc-=(persona==="endgame_titan"?16:12);
+      if(bp>0&&(f===0||bFileP[f-1]===0)&&(f===7||bFileP[f+1]===0))sc+=(persona==="endgame_titan"?16:12);
+    }
+    const passScale=isEnd?(persona==="endgame_titan"?1.5:1.25):0.85;
+    for(let sq=0;sq<64;sq++){
+      const p=b[sq];
+      if(p!==1&&p!==-1)continue;
+      const r=sq>>3,c=sq&7;
+      if(p===1){
+        let passed=true;
+        for(let rr=r-1;rr>=0&&passed;rr--){
+          for(let cc=Math.max(0,c-1);cc<=Math.min(7,c+1);cc++){
+            if(b[rr*8+cc]===-1){passed=false;break}
+          }
+        }
+        if(passed)sc+=Math.round((6-r)*12*passScale);
+      }else{
+        let passed=true;
+        for(let rr=r+1;rr<=7&&passed;rr++){
+          for(let cc=Math.max(0,c-1);cc<=Math.min(7,c+1);cc++){
+            if(b[rr*8+cc]===1){passed=false;break}
+          }
+        }
+        if(passed)sc-=Math.round((r-1)*12*passScale);
+      }
+    }
+    if(persona==="endgame_titan"){
+      // Rook activity on 7th/2nd rank
+      for(let sq=8;sq<16;sq++)if(b[sq]===4)sc+=22;
+      for(let sq=48;sq<56;sq++)if(b[sq]===-4)sc-=22;
     }
   }
   return st.turn===1?sc:-sc;
@@ -5866,7 +6361,7 @@ function evalBoard(st,agg,aiSide){
 
 function quiesce(st,alpha,beta,qDepth,ctx){
   if((++ctx.nodes&63)===0&&performance.now()>ctx.deadline)throw 1;
-  const stand=evalBoard(st,ctx.agg,ctx.aiSide);
+  const stand=evalBoard(st,ctx.agg,ctx.aiSide,ctx.persona);
   if(qDepth<=0)return stand;
   if(stand>=beta)return beta;
   if(alpha<stand)alpha=stand;
@@ -5910,10 +6405,130 @@ function search(st,depth,alpha,beta,ctx){
 }
 
 function sqToStr(sq){return "abcdefgh"[sq&7]+(8-(sq>>3))}
+function countKingZonePressure(b,enemyKing,atkSide){
+  const kr=enemyKing>>3,kc=enemyKing&7;
+  let cnt=0;
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    const r=kr+dr,c=kc+dc;
+    if(r<0||r>7||c<0||c>7)continue;
+    if(attacked(b,r*8+c,atkSide))cnt++;
+  }
+  return cnt;
+}
+function scorePersonaAdjustment(st,m,baseSc,bestBaseSc,persona,side,prePh,preKz,preInChk){
+  if(!persona||baseSc<-85000||baseSc>85000)return 0;
+  const b=st.b;
+  const movingVal=Math.abs(b[m.t]);
+  const oppK=side===1?st.bk:st.wk;
+  const ownK=side===1?st.wk:st.bk;
+  const givesChk=attacked(b,oppK,side);
+  const tr=m.t>>3,tc=m.t&7,fr=m.f>>3,fc=m.f&7;
+  const isHomeDev=(side===1?fr===7:fr===0)&&(movingVal===2||movingVal===3)&&(side===1?tr<=5:tr>=2);
+  const isCenter=(tr>=3&&tr<=4&&tc>=2&&tc<=5);
+  const isCastle=(movingVal===6&&Math.abs(tc-fc)===2);
+  const distToOppK=Math.abs(tr-(oppK>>3))+Math.abs(tc-(oppK&7));
+  const kzAfter=countKingZonePressure(b,oppK,side);
+  const kzGain=Math.max(0,kzAfter-preKz);
+  const isQueenTrade=(movingVal===5&&m.cap>=900);
+  const isCap=m.cap>0;
+  const isAdvance=(side===1?(tr<fr):(tr>fr));
+  let bonus=0;
+
+  if(persona==="alien_trickster"){
+    // Aggressive gambit specialist: initiative, king exposure, traps, never random nonsense
+    if(givesChk)bonus+=46;
+    if(kzGain>0)bonus+=kzGain*24;
+    if(isCap)bonus+=18;
+    if(isHomeDev)bonus+=18;
+    if(isAdvance&&movingVal<6)bonus+=10;
+    if(distToOppK<=3&&movingVal<6)bonus+=18;
+    if(isQueenTrade&&prePh>10)bonus-=28;
+    if(isCastle)bonus+=12;
+    // Controlled gambit compensation window when sacrifice actively exposes king or creates threats
+    const drop=bestBaseSc-baseSc;
+    if(drop>0&&drop<=135&&(givesChk||kzGain>=2||m.cap>=100)){
+      bonus+=Math.min(48,kzGain*16+(givesChk?28:0));
+    }else if(drop>165){
+      bonus-=90;
+    }
+    return bonus;
+  }
+  if(persona==="tactical_phantom"){
+    // Tactical fighter: forcing moves, open lines, active counterplay when defending
+    if(givesChk)bonus+=40;
+    if(isCap)bonus+=22;
+    if(kzGain>0)bonus+=kzGain*16;
+    if(isHomeDev)bonus+=22;
+    if(isCenter)bonus+=14;
+    if(isCastle)bonus+=18;
+    // High-value attack / fork potential
+    let attackedHigh=0;
+    for(let sq=0;sq<64;sq++){
+      const tp=b[sq];
+      if(tp&&((side===1&&tp<0)||(side===-1&&tp>0))&&Math.abs(tp)>=3&&attacked(b,sq,side))attackedHigh++;
+    }
+    bonus+=Math.min(28,attackedHigh*10);
+    if(isQueenTrade&&prePh>10&&bestBaseSc<160)bonus-=22;
+    // Defensive counterplay mode when position is unfavorable
+    if(bestBaseSc<-55||preInChk){
+      if(givesChk)bonus+=32;
+      if(kzGain>0)bonus+=22;
+      if(isAdvance&&movingVal<6)bonus+=10;
+    }
+    if(bestBaseSc-baseSc>115)bonus-=70;
+    return bonus;
+  }
+  if(persona==="endgame_titan"){
+    // Universal positional master: healthy structure, worst-piece improvement, endgame conversion
+    if(isHomeDev)bonus+=20;
+    if(isCastle)bonus+=28;
+    if(isCenter&&movingVal<=3)bonus+=16;
+    if(prePh<=12&&movingVal===6){
+      const kCenter=Math.max(0,4-(Math.abs(tr-3.5)+Math.abs(tc-3.5)));
+      bonus+=Math.round(kCenter*14);
+    }
+    // Simplify favorably when ahead in material/eval
+    if(bestBaseSc>=120&&isCap&&m.cap>=300)bonus+=26;
+    if(bestBaseSc>=150&&isQueenTrade)bonus+=30;
+    // Avoid speculative sacrifices
+    if(bestBaseSc-baseSc>85)bonus-=80;
+    // Mild preference for rook on open/semi-open file
+    if(movingVal===4){
+      let ownP=0,oppP=0;
+      for(let r=0;r<8;r++){
+        const p=b[r*8+tc];
+        if(p===side)ownP++;
+        else if(p===-side)oppP++;
+      }
+      if(!ownP)bonus+=oppP?10:18;
+    }
+    return bonus;
+  }
+  if(persona==="classical_virtuoso"){
+    // Classical precision: strict opening principles, central control, coordination, clean conversion
+    if(st.fm<=12){
+      if(isHomeDev)bonus+=26;
+      if(isCenter&&(movingVal===1||movingVal===2||movingVal===3))bonus+=22;
+      if(isCastle)bonus+=34;
+      if(movingVal===1&&(tc===0||tc===7||tc===6)&&st.fm<=7&&!isCap)bonus-=20;
+      if(movingVal===5&&st.fm<=6&&!isCap&&!givesChk)bonus-=18;
+    }
+    if(givesChk)bonus+=16;
+    if(bestBaseSc>=160&&isCap&&m.cap>=300)bonus+=24;
+    if(bestBaseSc>=180&&isQueenTrade)bonus+=28;
+    // Keep own king sheltered in middlegame
+    if(prePh>12&&Math.abs((ownK&7)-3.5)>=2.5)bonus+=10;
+    // Penalize speculative sacrifices without clear compensation
+    if(bestBaseSc-baseSc>65)bonus-=75;
+    return bonus;
+  }
+  return 0;
+}
 function pickMove(fen,diff){
   const cfg=DIFF_CFG[diff]||DIFF_CFG.hard;
   const st=parseFen(fen),side=st.turn;
-  const ctx={nodes:0,deadline:performance.now()+cfg.budget,agg:cfg.agg,aiSide:side,qd:cfg.qd};
+  const persona=cfg.persona||"";
+  const ctx={nodes:0,deadline:performance.now()+cfg.budget,agg:cfg.agg,aiSide:side,qd:cfg.qd,persona};
   const raw=genMoves(st,false),legal=[];
   for(let i=0;i<raw.length;i++){
     const m=raw[i],u=makeMove(st,m);
@@ -5935,7 +6550,7 @@ function pickMove(fen,diff){
     }
     const shallow=legal.map(m=>{
       const u=makeMove(st,m);
-      const sc=-evalBoard(st,0,side)+(Math.random()*240-120);
+      const sc=-evalBoard(st,0,side,"")+(Math.random()*240-120);
       unmake(st,u);
       return{m,sc};
     }).sort((a,b)=>b.sc-a.sc);
@@ -5944,35 +6559,62 @@ function pickMove(fen,diff){
     return sqToStr(chosen.f)+sqToStr(chosen.t)+PCHAR[chosen.pr];
   }
 
-  /* Opening Book Variety for Medium, Hard, Nightmare, Mittens */
-  const book=OPEN_BOOK[st.bookKey];
-  if(book&&book.length&&Math.random()<0.88){
-    const cand=book.filter(u=>legal.some(m=>(sqToStr(m.f)+sqToStr(m.t)+PCHAR[m.pr])===u));
-    if(cand.length)return cand[(Math.random()*cand.length)|0];
+  /* Persona Signature Opening Repertoire (checked first, verified legal & sane) */
+  if(persona&&PERSONA_OPENINGS[persona]){
+    const pBook=PERSONA_OPENINGS[persona][st.bookKey];
+    if(pBook&&pBook.length){
+      const pCand=pBook.filter(u=>legal.some(m=>(sqToStr(m.f)+sqToStr(m.t)+PCHAR[m.pr])===u));
+      if(pCand.length){
+        const pickUci=pCand[(Math.random()*pCand.length)|0];
+        // Alien Gambit knight sacrifice on f7 is specifically signature; play it directly!
+        if(persona==="alien_trickster"&&pickUci==="g5f7")return pickUci;
+        return pickUci;
+      }
+    }
+  }else{
+    /* Standard Opening Book Variety */
+    const book=OPEN_BOOK[st.bookKey];
+    if(book&&book.length&&Math.random()<0.88){
+      const cand=book.filter(u=>legal.some(m=>(sqToStr(m.f)+sqToStr(m.t)+PCHAR[m.pr])===u));
+      if(cand.length)return cand[(Math.random()*cand.length)|0];
+    }
   }
 
-  let scored=legal.map(m=>({m,sc:0}));
+  const prePh=boardPhase(st.b);
+  const preKz=countKingZonePressure(st.b,side===1?st.bk:st.wk,side);
+  const preInChk=attacked(st.b,side===1?st.wk:st.bk,-side);
+
+  let scored=legal.map(m=>({m,sc:0,baseSc:0}));
   for(let d=1;d<=cfg.maxD;d++){
     try{
       const next=[];
+      let bestBase=-1e9;
       for(let i=0;i<scored.length;i++){
         const m=scored[i].m,u=makeMove(st,m);
+        const baseSc=-search(st,d-1,-1e9,1e9,ctx);
+        if(baseSc>bestBase)bestBase=baseSc;
+        unmake(st,u);
+        next.push({m,baseSc,sc:baseSc});
+      }
+      for(let i=0;i<next.length;i++){
+        const item=next[i],m=item.m,u=makeMove(st,m);
         let bonus=0;
-        if(cfg.agg){
+        if(persona){
+          bonus=scorePersonaAdjustment(st,m,item.baseSc,bestBase,persona,side,prePh,preKz,preInChk);
+        }else if(cfg.agg){
           const oppK=(-side===1)?st.wk:st.bk;
           if(attacked(st.b,oppK,side))bonus+=cfg.agg;
           if(m.cap)bonus+=Math.round(cfg.agg*0.4);
         }
-        const sc=-search(st,d-1,-1e9,1e9,ctx)+bonus;
         unmake(st,u);
-        next.push({m,sc});
+        item.sc=item.baseSc+bonus;
       }
       next.sort((a,b)=>b.sc-a.sc);
       scored=next;
     }catch(e){break}
   }
   let chosen=scored[0].m;
-  const effNoise=(st.fm<=8&&scored[0].sc<9000)?Math.max(cfg.noise,20):cfg.noise;
+  const effNoise=(st.fm<=8&&scored[0].sc<9000)?Math.max(cfg.noise,persona==="classical_virtuoso"?8:16):cfg.noise;
   if(effNoise>0&&scored.length>1){
     const top=scored[0].sc;
     const pool=scored.filter((x,idx)=>idx<4&&(top-x.sc)<=effNoise);
@@ -6077,8 +6719,39 @@ function runFallbackAsync(fen,diff,cb){
     const rm=ms[(Math.random()*ms.length)|0];
     return setTimeout(()=>cb(rm.from+rm.to+(rm.promotion||"")),0);
   }
+  const fbOpen={
+    alien_trickster:{
+      "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
+      "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4"],
+      "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w":["b1c3"],
+      "rnbqkbnr/pp2pppp/2p5/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w":["c3e4"],
+      "rnbqkb1r/pp2pppp/2p2n2/8/3PN3/8/PPP2PPP/R1BQKBNR w":["e4g5"],
+      "rnbqkb1r/pp2ppp1/2p2n1p/6N1/3P4/8/PPP2PPP/R1BQKBNR w":["g5f7"]
+    },
+    tactical_phantom:{
+      "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
+      "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5"],
+      "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["g8f6"]
+    },
+    endgame_titan:{
+      "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["d2d4","c2c4","g1f3","e2e4"],
+      "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["e7e5","c7c6","e7e6"],
+      "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["d7d5","g8f6"]
+    },
+    classical_virtuoso:{
+      "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
+      "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w":["f1b5"],
+      "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5"],
+      "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["g8f6"]
+    }
+  };
+  const bkKey=fen.split(" ").slice(0,2).join(" ");
+  if(fbOpen[diff]&&fbOpen[diff][bkKey]){
+    const cand=fbOpen[diff][bkKey].filter(u=>ms.some(m=>(m.from+m.to+(m.promotion||""))===u));
+    if(cand.length)return setTimeout(()=>cb(cand[(Math.random()*cand.length)|0]),0);
+  }
   let i=0,best=ms[0],bestSc=-1e9;
-  const agg=(diff==="mittens"?42:diff==="nightmare"?24:diff==="hard"?11:0);
+  const agg=(diff==="mittens"?42:diff==="nightmare"?24:diff==="alien_trickster"?24:diff==="tactical_phantom"?18:diff==="hard"?11:diff==="classical_virtuoso"?9:0);
   const endDeadline=performance.now()+220;
   function step(){
     const t0=performance.now();
@@ -6088,9 +6761,12 @@ function runFallbackAsync(fen,diff,cb){
       let sc=g.in_checkmate()?1e6:-evalShallow(g);
       if(agg&&g.in_check())sc+=agg;
       if(agg&&m.captured)sc+=Math.round(agg*.5);
+      if(diff==="endgame_titan"&&m.flags&&/[kq]/.test(m.flags))sc+=28;
+      if(diff==="classical_virtuoso"&&g.history().length<=10&&/[d4e4d5e5]/.test(m.to))sc+=14;
       if(diff==="easy")sc+=(Math.random()*340-170);
       else if(diff==="medium")sc+=Math.random()*55;
-      else if(g.history().length<=8)sc+=Math.random()*18;
+      else if(diff==="alien_trickster")sc+=Math.random()*28;
+      else if(g.history().length<=8)sc+=Math.random()*14;
       g.undo();
       if(sc>bestSc){bestSc=sc;best=m}
       if(performance.now()>=endDeadline)break;
@@ -7699,14 +8375,26 @@ function resumeGameClock(){
     triggerBotMove();
   }
 }
+function getClockBotId(side){
+  if(S.replay&&S.replay.importedMeta&&S.replay.importedMeta.players){
+    const impP=S.replay.importedMeta.players[side];
+    if(impP&&impP.type==="bot"&&impP.diff)return String(impP.diff);
+    return "";
+  }
+  if(S.mode==="bvb")return String(side==="w"?S.bvbW:S.bvbB);
+  if(S.mode==="bot"&&side!==S.col)return String(P.diff||"");
+  return "";
+}
 function getPlayerClockLabel(side){
   const wn=colName(side);
   if(S.replay&&S.replay.importedMeta){
     const impP=S.replay.importedMeta.players&&S.replay.importedMeta.players[side];
     if(impP&&impP.name){
-      const dStr=impP.type==="bot"&&impP.diff&&impP.diff!=="coach"
-        ?` · ${impP.diff.charAt(0).toUpperCase()+impP.diff.slice(1)}`
-        :"";
+      const bm=impP.type==="bot"?getBotMetaById(impP.diff):null;
+      const dTxt=bm&&bm.legendary
+        ?((impP.name===botName(bm))?botDiffLbl(bm):botName(bm))
+        :(impP.type==="bot"&&impP.diff&&impP.diff!=="coach"?diffLabelCap(impP.diff):"");
+      const dStr=dTxt?` · ${dTxt}`:"";
       return `${impP.name} (${wn}${dStr})`;
     }
     if(S.replay.importedMeta.headers){
@@ -7717,12 +8405,14 @@ function getPlayerClockLabel(side){
   }
   if(S.mode==="bvb"){
     const diffId=side==="w"?S.bvbW:S.bvbB;
-    const bm=BOT_MODES.find(b=>b.id===diffId)||BOT_MODES[0];
+    const bm=getBotMetaById(diffId)||BOT_MODES[0];
+    if(bm.legendary)return `${botName(bm)} (${wn} · ${botDiffLbl(bm)})`;
     return `Bot ${side==="w"?"1":"2"} (${wn} · ${botName(bm)})`;
   }
   if(S.mode==="bot"){
     if(side===S.col)return `${wn} (You)`;
-    return `${wn} · ${botName(currentBotMeta())}`;
+    const bm=currentBotMeta();
+    return bm.legendary?`${wn} · ${botName(bm)} (${botDiffLbl(bm)})`:`${wn} · ${botName(bm)}`;
   }
   if(S.mode==="coach"){
     return side===S.col?`${wn} (You)`:`${wn} · Coach`;
@@ -7755,11 +8445,16 @@ function updateClockDOM(){
     const isPaused=!!paused&&active===side&&!isExp&&!S.over;
     const isLow=!isExp&&ms<=30000&&ms>10000;
     const isCrit=!isExp&&ms<=10000&&ms>0;
+    const clkBot=getBotMetaById(getClockBotId(side));
+    const lpAc=(clkBot&&clkBot.legendary)?clkBot.accent:"";
     el.className="rc-clock-row"+(isAct?" active":"")+(isPaused?" paused":"")+(isLow?" low":"")+(isCrit?" crit":"")+(isExp?" expired":"");
+    el.style.boxShadow=lpAc?`inset 3px 0 0 ${lpAc}`:"";
+    const lpDotHtml=lpAc?`<span class="lp-dot" style="background:${lpAc}" aria-hidden="true"></span>`:"";
     const tagTxt=isExp?"Time Out":(isPaused?"Paused":(isAct?(S.mode==="bvb"||(S.mode==="bot"&&side!==S.col)||(S.replay&&S.replayMode==="realtime")?"Thinking":"Turn"):"Waiting"));
     el.innerHTML=
       `<div class="rc-clock-meta">`+
         `<span class="rc-clock-dot ${side}"></span>`+
+        lpDotHtml+
         `<span class="rc-clock-name">${escHtmlSafe(getPlayerClockLabel(side))}</span>`+
         `<span class="rc-clock-tag">${tagTxt}</span>`+
       `</div>`+
@@ -7872,17 +8567,21 @@ function diffLabelCap(diffId){
 function buildPlayersMetaForMode(mode){
   const m=mode||S.mode||"basic";
   if(m==="bvb"){
+    const wId=String(S.bvbW||"easy"),bId=String(S.bvbB||"easy");
+    const wBm=getBotMetaById(wId),bBm=getBotMetaById(bId);
     return {
-      w:{type:"bot",name:"Bot 1",diff:String(S.bvbW||"easy")},
-      b:{type:"bot",name:"Bot 2",diff:String(S.bvbB||"easy")}
+      w:{type:"bot",name:(wBm&&wBm.legendary)?botName(wBm):"Bot 1",diff:wId},
+      b:{type:"bot",name:(bBm&&bBm.legendary)?botName(bBm):"Bot 2",diff:bId}
     };
   }
   if(m==="bot"){
     const hName=P.name||t("defaultPlayerName")||"Player";
     const bDiff=String(P.diff||"easy");
+    const bm=getBotMetaById(bDiff);
+    const bName=(bm&&bm.legendary)?botName(bm):"Bot";
     return S.col==="b"
-      ?{w:{type:"bot",name:"Bot",diff:bDiff},b:{type:"human",name:hName,diff:""}}
-      :{w:{type:"human",name:hName,diff:""},b:{type:"bot",name:"Bot",diff:bDiff}};
+      ?{w:{type:"bot",name:bName,diff:bDiff},b:{type:"human",name:hName,diff:""}}
+      :{w:{type:"human",name:hName,diff:""},b:{type:"bot",name:bName,diff:bDiff}};
   }
   if(m==="coach"){
     const hName=P.name||t("defaultPlayerName")||"Player";
@@ -8059,7 +8758,9 @@ function renderBvbModal(){
   if(!S.bvbModalOpen)return;
   const colHtml=(side,lbl,val)=>`<div class="bvb-col">`+
     `<h4><span class="rc-clock-dot ${side}"></span><span>${lbl}</span></h4>`+
-    BOT_MODES.map(b=>`<button type="button" data-a="bvb-diff" data-side="${side}" data-v="${b.id}" class="bvb-diff-btn${val===b.id?" on":""}">${botName(b)}</button>`).join("")+
+    STANDARD_BOT_MODES.map(b=>`<button type="button" data-a="bvb-diff" data-side="${side}" data-v="${b.id}" class="bvb-diff-btn${val===b.id?" on":""}">${botName(b)}</button>`).join("")+
+    `<div class="bvb-lp-hdr">Legendary Personalities</div>`+
+    LEGENDARY_BOT_MODES.map(b=>`<button type="button" data-a="bvb-diff" data-side="${side}" data-v="${b.id}" class="bvb-diff-btn lp-bvb${val===b.id?" on":""}" style="--lp-ac:${b.accent};--lp-bg:${b.darkBg}"><span class="lp-dot" style="background:${b.accent}" aria-hidden="true"></span><span>${botName(b)}</span></button>`).join("")+
   `</div>`;
   card.innerHTML=
     `<div class="modal-emblem">${IC.queenLogo}</div>`+
@@ -9155,6 +9856,19 @@ function importPgnIntoReplay(rawText,fileName){
       metaStatus=chk.reason==="mismatch"?"mismatch":"invalid";
     }
   }
+  if(!importedPlayers&&parsed.headers){
+    const wId=String(parsed.headers.WhiteBotId||"").trim();
+    const bId=String(parsed.headers.BlackBotId||"").trim();
+    const wBm=isLegendaryBot(wId)?getBotMetaById(wId):null;
+    const bBm=isLegendaryBot(bId)?getBotMetaById(bId):null;
+    if(wBm||bBm){
+      importedPlayers={
+        w:wBm?{type:"bot",name:botName(wBm),diff:wBm.id}:{type:"human",name:String(parsed.headers.White||"White"),diff:""},
+        b:bBm?{type:"bot",name:botName(bBm),diff:bBm.id}:{type:"human",name:String(parsed.headers.Black||"Black"),diff:""}
+      };
+      if(!importedMode)importedMode=(wBm&&bBm)?"bvb":"bot";
+    }
+  }
   S.importErr="";
   S.importModalOpen=false;
   // Preserve original live game state even if already viewing another imported replay
@@ -9509,8 +10223,17 @@ function renderReplayPanel(){
   const mvHdr=mv
     ?`${t("replayMoveLabel",{n:rp.idx,tot})} · ${mv.from}→${mv.to}`
     :t("replayStartPos");
+  const impPlayers=rp.importedMeta&&rp.importedMeta.players;
+  const impHasLp=!!(impPlayers&&((impPlayers.w&&isLegendaryBot(impPlayers.w.diff))||(impPlayers.b&&isLegendaryBot(impPlayers.b.diff))));
+  const lpMatchTag=impHasLp
+    ?`<div class="rp-sub-row" style="flex-wrap:wrap;gap:5px">`+
+      `${isLegendaryBot(impPlayers.w.diff)?botAccentPillHtml(impPlayers.w.diff):escHtmlSafe(impPlayers.w.name||"White")}`+
+      `<span class="mu" style="font-size:10px;font-weight:700">vs</span>`+
+      `${isLegendaryBot(impPlayers.b.diff)?botAccentPillHtml(impPlayers.b.diff):escHtmlSafe(impPlayers.b.name||"Black")}`+
+    `</div>`
+    :"";
   const impTag=isImported
-    ?`<div class="rp-sub-row"><span class="rp-imp-tag">${rp.importedMeta.format==="modern"?t("importBadgeModern"):t("importBadgeClassic")}</span></div>`
+    ?`<div class="rp-sub-row"><span class="rp-imp-tag">${rp.importedMeta.format==="modern"?t("importBadgeModern"):t("importBadgeClassic")}</span></div>${lpMatchTag}`
     :"";
   const finalAnHtml=(tot>0&&rp.idx===tot)?computeFinalAnalytics(rp):"";
   const pillsHtml=rp.notableIndices.length
@@ -10190,11 +10913,13 @@ function currentBotMeta(){return BOT_MODES.find(b=>b.id===P.diff)||BOT_MODES[0]}
 function modeLabel(){
   if(S.replay)return `${t("replayTitle")} (${S.replay.idx}/${S.replay.frames.length-1})`;
   if(S.mode==="bvb"){
-    return `Bot vs Bot · ${diffLabelCap(S.bvbW)||"Easy"} vs ${diffLabelCap(S.bvbB)||"Easy"}`;
+    const wTag=isLegendaryBot(S.bvbW)?botAccentPillHtml(S.bvbW):escHtmlSafe(diffLabelCap(S.bvbW)||"Easy");
+    const bTag=isLegendaryBot(S.bvbB)?botAccentPillHtml(S.bvbB):escHtmlSafe(diffLabelCap(S.bvbB)||"Easy");
+    return `Bot vs Bot · ${wTag} vs ${bTag}`;
   }
   if(S.mode==="bot"){
     const bm=currentBotMeta();
-    const badge=bm.red?`<span class="mittens-pill" style="padding:1px 6px;font-size:10px">Mittens</span>`:botName(bm);
+    const badge=botAccentPillHtml(bm.id);
     return `Bot · ${badge} (${colName(S.col)})`;
   }
   if(S.mode==="coach")return t("modeCoachHdr");
@@ -10208,16 +10933,33 @@ function modeLabel(){
 }
 
 function renderBotModeButtons(){
-  return `<div class="diff-list">`+
-    BOT_MODES.map(b=>{
+  const stdHtml=`<div class="diff-list">`+
+    STANDARD_BOT_MODES.map(b=>{
       const act=P.diff===b.id;
       const cls=`diff-item${b.red?" mittens-btn":""}${act?" on":""}`;
-      return `<button data-a="diff" data-v="${b.id}" class="${cls}">`+
+      return `<button type="button" data-a="diff" data-v="${b.id}" class="${cls}">`+
         `<span class="d-name">${b.red?`<span class="mittens-dot"></span>`:""}<span>${botName(b)}</span></span>`+
         `<span class="d-sub">${botSub(b)}</span>`+
       `</button>`;
     }).join("")+
   `</div>`;
+  const lpHtml=`<div class="lp-sec-hdr"><span class="lp-sec-title">LEGENDARY PERSONALITIES</span><span class="lp-sec-sub">Medium → Expert</span></div>`+
+    `<div class="lp-list">`+
+    LEGENDARY_BOT_MODES.map(b=>{
+      const act=P.diff===b.id;
+      const traitsHtml=(b.traits||[]).map(tr=>`<span class="lp-trait">${escHtmlSafe(tr)}</span>`).join("");
+      return `<button type="button" data-a="diff" data-v="${b.id}" class="lp-card${act?" on":""}" style="--lp-ac:${b.accent};--lp-bg:${b.darkBg};--lp-badge-bg:${b.badgeBg};--lp-badge-fg:${b.badgeFg}" aria-pressed="${act?"true":"false"}">`+
+        `<span class="lp-ava">${botAvatarSvg(b.id)}</span>`+
+        `<span class="lp-body">`+
+          `<span class="lp-top"><span class="lp-name">${escHtmlSafe(botName(b))}</span><span class="lp-badge">${escHtmlSafe(botDiffLbl(b))}</span></span>`+
+          `<span class="lp-style">${escHtmlSafe(botSub(b))}</span>`+
+          `<span class="lp-desc">${escHtmlSafe(botDesc(b))}</span>`+
+          `${traitsHtml?`<span class="lp-traits">${traitsHtml}</span>`:""}`+
+        `</span>`+
+      `</button>`;
+    }).join("")+
+  `</div>`;
+  return stdHtml+lpHtml;
 }
 
 function setHtmlIfChanged(el,html){
@@ -10334,9 +11076,10 @@ function renderStatusAndBanner(){
   if(S.over){
     const overKey=S.overSpec&&S.overSpec.key||"";
     const isDraw=S.mateReason==="draw"||overKey==="overStale"||overKey==="overRep"||overKey==="overInsuff"||overKey==="over50";
+    const lpPostSub=(S.mode==="bot"&&bm.legendary)?` · ${botAccentPillHtml(bm.id)}`:"";
     if(isDraw){
       stText=t("ghDraw")||"Draw";
-      stSub=`${S.over} · ${t("gameOver")}`;
+      stSub=`${S.over} · ${t("gameOver")}${lpPostSub}`;
       resultCls="result-draw";
     }else if((S.mode==="bot"||S.mode==="coach")&&S.mateWin){
       if(S.mateWin===S.col){
@@ -10346,7 +11089,17 @@ function renderStatusAndBanner(){
         stText="Defeat";
         resultCls="result-lose";
       }
-      stSub=`${S.over} · ${t("gameOver")}`;
+      stSub=`${S.over} · ${t("gameOver")}${lpPostSub}`;
+    }else if(S.mode==="bvb"&&S.mateWin){
+      const winBm=getBotMetaById(S.mateWin==="w"?S.bvbW:S.bvbB);
+      if(winBm&&winBm.legendary){
+        stText=`${t("victory")||"Victory!"} (${botName(winBm)})`;
+        stSub=`${S.over} · ${t("gameOver")} · ${botAccentPillHtml(winBm.id)}`;
+      }else{
+        stText=`${t("victory")||"Victory!"} (${colName(S.mateWin)})`;
+        stSub=`${S.over} · ${t("gameOver")}`;
+      }
+      resultCls="result-win";
     }else{
       stText=S.mateWin?`${t("victory")||"Victory!"} (${colName(S.mateWin)})`:S.over;
       stSub=`${S.over} · ${t("gameOver")}`;
@@ -10356,11 +11109,12 @@ function renderStatusAndBanner(){
   }
   else if(S.mode==="bvb"){
     const diffId=g.turn()==="w"?S.bvbW:S.bvbB;
-    const bm2=BOT_MODES.find(b=>b.id===diffId)||BOT_MODES[0];
-    stText=S.clk&&S.clk.paused?"Match Paused":(S.busy?`${colName(g.turn())} Bot thinking`:`${colName(g.turn())} Bot`);
-    stSub=g.in_check()?t("check"):`Bot vs Bot · ${botName(bm2)}`;
+    const bm2=getBotMetaById(diffId)||BOT_MODES[0];
+    const sideWho=bm2.legendary?botName(bm2):`${colName(g.turn())} Bot`;
+    stText=S.clk&&S.clk.paused?"Match Paused":(S.busy?`${sideWho} thinking`:sideWho);
+    stSub=g.in_check()?t("check"):`Bot vs Bot · ${botAccentPillHtml(bm2.id)}`;
   }else if(S.mode==="bot"||S.mode==="coach"){
-    const lbl=S.mode==="coach"?t("coachGemini"):(P.diff==="mittens"?`<span class="mittens-pill">Mittens</span>`:botName(bm));
+    const lbl=S.mode==="coach"?t("coachGemini"):botAccentPillHtml(bm.id);
     if(S.clk&&S.clk.paused){
       stText="Match Paused";
       stSub=lbl;
@@ -10703,11 +11457,22 @@ function renderColorModal(){
   bg.hidden=!S.colorModalOpen;
   if(!S.colorModalOpen)return;
   const pick=S.botColPick||"w";
+  const curBm=currentBotMeta();
+  const selPreviewHtml=curBm.legendary
+    ?`<div class="lp-sel-preview" style="--lp-ac:${curBm.accent};--lp-bg:${curBm.darkBg};--lp-badge-bg:${curBm.badgeBg};--lp-badge-fg:${curBm.badgeFg}">`+
+      `<span class="lp-ava">${botAvatarSvg(curBm.id)}</span>`+
+      `<span class="lp-body">`+
+        `<span class="lp-top"><span class="lp-name">${escHtmlSafe(botName(curBm))}</span><span class="lp-badge">${escHtmlSafe(botDiffLbl(curBm))}</span></span>`+
+        `<span class="lp-desc">${escHtmlSafe(botDesc(curBm))}</span>`+
+      `</span>`+
+    `</div>`
+    :"";
   $("#color-modal").innerHTML=
     `<div class="modal-emblem">${IC.queenLogo}</div>`+
     `<h3>${t("playVsBot")}</h3>`+
     `<div class="mu">${t("pickSideSub")}</div>`+
     renderBotModeButtons()+
+    selPreviewHtml+
     `<div class="color-choices">`+
       `<button data-a="bot-col" data-c="w" class="color-opt${pick==="w"?" on":""}"><span class="color-swatch w"></span><span>${colName("w")}</span></button>`+
       `<button data-a="bot-col" data-c="r" class="color-opt${pick==="r"?" on":""}"><span class="color-swatch r"></span><span>${colName("r")}</span></button>`+
@@ -11088,17 +11853,19 @@ function resolveHistoryMatchMeta(rec){
   const r=rec||{};
   const validModes=["bvb","bot","basic","coach","sandbox"];
   let mode=validModes.includes(r.mode)?r.mode:"";
+  const hasLpId=isLegendaryBot(r.whiteDiff)||isLegendaryBot(r.blackDiff)||isLegendaryBot(r.bvbW)||isLegendaryBot(r.bvbB)||isLegendaryBot(r.diff);
   // Safe inference only for older records missing explicit mode metadata
   if(!mode){
     if(r.whiteType==="bot"&&r.blackType==="bot")mode="bvb";
+    else if(isLegendaryBot(r.whiteDiff)&&isLegendaryBot(r.blackDiff))mode="bvb";
     else if(r.whiteType==="bot"||r.blackType==="bot"){
       mode=(r.whiteName==="Coach Gemini"||r.blackName==="Coach Gemini")?"coach":"bot";
-    }else if(r.diff){
-      mode="bot";
+    }else if(r.diff||hasLpId){
+      mode=(r.bvbW||r.bvbB)?"bvb":"bot";
     }else if(typeof r.opponentName==="string"&&r.opponentName.trim()){
       const opp=r.opponentName.trim();
       if(/^Coach Gemini$/i.test(opp))mode="coach";
-      else if(/^Bot\b/i.test(opp))mode="bot";
+      else if(/^Bot\b/i.test(opp)||LEGENDARY_BOT_MODES.some(b=>botName(b).toLowerCase()===opp.toLowerCase()))mode="bot";
     }
   }
   const hasExplicitMode=!!mode;
@@ -11112,16 +11879,19 @@ function resolveHistoryMatchMeta(rec){
   let wName=r.whiteName||"";
   let bName=r.blackName||"";
 
+  const wBm=isLegendaryBot(wDiff)?getBotMetaById(wDiff):null;
+  const bBm=isLegendaryBot(bDiff)?getBotMetaById(bDiff):null;
+
   if(effMode==="bvb"){
-    if(!wName)wName="Bot 1";
-    if(!bName)bName="Bot 2";
+    if(!wName)wName=wBm?botName(wBm):"Bot 1";
+    if(!bName)bName=bBm?botName(bBm):"Bot 2";
   }else if(effMode==="bot"){
     if(wType==="bot"){
-      if(!wName)wName="Bot";
+      if(!wName)wName=wBm?botName(wBm):"Bot";
       if(!bName)bName=r.playerName||"Player";
     }else{
       if(!wName)wName=r.playerName||"Player";
-      if(!bName)bName="Bot";
+      if(!bName)bName=bBm?botName(bBm):"Bot";
     }
   }else if(effMode==="coach"){
     if(wType==="bot"){
@@ -11139,8 +11909,14 @@ function resolveHistoryMatchMeta(rec){
     if(!bName)bName=r.playerColor==="b"?(r.playerName||"Player"):(r.opponentName||"Unknown");
   }
 
+  const sideDiffTxt=(name,type,diff)=>{
+    if(type!=="bot")return "";
+    const bm=getBotMetaById(diff);
+    if(bm&&bm.legendary)return name===botName(bm)?botDiffLbl(bm):botName(bm);
+    return fmtDiff(diff);
+  };
   const sideTag=(name,sideLbl,type,diff)=>{
-    const dStr=type==="bot"?fmtDiff(diff):"";
+    const dStr=sideDiffTxt(name,type,diff);
     return `${name} (${sideLbl}${dStr?` · ${dStr}`:""})`;
   };
   const wLabel=sideTag(wName,colName("w"),wType,wDiff);
@@ -11148,13 +11924,19 @@ function resolveHistoryMatchMeta(rec){
   const matchup=effMode==="unknown"
     ?`${wName} vs ${bName}`
     :`${wLabel} vs ${bLabel}`;
+  const bvbSideTitle=(name,diff,bm,fallback)=>{
+    if(bm&&bm.legendary)return botName(bm);
+    return `${fallback}${fmtDiff(diff)?` (${fmtDiff(diff)})`:""}`;
+  };
   const title=effMode==="bvb"
-    ?`Bot 1${fmtDiff(wDiff)?` (${fmtDiff(wDiff)})`:""} vs Bot 2${fmtDiff(bDiff)?` (${fmtDiff(bDiff)})`:""}`
+    ?`${bvbSideTitle(wName,wDiff,wBm,"Bot 1")} vs ${bvbSideTitle(bName,bDiff,bBm,"Bot 2")}`
     :(effMode==="unknown"
       ?"Unknown Mode"
       :(effMode==="basic"
         ?`${wName} vs ${bName}`
-        :(r.opponentName||matchup)));
+        :(effMode==="bot"&&(wBm||bBm)
+          ?`${r.playerName||"Player"} vs ${botName(wBm||bBm)}`
+          :(r.opponentName||matchup))));
 
   const isSideOutcome=effMode==="basic"||effMode==="bvb"||effMode==="sandbox"||effMode==="unknown";
   const resLbl=isSideOutcome
@@ -11162,13 +11944,18 @@ function resolveHistoryMatchMeta(rec){
     :(r.result==="win"?t("ghWin"):(r.result==="loss"?t("ghLoss"):t("ghDraw")));
   const badgeCls=r.result==="win"?"win":(r.result==="loss"?"loss":"draw");
   const modeLabel=hasExplicitMode?histModeLabel(effMode):"Unknown Mode";
-  const pgnWhite=wType==="bot"&&fmtDiff(wDiff)?`${wName} (${fmtDiff(wDiff)})`:wName;
-  const pgnBlack=bType==="bot"&&fmtDiff(bDiff)?`${bName} (${fmtDiff(bDiff)})`:bName;
+  const pgnSide=(name,type,diff,bm)=>{
+    if(type==="bot"&&bm&&bm.legendary)return name===botName(bm)?name:`${name} (${botName(bm)})`;
+    return type==="bot"&&fmtDiff(diff)?`${name} (${fmtDiff(diff)})`:name;
+  };
+  const pgnWhite=pgnSide(wName,wType,wDiff,wBm);
+  const pgnBlack=pgnSide(bName,bType,bDiff,bBm);
   const players={
     w:{type:wType,name:wName,diff:String(wDiff||"")},
     b:{type:bType,name:bName,diff:String(bDiff||"")}
   };
-  return {mode:effMode,modeLabel,title,matchup,wName,bName,wType,bType,wDiff,bDiff,pgnWhite,pgnBlack,players,resLbl,badgeCls};
+  const lpAccent=(wBm&&bBm)?"":((wBm||bBm)?(wBm||bBm).accent:"");
+  return {mode:effMode,modeLabel,title,matchup,wName,bName,wType,bType,wDiff,bDiff,wBm,bBm,lpAccent,pgnWhite,pgnBlack,players,resLbl,badgeCls};
 }
 function buildTimingPayloadFromHistoryRec(rec){
   if(!rec||!Array.isArray(rec.moves)||!rec.moves.length)return null;
@@ -11215,7 +12002,7 @@ function buildTimingPayloadFromHistoryRec(rec){
 function buildMatchPgn(rec){
   const hm=resolveHistoryMatchMeta(rec);
   const ev=hm.mode==="bvb"?`Rookie Chess (Bot vs Bot: ${diffLabelCap(hm.wDiff)||"Easy"} vs ${diffLabelCap(hm.bDiff)||"Easy"})`:
-           hm.mode==="bot"?`Rookie Chess (Bot ${rec.diff||"easy"})`:
+           hm.mode==="bot"?`Rookie Chess (Bot ${isLegendaryBot(rec.diff)?diffLabelCap(rec.diff):(rec.diff||"easy")})`:
            hm.mode==="coach"?"Rookie Chess (Coach Gemini)":
            hm.mode==="sandbox"?"Rookie Chess (Sandbox)":
            hm.mode==="basic"?"Rookie Chess (2-Player)":
@@ -11228,6 +12015,8 @@ function buildMatchPgn(rec){
     `[Black "${String(hm.pgnBlack||"Black").replace(/"/g,"'")}"]`,
     `[Result "${rec.pgnResult||"*"}"]`
   ];
+  if(hm.wType==="bot"&&isLegendaryBot(hm.wDiff))hdrs.push(`[WhiteBotId "${hm.wDiff}"]`);
+  if(hm.bType==="bot"&&isLegendaryBot(hm.bDiff))hdrs.push(`[BlackBotId "${hm.bDiff}"]`);
   if(rec.startFen&&normalizeFenForFingerprint(rec.startFen)!==RC_STD_FEN){
     hdrs.push(`[SetUp "1"]`);
     hdrs.push(`[FEN "${rec.startFen}"]`);
@@ -11274,9 +12063,10 @@ function autoSaveCompletedMatch(key,vars,resCode){
   const wDiff=players.w.diff||"";
   const bDiff=players.b.diff||"";
   const playerName=isBvb?players.w.name:(P.name||t("defaultPlayerName"));
-  const diffLabel=P.diff?P.diff.charAt(0).toUpperCase()+P.diff.slice(1):"Easy";
+  const curBot=getBotMetaById(P.diff);
+  const diffLabel=curBot&&curBot.legendary?botName(curBot):(P.diff?P.diff.charAt(0).toUpperCase()+P.diff.slice(1):"Easy");
   const opponentName=isBvb?players.b.name:
-                     S.mode==="bot"?`Bot (${diffLabel})`:
+                     S.mode==="bot"?(curBot&&curBot.legendary?botName(curBot):`Bot (${diffLabel})`):
                      S.mode==="coach"?"Coach Gemini":
                      S.mode==="sandbox"?t("sandboxMode"):
                      (S.col==="w"?colName("b"):colName("w"));
@@ -11376,10 +12166,17 @@ function renderHistItemHtml(m){
   const subMid=hm.mode==="bvb"
     ?`${hm.modeLabel} · ${t("ghMoves",{n:m.totalMoves})} · ${formatHistDuration(m.durationSec)}`
     :`${hm.modeLabel} · ${colName(m.playerColor||"w")} · ${t("ghMoves",{n:m.totalMoves})} · ${formatHistDuration(m.durationSec)}`;
-  return `<div class="hist-item" data-a="hist-open" data-id="${m.id}" role="button" tabindex="0">`+
+  const dotsHtml=(hm.wBm||hm.bBm)
+    ?`<span style="display:inline-flex;align-items:center;gap:3px;margin-right:5px;vertical-align:middle">`+
+      `${hm.wBm?`<span class="lp-dot" style="background:${hm.wBm.accent}" aria-hidden="true"></span>`:""}`+
+      `${hm.bBm?`<span class="lp-dot" style="background:${hm.bBm.accent}" aria-hidden="true"></span>`:""}`+
+    `</span>`
+    :"";
+  const itemStyle=hm.lpAccent?` style="box-shadow:inset 3px 0 0 ${hm.lpAccent}"`:(hm.wBm&&hm.bBm?` style="box-shadow:inset 3px 0 0 ${hm.wBm.accent}"`:"");
+  return `<div class="hist-item" data-a="hist-open" data-id="${m.id}" role="button" tabindex="0"${itemStyle}>`+
     `<span class="hist-res-badge ${hm.badgeCls}">${hm.resLbl}</span>`+
     `<div class="hist-body">`+
-      `<div class="hist-title">${escHtmlSafe(hm.title)}</div>`+
+      `<div class="hist-title">${dotsHtml}${escHtmlSafe(hm.title)}</div>`+
       `<div class="hist-sub">${escHtmlSafe(subMid)}</div>`+
       `<div class="hist-sub">${formatHistDate(m.ts)}</div>`+
     `</div>`+
@@ -11544,6 +12341,12 @@ function renderGameHistoryModal(){
     const confDel=S.histConfirmDelId===selRec.id
       ?`<div class="hist-confirm"><span>${t("ghConfirmDel")}</span><div class="hist-confirm-btns"><button data-a="hist-del-ok" data-id="${selRec.id}" class="pri" style="background:#ef4444;color:#fff">${t("ghYesDelete")}</button><button data-a="hist-del-cancel">${t("cancel")}</button></div></div>`
       :"";
+    const lpDetPills=(hm.wBm||hm.bBm)
+      ?`<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:2px 0">`+
+        `${hm.wBm?botAccentPillHtml(hm.wBm.id,`${botName(hm.wBm)} · ${botDiffLbl(hm.wBm)}`):""}`+
+        `${hm.bBm?botAccentPillHtml(hm.bBm.id,`${botName(hm.bBm)} · ${botDiffLbl(hm.bBm)}`):""}`+
+      `</div>`
+      :"";
     card.innerHTML=
       `<div class="sb-hdr"><h3>${escHtmlSafe(hm.title)}</h3><button data-a="close-hist" class="icon-btn" aria-label="${t("ghClose")}">${IC.close}</button></div>`+
       `<div class="hist-scroll">`+
@@ -11552,6 +12355,7 @@ function renderGameHistoryModal(){
             `<span class="hist-res-badge ${hm.badgeCls}">${hm.resLbl}</span>`+
             `<button data-a="hist-fav" data-id="${selRec.id}" class="hist-fav ${selRec.fav?"on":""}" aria-label="Favorite">${selRec.fav?"★":"☆"}</button>`+
           `</div>`+
+          lpDetPills+
           `<div><b>${escHtmlSafe(hm.matchup)}</b></div>`+
           `<div class="hist-sub">${escHtmlSafe(hm.modeLabel)} · ${formatHistDate(selRec.ts)}</div>`+
           `<div class="hist-sub">${t("ghMoves",{n:selRec.totalMoves})} · ${formatHistDuration(selRec.durationSec)} · ${escHtmlSafe(selRec.pgnResult||"*")}${selRec.tcLabel&&selRec.tcMs>0?` · ${escHtmlSafe(selRec.tcLabel)}`:""}</div>`+
