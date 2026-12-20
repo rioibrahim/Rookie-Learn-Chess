@@ -411,24 +411,33 @@ button.mittens-btn.on{
 }
 .icon-btn svg{width:22px;height:22px}
 
-/* Compact Top Header + Dropdown Trigger */
+/* Two-Row Top Header + Dropdown Trigger */
 header#hdr{
   flex:0 0 auto;
   position:relative;
   z-index:40;
   display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:5px;
+  padding:calc(8px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 7px calc(12px + env(safe-area-inset-left,0px));
+  background:var(--pn);
+  border-bottom:1px solid var(--bd);
+}
+.hdr-top{
+  display:flex;
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  padding:calc(8px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 8px calc(12px + env(safe-area-inset-left,0px));
-  background:var(--pn);
-  border-bottom:1px solid var(--bd);
+  width:100%;
+  min-width:0;
 }
 .brand-group{
   display:flex;
   align-items:center;
   gap:10px;
   min-width:0;
+  flex:1 1 auto;
 }
 .app-badge{
   width:38px;
@@ -457,17 +466,28 @@ header#hdr{
   overflow:hidden;
   text-overflow:ellipsis;
 }
-.brand-sub{
-  font-size:12px;
-  font-weight:600;
-  color:var(--mu);
-  line-height:1.2;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+.hdr-sub-row{
   display:flex;
   align-items:center;
-  gap:6px;
+  width:100%;
+  min-width:0;
+  padding-top:4px;
+  border-top:1px solid color-mix(in srgb,var(--bd) 55%,transparent);
+}
+.brand-sub{
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--mu);
+  line-height:1.35;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 6px;
+  width:100%;
+  min-width:0;
 }
 .hdr-actions{
   display:flex;
@@ -1388,8 +1408,11 @@ body.no-legal .sq .ind,body.no-legal .ba-pv-dot,body.no-legal .ba-pv-cap{display
 
 /* UI Size Presets (Compact / Normal / Large) */
 :root[data-ui="compact"] header#hdr{
+  gap:3px;
   padding:calc(5px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) 5px calc(10px + env(safe-area-inset-left,0px));
 }
+:root[data-ui="compact"] .hdr-sub-row{padding-top:3px}
+:root[data-ui="compact"] .brand-sub{font-size:10.5px;gap:3px 5px}
 :root[data-ui="compact"] .app-badge{width:32px;height:32px;padding:4px}
 :root[data-ui="compact"] .icon-btn{width:38px;height:38px;min-width:38px;min-height:38px}
 :root[data-ui="compact"] .menu-btn{min-height:38px;padding:0 11px;font-size:13px}
@@ -3693,29 +3716,43 @@ const BOT_MODES=[
     id:"alien_trickster",
     legendary:true,
     name:{en:"Alien Trickster",id:"Alien Trickster"},
-    sub:{en:"Aggressive Gambit Specialist",id:"Spesialis Gambit Agresif"},
-    desc:{en:"Unpredictable attacks, dangerous gambits, and unexpected sacrifices.",id:"Serangan tak terduga, gambit berbahaya, dan pengorbanan mengejutkan."},
+    sub:{en:"Trap & Gambit Specialist",id:"Spesialis Jebakan & Gambit"},
+    desc:{en:"Actively hunts tactical traps, sets check-threat setups, and launches calculated gambits.",id:"Aktif memburu jebakan taktis, ancaman skak satu langkah, dan gambit terukur."},
     diffLabel:{en:"Medium",id:"Sedang"},
     badgeBg:"#15803d",
     badgeFg:"#ffffff",
     accent:"#69E58A",
     darkBg:"#174C27",
     support:"#a78bfa",
-    traits:["Gambits","Traps","Attacks"]
+    traits:["Traps","Gambits","Check Threats"]
+  },
+  {
+    id:"gotham_tactician",
+    legendary:true,
+    name:{en:"Gotham Tactician",id:"Gotham Tactician"},
+    sub:{en:"Practical Attacking Tactician",id:"Taktisi Penyerang Praktis"},
+    desc:{en:"Seizes the initiative early with active piece play, opening pressure, and sharp counterattacks.",id:"Merebut inisiatif sejak awal dengan permainan aktif, tekanan pembukaan, dan serangan balik tajam."},
+    diffLabel:{en:"Hard",id:"Sulit"},
+    badgeBg:"#6d28d9",
+    badgeFg:"#ffffff",
+    accent:"#A78BFA",
+    darkBg:"#39245F",
+    support:"#c4b5fd",
+    traits:["Initiative","Attacking","Practical"]
   },
   {
     id:"tactical_phantom",
     legendary:true,
     name:{en:"Tactical Phantom",id:"Tactical Phantom"},
     sub:{en:"Tactical Fighter",id:"Petarung Taktis"},
-    desc:{en:"Relentless tactics, dangerous counterattacks, and creative combinations.",id:"Taktik tanpa henti, serangan balik berbahaya, dan kombinasi kreatif."},
-    diffLabel:{en:"Hard",id:"Sulit"},
+    desc:{en:"Precise forcing combinations, multi-piece tactics, and dangerous defensive counterplay.",id:"Kombinasi paksa yang presisi, taktik multi-buah, dan serangan balik berbahaya."},
+    diffLabel:{en:"Very Hard",id:"Sangat Sulit"},
     badgeBg:"#0284c7",
     badgeFg:"#ffffff",
     accent:"#54C9FF",
     darkBg:"#123B70",
     support:"#22d3ee",
-    traits:["Tactics","Counterplay","Sharp"]
+    traits:["Tactics","Calculation","Counterplay"]
   },
   {
     id:"endgame_titan",
@@ -3723,7 +3760,7 @@ const BOT_MODES=[
     name:{en:"Endgame Titan",id:"Endgame Titan"},
     sub:{en:"Universal Positional Master",id:"Master Posisi Universal"},
     desc:{en:"Patient positional pressure, flexible strategy, and exceptional endgame technique.",id:"Tekanan posisi sabar, strategi fleksibel, dan teknik endgame luar biasa."},
-    diffLabel:{en:"Very Hard",id:"Sangat Sulit"},
+    diffLabel:{en:"Expert",id:"Ahli"},
     badgeBg:"#2563eb",
     badgeFg:"#ffffff",
     accent:"#C7D7E8",
@@ -3736,14 +3773,14 @@ const BOT_MODES=[
     legendary:true,
     name:{en:"Classical Virtuoso",id:"Classical Virtuoso"},
     sub:{en:"Classical Precision Master",id:"Master Presisi Klasik"},
-    desc:{en:"Precise preparation, disciplined development, and ruthless technical accuracy.",id:"Persiapan presisi, pengembangan disiplin, dan akurasi teknis tinggi."},
-    diffLabel:{en:"Expert",id:"Ahli"},
-    badgeBg:"#b91c1c",
+    desc:{en:"Disciplined opening principles, central control, and ruthless technical conversion.",id:"Prinsip pembukaan disiplin, kontrol pusat, dan konversi teknis yang presisi."},
+    diffLabel:{en:"Master",id:"Master"},
+    badgeBg:"#b45309",
     badgeFg:"#ffffff",
     accent:"#E7BF72",
     darkBg:"#51202C",
     support:"#f59e0b",
-    traits:["Classical","Precision","Endgame"]
+    traits:["Classical","Precision","Conversion"]
   }
 ];
 const STANDARD_BOT_MODES=BOT_MODES.filter(b=>!b.legendary);
@@ -3764,6 +3801,14 @@ function botAvatarSvg(id){
       `<circle cx="30.8" cy="23.2" r="1.2" fill="#0b2412"/>`+
       `<path d="M20.2 31.8c2.3 1.8 5.3 1.8 7.6 0" stroke="#69E58A" stroke-width="1.8" stroke-linecap="round"/>`+
       `<circle cx="24" cy="12.5" r="1.8" fill="#a78bfa"/>`+
+    `</svg>`;
+  }
+  if(id==="gotham_tactician"){
+    return `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`+
+      `<rect x="6" y="6" width="36" height="36" rx="11" fill="#23153c" stroke="#A78BFA" stroke-width="1.8"/>`+
+      `<path d="M16 35h16v3.5H16V35zm2.2-2.2c0-5.4 3.4-7.6 3.4-11.2 0-1.9-1.8-2.4-4-2.1l-2.6 1.5c-1.4.4-2.3-.9-1.6-2.2l3.8-6.3c1-1.6 3.1-2.6 5.2-2.6h2.2l2.1-3.1 2.4 3.4c2.8 1.5 4.4 4.8 4.4 9.1 0 5.3-2.6 9.8-2.6 13.5H18.2z" fill="#39245F" stroke="#A78BFA" stroke-width="1.9" stroke-linejoin="round"/>`+
+      `<circle cx="21.5" cy="16.2" r="1.5" fill="#c4b5fd"/>`+
+      `<path d="M31.5 10.5l-2.8 4.4h2.2l-.9 3.6 3.1-4.6h-2.2l.6-3.4z" fill="#A78BFA"/>`+
     `</svg>`;
   }
   if(id==="tactical_phantom"){
@@ -3800,7 +3845,7 @@ function botAccentPillHtml(id,labelOverride){
   if(bm.legendary){
     return `<span class="lp-pill" style="--lp-ac:${bm.accent};--lp-bg:${bm.darkBg}"><span class="lp-dot" style="background:${bm.accent}"></span><span>${escHtmlSafe(labelOverride||botName(bm))}</span></span>`;
   }
-  if(bm.red){
+  if(bm.id==="mittens"){
     return `<span class="mittens-pill" style="padding:1px 6px;font-size:10px">${escHtmlSafe(labelOverride||botName(bm))}</span>`;
   }
   return escHtmlSafe(labelOverride||botName(bm));
@@ -5966,10 +6011,69 @@ const DIFF_CFG={
   hard:              {maxD:3,budget:240,qd:4,noise:16, agg:11,persona:""},
   nightmare:         {maxD:4,budget:380,qd:4,noise:10, agg:24,persona:""},
   mittens:           {maxD:5,budget:500,qd:5,noise:8,  agg:42,persona:""},
-  alien_trickster:   {maxD:2,budget:195,qd:3,noise:36, agg:22,persona:"alien_trickster"},
-  tactical_phantom:  {maxD:3,budget:295,qd:4,noise:18, agg:16,persona:"tactical_phantom"},
-  endgame_titan:     {maxD:4,budget:435,qd:4,noise:10, agg:3, persona:"endgame_titan"},
-  classical_virtuoso:{maxD:5,budget:565,qd:5,noise:4,  agg:9, persona:"classical_virtuoso"}
+  alien_trickster:   {maxD:2,budget:220,qd:3,noise:22, agg:26,persona:"alien_trickster"},
+  gotham_tactician:  {maxD:3,budget:320,qd:4,noise:15, agg:20,persona:"gotham_tactician"},
+  tactical_phantom:  {maxD:4,budget:420,qd:4,noise:10, agg:15,persona:"tactical_phantom"},
+  endgame_titan:     {maxD:4,budget:520,qd:5,noise:7,  agg:2, persona:"endgame_titan"},
+  classical_virtuoso:{maxD:5,budget:640,qd:5,noise:3,  agg:8, persona:"classical_virtuoso"}
+};
+
+const PERSONA_PROFILES={
+  alien_trickster:{
+    tier:"medium",
+    openings:{
+      w:["Alien Gambit vs Caro-Kann","King's Gambit","Danish Gambit","Smith-Morra Gambit"],
+      b:["Scandinavian Trap Systems","Dutch Counterattack","Albin Countergambit"]
+    },
+    themes:["tactical traps","one-move check threats","poisoned bait","king exposure","calculated gambits"],
+    plans:["create tactical traps","attack overloaded defenders","open lines to the king"],
+    traps:["g5f7 sacrifice vs Caro-Kann","early f7/f2 pressure","discovered check alignments"],
+    avoid:["passive repetition","unsound blunders without compensation","early queen trades"]
+  },
+  gotham_tactician:{
+    tier:"hard",
+    openings:{
+      w:["Italian Attack","Scotch Game","Vienna Gambit","Grand Prix Attack","Advance French","Caro-Kann Attack"],
+      b:["Sicilian Counterplay","French Defense","Scandinavian Activity","King's Indian Setup"]
+    },
+    themes:["initiative","rapid development","coordinated attacks","maintaining tension","practical defense"],
+    plans:["seize center with tempo","target undefended pieces","convert attack into positional edge"],
+    traps:["early e5/f4 initiative breaks","tempo-gaining knight jumps"],
+    avoid:["premature trades when attacking","passive retreats","speculative gambits without initiative"]
+  },
+  tactical_phantom:{
+    tier:"very_hard",
+    openings:{
+      w:["Open Sicilian Attacks","Italian Sharp Lines","Scotch Tactical Lines"],
+      b:["Sicilian Najdorf","King's Indian Defense","Sharp Open Countergames"]
+    },
+    themes:["concrete calculation","forcing sequences","multi-piece tactics","defensive counterplay"],
+    plans:["calculate checks captures threats","launch decisive counterattacks","abandon failing lines"],
+    traps:["pins","skewers","overloaded pieces","tactical deflections"],
+    avoid:["passive drift in sharp positions","uncalculated sacrifices"]
+  },
+  endgame_titan:{
+    tier:"expert",
+    openings:{
+      w:["Queen's Gambit","English Opening","Reti Opening","Flexible 1.e4"],
+      b:["Solid Classical 1...e5","Caro-Kann Solid","Queen's Gambit Declined","Slav Defense"]
+    },
+    themes:["piece activity","pawn structure","passed pawns","favorable simplification","endgame technique"],
+    plans:["improve worst piece","target isolated or backward pawns","centralize king in endgame"],
+    traps:["prophylaxis against opponent tactics","zugzwang and rook invasion"],
+    avoid:["unnecessary tactical chaos","self-inflicted pawn weaknesses","speculative sacrifices"]
+  },
+  classical_virtuoso:{
+    tier:"master",
+    openings:{
+      w:["Ruy Lopez","Open Sicilian Sozin Attack","Classical 1.d4/1.e4"],
+      b:["Sicilian Najdorf","Nimzo-Indian Defense","Classical Indian Systems"]
+    },
+    themes:["opening principles","central control","king safety","sound structure","technical conversion"],
+    plans:["develop harmoniously","castle early","convert small advantages accurately","defend patiently"],
+    traps:["precise tactical refutations of premature attacks"],
+    avoid:["early wing-pawn drift","unjustified queen sorties","unsound complications"]
+  }
 };
 
 const PST_K_END=[
@@ -6007,7 +6111,7 @@ const OPEN_BOOK={
 };
 const PERSONA_OPENINGS={
   alien_trickster:{
-    // Signature Alien Gambit vs Caro-Kann Defense + sharp attacking gambits
+    // Signature Alien Gambit vs suitable Caro-Kann positions + sharp attacking gambits
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
     "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4"],
     "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w":["b1c3"],
@@ -6020,13 +6124,31 @@ const PERSONA_OPENINGS={
     "rnbqkbnr/pp1ppppp/8/8/3pP3/8/PPP2PPP/RNBQKBNR w":["c2c3","g1f3"],
     "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4","b1c3"],
     "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR w":["b1c3","e4e5"],
-    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5","e7e5","g8f6"],
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5","e7e5","g8f6","d7d5"],
     "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["d7d5","f7f5","e7e5"],
     "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b":["e7e5","d5c4"],
-    "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b":["g8f6","b8c6"]
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b":["g8f6","b8c6","d7d6"]
+  },
+  gotham_tactician:{
+    // Active 1.e4 attacking repertoire + practical dynamic Black responses
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3","b1c3","d2d4"],
+    "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w":["f1c4","d2d4"],
+    "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w":["d2d3","b1c3","c2c3"],
+    "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w":["b1c3","g1f3","c2c3"],
+    "rnbqkbnr/pp1ppppp/8/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR w":["f2f4","g1f3"],
+    "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4","b1c3"],
+    "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR w":["e4e5","b1c3"],
+    "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4","b1c3"],
+    "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w":["e4e5","b1c3"],
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5","e7e6","d7d5","e7e5"],
+    "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["g8f6","d7d5","e7e6"],
+    "rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b":["g7g6","e7e6","c7c5"],
+    "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b":["e7e5","g8f6","c7c5"],
+    "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b":["d7d5","c7c5","g8f6"]
   },
   tactical_phantom:{
-    // Sicilian Najdorf, King's Indian Defense, and dynamic sharp systems
+    // Sicilian Najdorf, King's Indian Defense, and sharp open systems
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
     "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3"],
     "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3","f1c4","d2d4"],
@@ -6043,7 +6165,7 @@ const PERSONA_OPENINGS={
     "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b":["g8f6","c7c5","g7g6"]
   },
   endgame_titan:{
-    // Universal flexible repertoire: 1.e4/d4/c4/Nf3 & solid adaptable Black structures
+    // Universal flexible repertoire: 1.d4/c4/Nf3/e4 & solid adaptable Black structures
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["d2d4","c2c4","g1f3","e2e4"],
     "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w":["c2c4","g1f3","c1f4"],
     "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w":["c2c4","g1f3"],
@@ -6057,7 +6179,7 @@ const PERSONA_OPENINGS={
     "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b":["g8f6","a7a6"]
   },
   classical_virtuoso:{
-    // 1.e4, Ruy Lopez, Open Sicilian Sozin Attack; Black: Sicilian Najdorf, KID/Grunfeld/Nimzo
+    // Classical 1.e4, Ruy Lopez, Open Sicilian Sozin; solid classical Black responses
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
     "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3"],
     "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w":["f1b5"],
@@ -6068,12 +6190,12 @@ const PERSONA_OPENINGS={
     "r1bqkb1r/pp2pppp/2np1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w":["f1c4"],
     "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4"],
     "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w":["d2d4"],
-    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5"],
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5","e7e5"],
     "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b":["d7d6"],
     "rnbqkbnr/pp2pppp/3p4/2p5/3PP3/5N2/PPP2PPP/RNBQKB1R b":["c5d4"],
     "rnbqkbnr/pp2pppp/3p4/8/3NP3/8/PPP2PPP/RNBQKB1R b":["g8f6"],
     "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b":["a7a6"],
-    "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["g8f6"],
+    "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["g8f6","d7d5"],
     "rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b":["g7g6","e7e6"],
     "rnbqkb1r/pppppp1p/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR b":["f8g7","d7d5"],
     "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/2N5/PP2PPPP/R1BQKBNR b":["f8b4"]
@@ -6287,9 +6409,11 @@ function evalBoard(st,agg,aiSide,persona){
   const enemyKing=aiSide===1?st.bk:st.wk;
   const ekr=enemyKing>>3,ekc=enemyKing&7;
   const endMode=(persona==="endgame_titan"||persona==="classical_virtuoso");
-  const ph=endMode?boardPhase(b):24;
+  const initMode=(persona==="gotham_tactician");
+  const ph=(endMode||initMode)?boardPhase(b):24;
   const isEnd=ph<=10;
   let wB=0,bB=0;
+  let wDev=0,bDev=0;
   const wFileP=endMode?new Int8Array(8):null;
   const bFileP=endMode?new Int8Array(8):null;
   for(let sq=0;sq<64;sq++){
@@ -6298,6 +6422,7 @@ function evalBoard(st,agg,aiSide,persona){
     if(p>0){
       if(p===3)wB++;
       if(p===1&&wFileP)wFileP[c]++;
+      if(initMode&&(p===2||p===3)&&r<7)wDev++;
       const pstVal=(p===6&&isEnd)?PST_K_END[sq]:PSTS[p][sq];
       sc+=VAL[p]+pstVal;
       if(agg&&aiSide===1&&p<6){
@@ -6308,6 +6433,7 @@ function evalBoard(st,agg,aiSide,persona){
       const ap=-p;
       if(ap===3)bB++;
       if(ap===1&&bFileP)bFileP[c]++;
+      if(initMode&&(ap===2||ap===3)&&r>0)bDev++;
       const pstVal=(ap===6&&isEnd)?PST_K_END[(7-r)*8+c]:PSTS[ap][(7-r)*8+c];
       sc-=VAL[ap]+pstVal;
       if(agg&&aiSide===-1&&ap<6){
@@ -6316,10 +6442,20 @@ function evalBoard(st,agg,aiSide,persona){
       }
     }
   }
+  if(initMode&&ph>10){
+    // Initiative: active minor piece development & central pawn space
+    sc+=(wDev-bDev)*10;
+    const cSqs=[27,28,35,36];
+    for(let i=0;i<4;i++){
+      const p=b[cSqs[i]];
+      if(p===1)sc+=11;
+      else if(p===-1)sc-=11;
+    }
+  }
   if(endMode){
     if(wB>=2)sc+=(persona==="endgame_titan"?34:28);
     if(bB>=2)sc-=(persona==="endgame_titan"?34:28);
-    // Pawn structure: doubled, isolated, passed pawn awareness
+    // Pawn structure: doubled, isolated, backward, passed pawn awareness
     for(let f=0;f<8;f++){
       const wp=wFileP[f],bp=bFileP[f];
       if(wp>1)sc-=16*(wp-1);
@@ -6327,7 +6463,7 @@ function evalBoard(st,agg,aiSide,persona){
       if(wp>0&&(f===0||wFileP[f-1]===0)&&(f===7||wFileP[f+1]===0))sc-=(persona==="endgame_titan"?16:12);
       if(bp>0&&(f===0||bFileP[f-1]===0)&&(f===7||bFileP[f+1]===0))sc+=(persona==="endgame_titan"?16:12);
     }
-    const passScale=isEnd?(persona==="endgame_titan"?1.5:1.25):0.85;
+    const passScale=isEnd?(persona==="endgame_titan"?1.55:1.3):0.85;
     for(let sq=0;sq<64;sq++){
       const p=b[sq];
       if(p!==1&&p!==-1)continue;
@@ -6354,6 +6490,12 @@ function evalBoard(st,agg,aiSide,persona){
       // Rook activity on 7th/2nd rank
       for(let sq=8;sq<16;sq++)if(b[sq]===4)sc+=22;
       for(let sq=48;sq<56;sq++)if(b[sq]===-4)sc-=22;
+    }else if(persona==="classical_virtuoso"){
+      // Classical central control & king shelter discipline
+      if(b[27]===1)sc+=10;if(b[28]===1)sc+=10;
+      if(b[35]===-1)sc-=10;if(b[36]===-1)sc-=10;
+      if(b[35]===1)sc+=12;if(b[36]===1)sc+=12;
+      if(b[27]===-1)sc-=12;if(b[28]===-1)sc-=12;
     }
   }
   return st.turn===1?sc:-sc;
@@ -6415,7 +6557,132 @@ function countKingZonePressure(b,enemyKing,atkSide){
   }
   return cnt;
 }
-function scorePersonaAdjustment(st,m,baseSc,bestBaseSc,persona,side,prePh,preKz,preInChk){
+function countAttackedValuableTargets(b,atkSide){
+  let total=0,undef=0;
+  for(let sq=0;sq<64;sq++){
+    const tp=b[sq];
+    if(!tp||((atkSide===1&&tp>0)||(atkSide===-1&&tp<0)))continue;
+    const av=Math.abs(tp);
+    if(av<3||av===6)continue;
+    if(attacked(b,sq,atkSide)){
+      total++;
+      if(!attacked(b,sq,-atkSide))undef++;
+    }
+  }
+  return {total,undef};
+}
+function hasRealCheckThreat(st,atkSide){
+  // Detect a sound one-move checking threat (fork, safe check near king, or material win)
+  const savedTurn=st.turn;
+  st.turn=atkSide;
+  const oppK=atkSide===1?st.bk:st.wk;
+  const raw=genMoves(st,false);
+  let bestThreat=0;
+  for(let i=0;i<raw.length;i++){
+    const m=raw[i],u=makeMove(st,m);
+    const ownK=atkSide===1?st.wk:st.bk;
+    if(attacked(st.b,ownK,-atkSide)){unmake(st,u);continue}
+    if(attacked(st.b,oppK,atkSide)){
+      const tgt=countAttackedValuableTargets(st.b,atkSide);
+      const checkerVal=VAL[Math.abs(st.b[m.t])]||0;
+      const checkerHanging=attacked(st.b,m.t,-atkSide)&&!attacked(st.b,m.t,atkSide);
+      const checkerWorth=m.cap+(tgt.undef>0?180:0)+(tgt.total>=2?120:0);
+      if(!checkerHanging||checkerWorth>=checkerVal*0.85){
+        const score=32+(tgt.undef>0?24:0)+(tgt.total>=2?20:0)+(m.cap>=100?18:0);
+        if(score>bestThreat)bestThreat=score;
+      }
+    }
+    unmake(st,u);
+    if(bestThreat>=74)break;
+  }
+  st.turn=savedTurn;
+  return bestThreat;
+}
+function analyzeAlienTrapPotential(st,m,side,baseSc,bestBaseSc,ctx,preTargets){
+  // Dedicated trap-hunting layer (called with move m already applied to st)
+  // Evaluates opponent's tempting replies for tactical swings, check-threat setups, and bait creation.
+  if(performance.now()>ctx.deadline-15)return 0;
+  const drop=bestBaseSc-baseSc;
+  if(drop>210)return -140; // Never play random losing blunders
+  const oppSide=-side;
+  const oppK=side===1?st.bk:st.wk;
+  const ownK=side===1?st.wk:st.bk;
+  const oppRaw=genMoves(st,false);
+  const oppLegal=[];
+  for(let i=0;i<oppRaw.length;i++){
+    const om=oppRaw[i],ou=makeMove(st,om);
+    if(!attacked(st.b,oppK,side))oppLegal.push(om);
+    unmake(st,ou);
+  }
+  if(!oppLegal.length)return 0;
+  // Prioritize tempting opponent replies: greedy captures, checks, promotions, center advances
+  const tempting=oppLegal.map(om=>{
+    let s=om.cap*1.5+(om.pr?700:0);
+    const mv=Math.abs(st.b[om.f]);
+    if(om.cap>0&&!attacked(st.b,om.t,side))s+=160;
+    const ou=makeMove(st,om);
+    if(attacked(st.b,ownK,oppSide))s+=220;
+    unmake(st,ou);
+    if(mv===1&&((om.t>>3)===3||(om.t>>3)===4))s+=25;
+    return {om,s};
+  }).sort((a,b)=>b.s-a.s).slice(0,5);
+
+  let trapBonus=0;
+  let trapHits=0;
+  const baselineStand=evalBoard(st,0,side,""); // from opp perspective right now
+  for(let i=0;i<tempting.length;i++){
+    if(performance.now()>ctx.deadline-10)break;
+    const om=tempting[i].om;
+    const ou=makeMove(st,om);
+    // Quick 1-ply reply search for our punishing tactic
+    const myRaw=genMoves(st,false);
+    let myBest=-1e9;
+    let foundForkOrMate=false;
+    for(let j=0;j<myRaw.length;j++){
+      const mm=myRaw[j];
+      if(!mm.cap&&!mm.pr){
+        // Still test moves that give check for forks/mates
+        const mu=makeMove(st,mm);
+        if(attacked(st.b,ownK,oppSide)){unmake(st,mu);continue}
+        const givesChk=attacked(st.b,oppK,side);
+        if(!givesChk){unmake(st,mu);continue}
+        const tg=countAttackedValuableTargets(st.b,side);
+        const rSc=-evalBoard(st,0,side,"")+(tg.undef>0?180:0)+(tg.total>=2?110:0);
+        if(rSc>myBest)myBest=rSc;
+        if(tg.undef>0||tg.total>=2)foundForkOrMate=true;
+        unmake(st,mu);
+        continue;
+      }
+      const mu=makeMove(st,mm);
+      if(attacked(st.b,ownK,oppSide)){unmake(st,mu);continue}
+      const rSc=-evalBoard(st,0,side,"");
+      if(rSc>myBest)myBest=rSc;
+      unmake(st,mu);
+    }
+    unmake(st,ou);
+    // Punishing swing vs baseline when opponent takes the bait / plays a tempting move
+    const swing=myBest-(-baselineStand);
+    if((swing>=175&&om.cap>0)||foundForkOrMate){
+      trapHits++;
+      trapBonus=Math.max(trapBonus,Math.min(88,36+Math.round(Math.max(0,swing)*0.16)+(foundForkOrMate?22:0)));
+    }
+  }
+  // If no immediate trap fired, search for a sound one-move check-threat setup
+  if(!trapHits&&drop<=115){
+    const chkThreat=hasRealCheckThreat(st,side);
+    if(chkThreat>=32){
+      trapBonus+=Math.min(44,Math.round(chkThreat*0.58));
+    }
+  }
+  // Extra credit for newly created tactical targets / overloading defenders
+  const postTargets=countAttackedValuableTargets(st.b,side);
+  if(postTargets.total>preTargets.total)trapBonus+=16;
+  if(postTargets.undef>preTargets.undef)trapBonus+=22;
+  // Soundness guard: traps must not hang material recklessly
+  if(drop>135&&!trapHits)trapBonus-=75;
+  return trapBonus;
+}
+function scorePersonaAdjustment(st,m,baseSc,bestBaseSc,persona,side,prePh,preKz,preInChk,preTargets){
   if(!persona||baseSc<-85000||baseSc>85000)return 0;
   const b=st.b;
   const movingVal=Math.abs(b[m.t]);
@@ -6432,67 +6699,90 @@ function scorePersonaAdjustment(st,m,baseSc,bestBaseSc,persona,side,prePh,preKz,
   const isQueenTrade=(movingVal===5&&m.cap>=900);
   const isCap=m.cap>0;
   const isAdvance=(side===1?(tr<fr):(tr>fr));
+  const drop=bestBaseSc-baseSc;
   let bonus=0;
 
   if(persona==="alien_trickster"){
-    // Aggressive gambit specialist: initiative, king exposure, traps, never random nonsense
-    if(givesChk)bonus+=46;
+    // Aggressive trap & gambit specialist: bait, king exposure, tactical threats, no random blunders
+    if(givesChk)bonus+=38;
     if(kzGain>0)bonus+=kzGain*24;
-    if(isCap)bonus+=18;
-    if(isHomeDev)bonus+=18;
+    if(isCap)bonus+=16;
+    if(isHomeDev)bonus+=16;
     if(isAdvance&&movingVal<6)bonus+=10;
     if(distToOppK<=3&&movingVal<6)bonus+=18;
-    if(isQueenTrade&&prePh>10)bonus-=28;
-    if(isCastle)bonus+=12;
-    // Controlled gambit compensation window when sacrifice actively exposes king or creates threats
-    const drop=bestBaseSc-baseSc;
-    if(drop>0&&drop<=135&&(givesChk||kzGain>=2||m.cap>=100)){
-      bonus+=Math.min(48,kzGain*16+(givesChk?28:0));
-    }else if(drop>165){
-      bonus-=90;
+    if(isQueenTrade&&prePh>10)bonus-=30;
+    if(isCastle)bonus+=10;
+    if(movingVal===1&&isAdvance&&Math.abs(tc-(oppK&7))<=2&&prePh>10)bonus+=14; // attacking pawn break
+    const postT=countAttackedValuableTargets(b,side);
+    if(postT.undef>preTargets.undef)bonus+=24;
+    if(drop>0&&drop<=125&&(givesChk||kzGain>=2||m.cap>=100)){
+      bonus+=Math.min(44,kzGain*16+(givesChk?24:0));
+    }else if(drop>150){
+      bonus-=105;
     }
     return bonus;
   }
+  if(persona==="gotham_tactician"){
+    // Practical attacking player: initiative, tempo, coordinated attack, hold tension, practical defense
+    if(isHomeDev)bonus+=24;
+    if(isCenter&&(movingVal<=3))bonus+=18;
+    if(isCastle)bonus+=26;
+    if(givesChk&&drop<=65)bonus+=28;
+    if(kzGain>0)bonus+=kzGain*18;
+    if(isCap&&m.cap>=100)bonus+=16;
+    const postT=countAttackedValuableTargets(b,side);
+    if(postT.undef>preTargets.undef)bonus+=22;
+    if(postT.total>preTargets.total)bonus+=12;
+    // Maintain attacking tension instead of trading queens prematurely when holding initiative
+    if(isQueenTrade&&prePh>12&&bestBaseSc>=-20&&bestBaseSc<180)bonus-=24;
+    // Switch to practical positional improvement when no forcing target exists
+    if(kzGain===0&&!isCap&&movingVal===4){
+      let ownP=0;for(let r=0;r<8;r++)if(b[r*8+tc]===side)ownP++;
+      if(!ownP)bonus+=14;
+    }
+    // Practical defense & counterplay when under pressure
+    if(bestBaseSc<-45||preInChk){
+      if(isCap)bonus+=16;
+      if(givesChk&&drop<=60)bonus+=22;
+      if(isCastle)bonus+=18;
+    }
+    if(drop>105)bonus-=80;
+    return bonus;
+  }
   if(persona==="tactical_phantom"){
-    // Tactical fighter: forcing moves, open lines, active counterplay when defending
+    // Concrete tactical fighter: forcing moves, multi-piece tactics, sharp counterplay, sound exits
     if(givesChk)bonus+=40;
     if(isCap)bonus+=22;
     if(kzGain>0)bonus+=kzGain*16;
-    if(isHomeDev)bonus+=22;
+    if(isHomeDev)bonus+=20;
     if(isCenter)bonus+=14;
     if(isCastle)bonus+=18;
-    // High-value attack / fork potential
-    let attackedHigh=0;
-    for(let sq=0;sq<64;sq++){
-      const tp=b[sq];
-      if(tp&&((side===1&&tp<0)||(side===-1&&tp>0))&&Math.abs(tp)>=3&&attacked(b,sq,side))attackedHigh++;
-    }
-    bonus+=Math.min(28,attackedHigh*10);
+    const postT=countAttackedValuableTargets(b,side);
+    bonus+=Math.min(32,postT.total*9+postT.undef*12);
     if(isQueenTrade&&prePh>10&&bestBaseSc<160)bonus-=22;
-    // Defensive counterplay mode when position is unfavorable
     if(bestBaseSc<-55||preInChk){
       if(givesChk)bonus+=32;
       if(kzGain>0)bonus+=22;
       if(isAdvance&&movingVal<6)bonus+=10;
     }
-    if(bestBaseSc-baseSc>115)bonus-=70;
+    if(drop>95)bonus-=85;
     return bonus;
   }
   if(persona==="endgame_titan"){
-    // Universal positional master: healthy structure, worst-piece improvement, endgame conversion
-    if(isHomeDev)bonus+=20;
+    // Universal positional master: healthy structure, worst-piece improvement, favorable simplification
+    if(isHomeDev)bonus+=22;
     if(isCastle)bonus+=28;
     if(isCenter&&movingVal<=3)bonus+=16;
     if(prePh<=12&&movingVal===6){
       const kCenter=Math.max(0,4-(Math.abs(tr-3.5)+Math.abs(tc-3.5)));
-      bonus+=Math.round(kCenter*14);
+      bonus+=Math.round(kCenter*16);
     }
     // Simplify favorably when ahead in material/eval
-    if(bestBaseSc>=120&&isCap&&m.cap>=300)bonus+=26;
-    if(bestBaseSc>=150&&isQueenTrade)bonus+=30;
-    // Avoid speculative sacrifices
-    if(bestBaseSc-baseSc>85)bonus-=80;
-    // Mild preference for rook on open/semi-open file
+    if(bestBaseSc>=110&&isCap&&m.cap>=300)bonus+=26;
+    if(bestBaseSc>=140&&isQueenTrade)bonus+=32;
+    // Avoid unnecessary tactical chaos
+    if(drop>70)bonus-=90;
+    // Rook on open/semi-open file
     if(movingVal===4){
       let ownP=0,oppP=0;
       for(let r=0;r<8;r++){
@@ -6500,26 +6790,24 @@ function scorePersonaAdjustment(st,m,baseSc,bestBaseSc,persona,side,prePh,preKz,
         if(p===side)ownP++;
         else if(p===-side)oppP++;
       }
-      if(!ownP)bonus+=oppP?10:18;
+      if(!ownP)bonus+=oppP?10:20;
     }
     return bonus;
   }
   if(persona==="classical_virtuoso"){
-    // Classical precision: strict opening principles, central control, coordination, clean conversion
+    // Classical precision: opening discipline, central control, king shelter, accurate conversion
     if(st.fm<=12){
-      if(isHomeDev)bonus+=26;
-      if(isCenter&&(movingVal===1||movingVal===2||movingVal===3))bonus+=22;
-      if(isCastle)bonus+=34;
-      if(movingVal===1&&(tc===0||tc===7||tc===6)&&st.fm<=7&&!isCap)bonus-=20;
-      if(movingVal===5&&st.fm<=6&&!isCap&&!givesChk)bonus-=18;
+      if(isHomeDev)bonus+=28;
+      if(isCenter&&(movingVal===1||movingVal===2||movingVal===3))bonus+=24;
+      if(isCastle)bonus+=36;
+      if(movingVal===1&&(tc===0||tc===7||tc===6)&&st.fm<=7&&!isCap)bonus-=22;
+      if(movingVal===5&&st.fm<=6&&!isCap&&!givesChk)bonus-=20;
     }
-    if(givesChk)bonus+=16;
-    if(bestBaseSc>=160&&isCap&&m.cap>=300)bonus+=24;
-    if(bestBaseSc>=180&&isQueenTrade)bonus+=28;
-    // Keep own king sheltered in middlegame
-    if(prePh>12&&Math.abs((ownK&7)-3.5)>=2.5)bonus+=10;
-    // Penalize speculative sacrifices without clear compensation
-    if(bestBaseSc-baseSc>65)bonus-=75;
+    if(givesChk&&drop<=45)bonus+=14;
+    if(bestBaseSc>=150&&isCap&&m.cap>=300)bonus+=26;
+    if(bestBaseSc>=170&&isQueenTrade)bonus+=30;
+    if(prePh>12&&Math.abs((ownK&7)-3.5)>=2.5)bonus+=12;
+    if(drop>55)bonus-=95;
     return bonus;
   }
   return 0;
@@ -6566,7 +6854,6 @@ function pickMove(fen,diff){
       const pCand=pBook.filter(u=>legal.some(m=>(sqToStr(m.f)+sqToStr(m.t)+PCHAR[m.pr])===u));
       if(pCand.length){
         const pickUci=pCand[(Math.random()*pCand.length)|0];
-        // Alien Gambit knight sacrifice on f7 is specifically signature; play it directly!
         if(persona==="alien_trickster"&&pickUci==="g5f7")return pickUci;
         return pickUci;
       }
@@ -6583,8 +6870,10 @@ function pickMove(fen,diff){
   const prePh=boardPhase(st.b);
   const preKz=countKingZonePressure(st.b,side===1?st.bk:st.wk,side);
   const preInChk=attacked(st.b,side===1?st.wk:st.bk,-side);
+  const preTargets=countAttackedValuableTargets(st.b,side);
 
   let scored=legal.map(m=>({m,sc:0,baseSc:0}));
+  let bestBaseFinal=-1e9;
   for(let d=1;d<=cfg.maxD;d++){
     try{
       const next=[];
@@ -6600,7 +6889,7 @@ function pickMove(fen,diff){
         const item=next[i],m=item.m,u=makeMove(st,m);
         let bonus=0;
         if(persona){
-          bonus=scorePersonaAdjustment(st,m,item.baseSc,bestBase,persona,side,prePh,preKz,preInChk);
+          bonus=scorePersonaAdjustment(st,m,item.baseSc,bestBase,persona,side,prePh,preKz,preInChk,preTargets);
         }else if(cfg.agg){
           const oppK=(-side===1)?st.wk:st.bk;
           if(attacked(st.b,oppK,side))bonus+=cfg.agg;
@@ -6611,14 +6900,29 @@ function pickMove(fen,diff){
       }
       next.sort((a,b)=>b.sc-a.sc);
       scored=next;
+      bestBaseFinal=bestBase;
     }catch(e){break}
   }
+
+  /* Dedicated Alien Trickster Trap-Search Layer on top candidates */
+  if(persona==="alien_trickster"&&scored.length>1&&scored[0].baseSc<85000&&scored[0].baseSc>-85000){
+    const scanN=Math.min(10,scored.length);
+    for(let i=0;i<scanN;i++){
+      if(performance.now()>ctx.deadline-8)break;
+      const item=scored[i],u=makeMove(st,item.m);
+      item.sc+=analyzeAlienTrapPotential(st,item.m,side,item.baseSc,bestBaseFinal,ctx,preTargets);
+      unmake(st,u);
+    }
+    scored.sort((a,b)=>b.sc-a.sc);
+  }
+
   let chosen=scored[0].m;
-  const effNoise=(st.fm<=8&&scored[0].sc<9000)?Math.max(cfg.noise,persona==="classical_virtuoso"?8:16):cfg.noise;
-  if(effNoise>0&&scored.length>1){
+  const effNoise=(st.fm<=8&&scored[0].sc<9000)?Math.max(cfg.noise,persona==="classical_virtuoso"?6:12):cfg.noise;
+  if(effNoise>0&&scored.length>1&&scored[0].baseSc<85000){
     const top=scored[0].sc;
-    const pool=scored.filter((x,idx)=>idx<4&&(top-x.sc)<=effNoise);
-    chosen=pool[(Math.random()*pool.length)|0].m;
+    const baseSafety=persona==="classical_virtuoso"?40:(persona==="endgame_titan"?55:(persona==="tactical_phantom"?70:(persona==="gotham_tactician"?85:(persona==="alien_trickster"?125:9999))));
+    const pool=scored.filter((x,idx)=>idx<4&&(top-x.sc)<=effNoise&&(bestBaseFinal-x.baseSc)<=baseSafety);
+    if(pool.length)chosen=pool[(Math.random()*pool.length)|0].m;
   }
   return sqToStr(chosen.f)+sqToStr(chosen.t)+PCHAR[chosen.pr];
 }
@@ -6728,6 +7032,13 @@ function runFallbackAsync(fen,diff,cb){
       "rnbqkb1r/pp2pppp/2p2n2/8/3PN3/8/PPP2PPP/R1BQKBNR w":["e4g5"],
       "rnbqkb1r/pp2ppp1/2p2n1p/6N1/3P4/8/PPP2PPP/R1BQKBNR w":["g5f7"]
     },
+    gotham_tactician:{
+      "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
+      "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w":["g1f3"],
+      "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w":["f1c4","d2d4"],
+      "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5","e7e6","d7d5"],
+      "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["g8f6","d7d5"]
+    },
     tactical_phantom:{
       "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
       "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5"],
@@ -6741,8 +7052,8 @@ function runFallbackAsync(fen,diff,cb){
     classical_virtuoso:{
       "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w":["e2e4"],
       "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w":["f1b5"],
-      "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5"],
-      "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["g8f6"]
+      "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b":["c7c5","e7e5"],
+      "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b":["g8f6","d7d5"]
     }
   };
   const bkKey=fen.split(" ").slice(0,2).join(" ");
@@ -6751,7 +7062,7 @@ function runFallbackAsync(fen,diff,cb){
     if(cand.length)return setTimeout(()=>cb(cand[(Math.random()*cand.length)|0]),0);
   }
   let i=0,best=ms[0],bestSc=-1e9;
-  const agg=(diff==="mittens"?42:diff==="nightmare"?24:diff==="alien_trickster"?24:diff==="tactical_phantom"?18:diff==="hard"?11:diff==="classical_virtuoso"?9:0);
+  const agg=(diff==="mittens"?42:diff==="nightmare"?24:diff==="alien_trickster"?26:diff==="gotham_tactician"?20:diff==="tactical_phantom"?18:diff==="hard"?11:diff==="classical_virtuoso"?8:0);
   const endDeadline=performance.now()+220;
   function step(){
     const t0=performance.now();
@@ -6761,12 +7072,14 @@ function runFallbackAsync(fen,diff,cb){
       let sc=g.in_checkmate()?1e6:-evalShallow(g);
       if(agg&&g.in_check())sc+=agg;
       if(agg&&m.captured)sc+=Math.round(agg*.5);
+      if(diff==="gotham_tactician"&&/[d4e4c4f4d5e5]/.test(m.to))sc+=14;
       if(diff==="endgame_titan"&&m.flags&&/[kq]/.test(m.flags))sc+=28;
-      if(diff==="classical_virtuoso"&&g.history().length<=10&&/[d4e4d5e5]/.test(m.to))sc+=14;
+      if(diff==="classical_virtuoso"&&g.history().length<=10&&/[d4e4d5e5]/.test(m.to))sc+=16;
       if(diff==="easy")sc+=(Math.random()*340-170);
       else if(diff==="medium")sc+=Math.random()*55;
-      else if(diff==="alien_trickster")sc+=Math.random()*28;
-      else if(g.history().length<=8)sc+=Math.random()*14;
+      else if(diff==="alien_trickster")sc+=Math.random()*22;
+      else if(diff==="gotham_tactician")sc+=Math.random()*16;
+      else if(g.history().length<=8)sc+=Math.random()*10;
       g.undo();
       if(sc>bestSc){bestSc=sc;best=m}
       if(performance.now()>=endDeadline)break;
@@ -8570,8 +8883,8 @@ function buildPlayersMetaForMode(mode){
     const wId=String(S.bvbW||"easy"),bId=String(S.bvbB||"easy");
     const wBm=getBotMetaById(wId),bBm=getBotMetaById(bId);
     return {
-      w:{type:"bot",name:(wBm&&wBm.legendary)?botName(wBm):"Bot 1",diff:wId},
-      b:{type:"bot",name:(bBm&&bBm.legendary)?botName(bBm):"Bot 2",diff:bId}
+      w:{type:"bot",name:(wBm&&wBm.legendary)?botName(wBm):"Bot 1",diff:wId,botId:wId,accent:(wBm&&wBm.legendary)?wBm.accent:""},
+      b:{type:"bot",name:(bBm&&bBm.legendary)?botName(bBm):"Bot 2",diff:bId,botId:bId,accent:(bBm&&bBm.legendary)?bBm.accent:""}
     };
   }
   if(m==="bot"){
@@ -8579,19 +8892,20 @@ function buildPlayersMetaForMode(mode){
     const bDiff=String(P.diff||"easy");
     const bm=getBotMetaById(bDiff);
     const bName=(bm&&bm.legendary)?botName(bm):"Bot";
+    const bAccent=(bm&&bm.legendary)?bm.accent:"";
     return S.col==="b"
-      ?{w:{type:"bot",name:bName,diff:bDiff},b:{type:"human",name:hName,diff:""}}
-      :{w:{type:"human",name:hName,diff:""},b:{type:"bot",name:bName,diff:bDiff}};
+      ?{w:{type:"bot",name:bName,diff:bDiff,botId:bDiff,accent:bAccent},b:{type:"human",name:hName,diff:"",botId:"",accent:""}}
+      :{w:{type:"human",name:hName,diff:"",botId:"",accent:""},b:{type:"bot",name:bName,diff:bDiff,botId:bDiff,accent:bAccent}};
   }
   if(m==="coach"){
     const hName=P.name||t("defaultPlayerName")||"Player";
     return S.col==="b"
-      ?{w:{type:"bot",name:"Coach Gemini",diff:"coach"},b:{type:"human",name:hName,diff:""}}
-      :{w:{type:"human",name:hName,diff:""},b:{type:"bot",name:"Coach Gemini",diff:"coach"}};
+      ?{w:{type:"bot",name:"Coach Gemini",diff:"coach",botId:"",accent:""},b:{type:"human",name:hName,diff:"",botId:"",accent:""}}
+      :{w:{type:"human",name:hName,diff:"",botId:"",accent:""},b:{type:"bot",name:"Coach Gemini",diff:"coach",botId:"",accent:""}};
   }
   return {
-    w:{type:"human",name:P.name||"Player",diff:""},
-    b:{type:"human",name:"Player",diff:""}
+    w:{type:"human",name:P.name||"Player",diff:"",botId:"",accent:""},
+    b:{type:"human",name:"Player",diff:"",botId:"",accent:""}
   };
 }
 function sanitizePlayersMeta(obj){
@@ -8600,8 +8914,11 @@ function sanitizePlayersMeta(obj){
     if(!s||typeof s!=="object")return null;
     const type=s.type==="bot"?"bot":"human";
     const name=String(s.name||"").trim();
-    const diff=String(s.diff||"").trim();
-    return name?{type,name,diff}:null;
+    const diff=String(s.diff||s.botId||"").trim();
+    const botId=String(s.botId||(type==="bot"?diff:"")||"").trim();
+    const bm=botId?getBotMetaById(botId):null;
+    const accent=(bm&&bm.legendary)?bm.accent:String(s.accent||"").trim();
+    return name?{type,name,diff,botId,accent}:null;
   };
   const w=cleanSide(obj.w),b=cleanSide(obj.b);
   return (w&&b)?{w,b}:null;
@@ -8865,7 +9182,7 @@ function computeCapturedState(){
 function saveMatchState(){
   try{
     if(!S.g||S.replay)return;
-    if(S.mode!=="basic"&&S.mode!=="bot"&&S.mode!=="coach"&&S.mode!=="sandbox")return;
+    if(S.mode!=="basic"&&S.mode!=="bot"&&S.mode!=="bvb"&&S.mode!=="coach"&&S.mode!=="sandbox")return;
     const payload={
       v:1,
       mode:S.mode,
@@ -8877,6 +9194,8 @@ function saveMatchState(){
       basicP2:S.basicP2,
       flip:S.flip,
       diff:P.diff,
+      bvbW:S.bvbW,
+      bvbB:S.bvbB,
       last:S.last,
       over:S.over,
       overSpec:S.overSpec,
@@ -8925,7 +9244,7 @@ function restoreMatchState(){
       const fp=String(d.fen).split(" ");
       S.g=createSandboxGame(d.sbBoard,S.sbCfg.rules,{turn:d.turn||fp[1],ep:fp[3],half:fp[4],full:fp[5]});
       S.flip=false;
-    }else if(d.mode==="basic"||d.mode==="bot"||d.mode==="coach"){
+    }else if(d.mode==="basic"||d.mode==="bot"||d.mode==="bvb"||d.mode==="coach"){
       const g=new Chess();
       let loaded=false;
       if(d.pgn&&typeof g.load_pgn==="function"){
@@ -8946,6 +9265,8 @@ function restoreMatchState(){
       S.col=(d.col==="b"||d.col==="w")?d.col:"w";
       if(d.basicP2==="face"||d.basicP2==="same")S.basicP2=d.basicP2;
       if(d.diff&&VALID_DIFFS.has(d.diff))P.diff=d.diff;
+      if(d.bvbW&&VALID_DIFFS.has(d.bvbW))S.bvbW=d.bvbW;
+      if(d.bvbB&&VALID_DIFFS.has(d.bvbB))S.bvbB=d.bvbB;
       if(isAutoFlipTurn()){
         S.flip=S.g.turn()==="b";
       }else if(S.mode==="bot"){
@@ -9566,7 +9887,7 @@ function buildReplaySession(origMoves,opts){
     };
     if(a.isKey)notableIndices.push(i);
   }
-  if(o.importedMeta)S.flip=false;
+  if(o.importedMeta&&!o.importedMeta.isLive)S.flip=false;
   else if(S.mode==="basic"&&S.basicP2==="same")S.flip=false;
   S.dr={a:[],h:{}};S.ds=null;S.pv=null;
   S.coachArrows=[];S.hintArrow=null;_ovCache=null;
@@ -9594,7 +9915,23 @@ function enterReplayMode(){
   const isSb=!!S.g.isSandbox;
   const sbStart=isSb?(S.g.getStartSnap?S.g.getStartSnap():{bd:S.sbCfg.board,turn:"w",ep:null,half:0,full:1}):null;
   const timing=getCurrentTimingPayload();
-  const opts={isSb,sbStart,sbRules:isSb?S.g.rules:null,timing};
+  const livePlayers=buildPlayersMetaForMode(S.mode);
+  const importedMeta=(S.mode==="bvb"||S.mode==="bot"||S.mode==="coach")?{
+    format:"classic",
+    mode:S.mode,
+    players:livePlayers,
+    headers:{
+      White:livePlayers.w.name,
+      Black:livePlayers.b.name,
+      WhiteBotId:livePlayers.w.type==="bot"?livePlayers.w.botId:"",
+      BlackBotId:livePlayers.b.type==="bot"?livePlayers.b.botId:""
+    },
+    result:"*",
+    finalStatus:S.over?"ended":"ongoing",
+    fileName:"",
+    isLive:true
+  }:null;
+  const opts={isSb,sbStart,sbRules:isSb?S.g.rules:null,timing,importedMeta};
   openReplayModePicker(origMoves,opts);
 }
 
@@ -9859,12 +10196,12 @@ function importPgnIntoReplay(rawText,fileName){
   if(!importedPlayers&&parsed.headers){
     const wId=String(parsed.headers.WhiteBotId||"").trim();
     const bId=String(parsed.headers.BlackBotId||"").trim();
-    const wBm=isLegendaryBot(wId)?getBotMetaById(wId):null;
-    const bBm=isLegendaryBot(bId)?getBotMetaById(bId):null;
+    const wBm=wId&&VALID_DIFFS.has(wId)?getBotMetaById(wId):null;
+    const bBm=bId&&VALID_DIFFS.has(bId)?getBotMetaById(bId):null;
     if(wBm||bBm){
       importedPlayers={
-        w:wBm?{type:"bot",name:botName(wBm),diff:wBm.id}:{type:"human",name:String(parsed.headers.White||"White"),diff:""},
-        b:bBm?{type:"bot",name:botName(bBm),diff:bBm.id}:{type:"human",name:String(parsed.headers.Black||"Black"),diff:""}
+        w:wBm?{type:"bot",name:(wBm.legendary?botName(wBm):(String(parsed.headers.White||"Bot 1"))),diff:wBm.id,botId:wBm.id,accent:wBm.legendary?wBm.accent:""}:{type:"human",name:String(parsed.headers.White||"White"),diff:"",botId:"",accent:""},
+        b:bBm?{type:"bot",name:(bBm.legendary?botName(bBm):(String(parsed.headers.Black||"Bot 2"))),diff:bBm.id,botId:bBm.id,accent:bBm.legendary?bBm.accent:""}:{type:"human",name:String(parsed.headers.Black||"Black"),diff:"",botId:"",accent:""}
       };
       if(!importedMode)importedMode=(wBm&&bBm)?"bvb":"bot";
     }
@@ -10212,7 +10549,7 @@ function renderReplayPanel(){
   rpEl.hidden=false;
   const rp=S.replay,tot=rp.frames.length-1,curF=rp.frames[rp.idx];
   const info=formatReplayFrame(curF,rp.notableIndices.length);
-  const isImported=!!rp.importedMeta;
+  const isImported=!!(rp.importedMeta&&!rp.importedMeta.isLive);
   const commLbl=isImported?t("replayPgnAnalyticsLbl"):t("replayCommentatorLbl");
   const msgTxt=(rp.idx===0&&isImported)
     ?(rp.notableIndices.length>0
@@ -10224,17 +10561,19 @@ function renderReplayPanel(){
     ?`${t("replayMoveLabel",{n:rp.idx,tot})} · ${mv.from}→${mv.to}`
     :t("replayStartPos");
   const impPlayers=rp.importedMeta&&rp.importedMeta.players;
-  const impHasLp=!!(impPlayers&&((impPlayers.w&&isLegendaryBot(impPlayers.w.diff))||(impPlayers.b&&isLegendaryBot(impPlayers.b.diff))));
-  const lpMatchTag=impHasLp
+  const wImpId=impPlayers&&impPlayers.w?(impPlayers.w.botId||impPlayers.w.diff):"";
+  const bImpId=impPlayers&&impPlayers.b?(impPlayers.b.botId||impPlayers.b.diff):"";
+  const impHasBotPill=!!(impPlayers&&((impPlayers.w&&impPlayers.w.type==="bot"&&(isLegendaryBot(wImpId)||wImpId==="mittens"))||(impPlayers.b&&impPlayers.b.type==="bot"&&(isLegendaryBot(bImpId)||bImpId==="mittens"))));
+  const lpMatchTag=impHasBotPill
     ?`<div class="rp-sub-row" style="flex-wrap:wrap;gap:5px">`+
-      `${isLegendaryBot(impPlayers.w.diff)?botAccentPillHtml(impPlayers.w.diff):escHtmlSafe(impPlayers.w.name||"White")}`+
+      `${(impPlayers.w.type==="bot"&&(isLegendaryBot(wImpId)||wImpId==="mittens"))?botAccentPillHtml(wImpId):escHtmlSafe(impPlayers.w.name||"White")}`+
       `<span class="mu" style="font-size:10px;font-weight:700">vs</span>`+
-      `${isLegendaryBot(impPlayers.b.diff)?botAccentPillHtml(impPlayers.b.diff):escHtmlSafe(impPlayers.b.name||"Black")}`+
+      `${(impPlayers.b.type==="bot"&&(isLegendaryBot(bImpId)||bImpId==="mittens"))?botAccentPillHtml(bImpId):escHtmlSafe(impPlayers.b.name||"Black")}`+
     `</div>`
     :"";
   const impTag=isImported
     ?`<div class="rp-sub-row"><span class="rp-imp-tag">${rp.importedMeta.format==="modern"?t("importBadgeModern"):t("importBadgeClassic")}</span></div>${lpMatchTag}`
-    :"";
+    :lpMatchTag;
   const finalAnHtml=(tot>0&&rp.idx===tot)?computeFinalAnalytics(rp):"";
   const pillsHtml=rp.notableIndices.length
     ?`<div class="rp-pills">${rp.notableIndices.map(ni=>{
@@ -10943,7 +11282,7 @@ function renderBotModeButtons(){
       `</button>`;
     }).join("")+
   `</div>`;
-  const lpHtml=`<div class="lp-sec-hdr"><span class="lp-sec-title">LEGENDARY PERSONALITIES</span><span class="lp-sec-sub">Medium → Expert</span></div>`+
+  const lpHtml=`<div class="lp-sec-hdr"><span class="lp-sec-title">LEGENDARY PERSONALITIES</span><span class="lp-sec-sub">Medium → Master</span></div>`+
     `<div class="lp-list">`+
     LEGENDARY_BOT_MODES.map(b=>{
       const act=P.diff===b.id;
@@ -10970,14 +11309,17 @@ function setHtmlIfChanged(el,html){
 
 function renderHeaderAndMenu(){
   setHtmlIfChanged($("#hdr"),
-    `<div class="brand-group">`+
-      `<span class="app-badge" aria-hidden="true">${IC.queenLogo}</span>`+
-      `<div class="brand-meta"><span class="brand-title">Rookie: Learn Chess</span><span class="brand-sub">${modeLabel()}</span></div>`+
+    `<div class="hdr-top">`+
+      `<div class="brand-group">`+
+        `<span class="app-badge" aria-hidden="true">${IC.queenLogo}</span>`+
+        `<div class="brand-meta"><span class="brand-title">Rookie: Learn Chess</span></div>`+
+      `</div>`+
+      `<div class="hdr-actions">`+
+        `<button data-a="mute" class="icon-btn ${P.mute?"":"on"}" aria-label="${P.mute?t("unmute"):t("mute")}">${P.mute?IC.volOff:IC.volOn}</button>`+
+        `<button data-a="toggle-menu" class="menu-btn" aria-expanded="${S.menuOpen}"><span>${t("options")}</span>${IC.chev}</button>`+
+      `</div>`+
     `</div>`+
-    `<div class="hdr-actions">`+
-      `<button data-a="mute" class="icon-btn ${P.mute?"":"on"}" aria-label="${P.mute?t("unmute"):t("mute")}">${P.mute?IC.volOff:IC.volOn}</button>`+
-      `<button data-a="toggle-menu" class="menu-btn" aria-expanded="${S.menuOpen}"><span>${t("options")}</span>${IC.chev}</button>`+
-    `</div>`
+    `<div class="hdr-sub-row"><span class="brand-sub">${modeLabel()}</span></div>`
   );
 
   const bg=$("#menu-backdrop"),pop=$("#menu-pop");
@@ -11148,6 +11490,16 @@ function renderStatusAndBanner(){
     sbEl.classList.toggle("result-win",resultCls==="result-win");
     sbEl.classList.toggle("result-lose",resultCls==="result-lose");
     sbEl.classList.toggle("result-draw",resultCls==="result-draw");
+    let statusLpAc="";
+    if(!S.replay&&!S.over){
+      if(S.mode==="bvb"){
+        const actBot=getBotMetaById(g.turn()==="w"?S.bvbW:S.bvbB);
+        if(actBot&&actBot.legendary)statusLpAc=actBot.accent;
+      }else if(S.mode==="bot"&&bm&&bm.legendary&&g.turn()!==S.col){
+        statusLpAc=bm.accent;
+      }
+    }
+    sbEl.style.boxShadow=statusLpAc?`inset 3.5px 0 0 ${statusLpAc}`:"";
   }
   const pvEl=$("#play-view");
   if(pvEl){
@@ -11604,7 +11956,7 @@ function formatPgnExport(style,withClock,rec){
   if(targetRec){
     const hm=resolveHistoryMatchMeta(targetRec);
     const ev=hm.mode==="bvb"?`Rookie Chess (Bot vs Bot: ${diffLabelCap(hm.wDiff)||"Easy"} vs ${diffLabelCap(hm.bDiff)||"Easy"})`:
-             hm.mode==="bot"?`Rookie Chess (Bot ${targetRec.diff||"easy"})`:
+             hm.mode==="bot"?`Rookie Chess (Bot ${isLegendaryBot(hm.wBotId||hm.bBotId||targetRec.diff)?diffLabelCap(hm.wBotId||hm.bBotId||targetRec.diff):(targetRec.diff||"easy")})`:
              hm.mode==="coach"?"Rookie Chess (Coach Gemini)":
              hm.mode==="sandbox"?"Rookie Chess (Sandbox)":
              hm.mode==="basic"?"Rookie Chess (2-Player)":
@@ -11617,6 +11969,8 @@ function formatPgnExport(style,withClock,rec){
       `[Black "${String(hm.pgnBlack||"Black").replace(/"/g,"'")}"]`,
       `[Result "${targetRec.pgnResult||"*"}"]`
     ];
+    if(hm.wType==="bot"&&hm.wBotId&&VALID_DIFFS.has(hm.wBotId))hdrs.push(`[WhiteBotId "${hm.wBotId}"]`);
+    if(hm.bType==="bot"&&hm.bBotId&&VALID_DIFFS.has(hm.bBotId))hdrs.push(`[BlackBotId "${hm.bBotId}"]`);
     if(targetRec.startFen&&normalizeFenForFingerprint(targetRec.startFen)!==RC_STD_FEN){
       hdrs.push(`[SetUp "1"]`);
       hdrs.push(`[FEN "${targetRec.startFen}"]`);
@@ -11627,6 +11981,25 @@ function formatPgnExport(style,withClock,rec){
   const g=S.g;if(!g)return "";
   const hist=g.history({verbose:true});
   let base="";
+  if(S.mode==="bvb"||S.mode==="bot"){
+    const lp=buildPlayersMetaForMode(S.mode);
+    const ev=S.mode==="bvb"
+      ?`Rookie Chess (Bot vs Bot: ${diffLabelCap(S.bvbW)||"Easy"} vs ${diffLabelCap(S.bvbB)||"Easy"})`
+      :`Rookie Chess (Bot ${isLegendaryBot(P.diff)?diffLabelCap(P.diff):(P.diff||"easy")})`;
+    const pgnRes=S.over?(S.mateWin==="w"?"1-0":(S.mateWin==="b"?"0-1":"1/2-1/2")):"*";
+    const hdrs=[
+      `[Event "${String(ev).replace(/"/g,"'")}"]`,
+      `[Site "Rookie Chess"]`,
+      `[Date "${pgnDateStr(Date.now())}"]`,
+      `[White "${String(lp.w.name||"White").replace(/"/g,"'")}"]`,
+      `[Black "${String(lp.b.name||"Black").replace(/"/g,"'")}"]`,
+      `[Result "${pgnRes}"]`
+    ];
+    if(lp.w.type==="bot"&&lp.w.botId&&VALID_DIFFS.has(lp.w.botId))hdrs.push(`[WhiteBotId "${lp.w.botId}"]`);
+    if(lp.b.type==="bot"&&lp.b.botId&&VALID_DIFFS.has(lp.b.botId))hdrs.push(`[BlackBotId "${lp.b.botId}"]`);
+    const tp=withClock?getCurrentTimingPayload():null;
+    return formatPgnExportForMoves(hist,style,withClock,{headers:hdrs,pgnResult:pgnRes,timingPayload:tp});
+  }
   if(style==="modern"){
     base=formatPgnExportForMoves(hist,"modern",false);
   }else{
@@ -11853,14 +12226,17 @@ function resolveHistoryMatchMeta(rec){
   const r=rec||{};
   const validModes=["bvb","bot","basic","coach","sandbox"];
   let mode=validModes.includes(r.mode)?r.mode:"";
-  const hasLpId=isLegendaryBot(r.whiteDiff)||isLegendaryBot(r.blackDiff)||isLegendaryBot(r.bvbW)||isLegendaryBot(r.bvbB)||isLegendaryBot(r.diff);
+  const rWId=String(r.whiteBotId||r.whiteDiff||r.bvbW||"").trim();
+  const rBId=String(r.blackBotId||r.blackDiff||r.bvbB||"").trim();
+  const rBotId=String(r.botId||r.diff||"").trim();
+  const hasLpId=isLegendaryBot(rWId)||isLegendaryBot(rBId)||isLegendaryBot(rBotId);
   // Safe inference only for older records missing explicit mode metadata
   if(!mode){
     if(r.whiteType==="bot"&&r.blackType==="bot")mode="bvb";
-    else if(isLegendaryBot(r.whiteDiff)&&isLegendaryBot(r.blackDiff))mode="bvb";
+    else if(isLegendaryBot(rWId)&&isLegendaryBot(rBId))mode="bvb";
     else if(r.whiteType==="bot"||r.blackType==="bot"){
       mode=(r.whiteName==="Coach Gemini"||r.blackName==="Coach Gemini")?"coach":"bot";
-    }else if(r.diff||hasLpId){
+    }else if(rBotId||hasLpId){
       mode=(r.bvbW||r.bvbB)?"bvb":"bot";
     }else if(typeof r.opponentName==="string"&&r.opponentName.trim()){
       const opp=r.opponentName.trim();
@@ -11874,24 +12250,34 @@ function resolveHistoryMatchMeta(rec){
 
   let wType=r.whiteType||(effMode==="bvb"?"bot":(effMode==="bot"||effMode==="coach"?(r.playerColor==="b"?"bot":"human"):"human"));
   let bType=r.blackType||(effMode==="bvb"?"bot":(effMode==="bot"||effMode==="coach"?(r.playerColor==="b"?"human":"bot"):"human"));
-  let wDiff=r.whiteDiff||(effMode==="bvb"?r.bvbW:(wType==="bot"?r.diff:""));
-  let bDiff=r.blackDiff||(effMode==="bvb"?r.bvbB:(bType==="bot"?r.diff:""));
+  let wDiff=String(r.whiteBotId||r.whiteDiff||(effMode==="bvb"?r.bvbW:(wType==="bot"?(r.botId||r.diff):""))||"").trim();
+  let bDiff=String(r.blackBotId||r.blackDiff||(effMode==="bvb"?r.bvbB:(bType==="bot"?(r.botId||r.diff):""))||"").trim();
   let wName=r.whiteName||"";
   let bName=r.blackName||"";
 
-  const wBm=isLegendaryBot(wDiff)?getBotMetaById(wDiff):null;
-  const bBm=isLegendaryBot(bDiff)?getBotMetaById(bDiff):null;
+  const wBm=wType==="bot"&&VALID_DIFFS.has(wDiff)?getBotMetaById(wDiff):null;
+  const bBm=bType==="bot"&&VALID_DIFFS.has(bDiff)?getBotMetaById(bDiff):null;
+  const wLp=(wBm&&wBm.legendary)?wBm:null;
+  const bLp=(bBm&&bBm.legendary)?bBm:null;
+
+  // Guard against legacy records falsely showing Mittens when bot ID is not mittens
+  if(wType==="bot"&&wDiff!=="mittens"&&/mittens/i.test(wName)){
+    wName=wLp?botName(wLp):"Bot 1";
+  }
+  if(bType==="bot"&&bDiff!=="mittens"&&/mittens/i.test(bName)){
+    bName=bLp?botName(bLp):"Bot 2";
+  }
 
   if(effMode==="bvb"){
-    if(!wName)wName=wBm?botName(wBm):"Bot 1";
-    if(!bName)bName=bBm?botName(bBm):"Bot 2";
+    if(!wName)wName=wLp?botName(wLp):"Bot 1";
+    if(!bName)bName=bLp?botName(bLp):"Bot 2";
   }else if(effMode==="bot"){
     if(wType==="bot"){
-      if(!wName)wName=wBm?botName(wBm):"Bot";
+      if(!wName)wName=wLp?botName(wLp):"Bot";
       if(!bName)bName=r.playerName||"Player";
     }else{
       if(!wName)wName=r.playerName||"Player";
-      if(!bName)bName=bBm?botName(bBm):"Bot";
+      if(!bName)bName=bLp?botName(bLp):"Bot";
     }
   }else if(effMode==="coach"){
     if(wType==="bot"){
@@ -11924,19 +12310,19 @@ function resolveHistoryMatchMeta(rec){
   const matchup=effMode==="unknown"
     ?`${wName} vs ${bName}`
     :`${wLabel} vs ${bLabel}`;
-  const bvbSideTitle=(name,diff,bm,fallback)=>{
-    if(bm&&bm.legendary)return botName(bm);
+  const bvbSideTitle=(name,diff,lp,fallback)=>{
+    if(lp)return botName(lp);
     return `${fallback}${fmtDiff(diff)?` (${fmtDiff(diff)})`:""}`;
   };
   const title=effMode==="bvb"
-    ?`${bvbSideTitle(wName,wDiff,wBm,"Bot 1")} vs ${bvbSideTitle(bName,bDiff,bBm,"Bot 2")}`
+    ?`${bvbSideTitle(wName,wDiff,wLp,"Bot 1")} vs ${bvbSideTitle(bName,bDiff,bLp,"Bot 2")}`
     :(effMode==="unknown"
       ?"Unknown Mode"
       :(effMode==="basic"
         ?`${wName} vs ${bName}`
-        :(effMode==="bot"&&(wBm||bBm)
-          ?`${r.playerName||"Player"} vs ${botName(wBm||bBm)}`
-          :(r.opponentName||matchup))));
+        :(effMode==="bot"&&(wLp||bLp)
+          ?`${r.playerName||"Player"} vs ${botName(wLp||bLp)}`
+          :(r.opponentName&&!(wDiff!=="mittens"&&bDiff!=="mittens"&&/mittens/i.test(r.opponentName))?r.opponentName:matchup))));
 
   const isSideOutcome=effMode==="basic"||effMode==="bvb"||effMode==="sandbox"||effMode==="unknown";
   const resLbl=isSideOutcome
@@ -11944,18 +12330,20 @@ function resolveHistoryMatchMeta(rec){
     :(r.result==="win"?t("ghWin"):(r.result==="loss"?t("ghLoss"):t("ghDraw")));
   const badgeCls=r.result==="win"?"win":(r.result==="loss"?"loss":"draw");
   const modeLabel=hasExplicitMode?histModeLabel(effMode):"Unknown Mode";
-  const pgnSide=(name,type,diff,bm)=>{
-    if(type==="bot"&&bm&&bm.legendary)return name===botName(bm)?name:`${name} (${botName(bm)})`;
+  const pgnSide=(name,type,diff,lp)=>{
+    if(type==="bot"&&lp)return name===botName(lp)?name:`${name} (${botName(lp)})`;
     return type==="bot"&&fmtDiff(diff)?`${name} (${fmtDiff(diff)})`:name;
   };
-  const pgnWhite=pgnSide(wName,wType,wDiff,wBm);
-  const pgnBlack=pgnSide(bName,bType,bDiff,bBm);
+  const pgnWhite=pgnSide(wName,wType,wDiff,wLp);
+  const pgnBlack=pgnSide(bName,bType,bDiff,bLp);
+  const wAccent=wLp?wLp.accent:(wDiff==="mittens"?"#ef4444":"");
+  const bAccent=bLp?bLp.accent:(bDiff==="mittens"?"#ef4444":"");
   const players={
-    w:{type:wType,name:wName,diff:String(wDiff||"")},
-    b:{type:bType,name:bName,diff:String(bDiff||"")}
+    w:{type:wType,name:wName,diff:String(wDiff||""),botId:wType==="bot"?String(wDiff||""):"",accent:wAccent},
+    b:{type:bType,name:bName,diff:String(bDiff||""),botId:bType==="bot"?String(bDiff||""):"",accent:bAccent}
   };
-  const lpAccent=(wBm&&bBm)?"":((wBm||bBm)?(wBm||bBm).accent:"");
-  return {mode:effMode,modeLabel,title,matchup,wName,bName,wType,bType,wDiff,bDiff,wBm,bBm,lpAccent,pgnWhite,pgnBlack,players,resLbl,badgeCls};
+  const lpAccent=(wLp&&bLp)?"":((wLp||bLp)?(wLp||bLp).accent:"");
+  return {mode:effMode,modeLabel,title,matchup,wName,bName,wType,bType,wDiff,bDiff,wBotId:wType==="bot"?wDiff:"",bBotId:bType==="bot"?bDiff:"",wBm:wLp,bBm:bLp,wIsMittens:wType==="bot"&&wDiff==="mittens",bIsMittens:bType==="bot"&&bDiff==="mittens",wAccent,bAccent,lpAccent,pgnWhite,pgnBlack,players,resLbl,badgeCls};
 }
 function buildTimingPayloadFromHistoryRec(rec){
   if(!rec||!Array.isArray(rec.moves)||!rec.moves.length)return null;
@@ -12015,8 +12403,8 @@ function buildMatchPgn(rec){
     `[Black "${String(hm.pgnBlack||"Black").replace(/"/g,"'")}"]`,
     `[Result "${rec.pgnResult||"*"}"]`
   ];
-  if(hm.wType==="bot"&&isLegendaryBot(hm.wDiff))hdrs.push(`[WhiteBotId "${hm.wDiff}"]`);
-  if(hm.bType==="bot"&&isLegendaryBot(hm.bDiff))hdrs.push(`[BlackBotId "${hm.bDiff}"]`);
+  if(hm.wType==="bot"&&hm.wBotId&&VALID_DIFFS.has(hm.wBotId))hdrs.push(`[WhiteBotId "${hm.wBotId}"]`);
+  if(hm.bType==="bot"&&hm.bBotId&&VALID_DIFFS.has(hm.bBotId))hdrs.push(`[BlackBotId "${hm.bBotId}"]`);
   if(rec.startFen&&normalizeFenForFingerprint(rec.startFen)!==RC_STD_FEN){
     hdrs.push(`[SetUp "1"]`);
     hdrs.push(`[FEN "${rec.startFen}"]`);
@@ -12086,6 +12474,7 @@ function autoSaveCompletedMatch(key,vars,resCode){
     mode:S.mode,
     basicP2:S.basicP2||"face",
     diff:S.mode==="bot"?P.diff:"",
+    botId:S.mode==="bot"?P.diff:"",
     bvbW:isBvb?S.bvbW:"",
     bvbB:isBvb?S.bvbB:"",
     whiteType:players.w.type,
@@ -12094,6 +12483,10 @@ function autoSaveCompletedMatch(key,vars,resCode){
     blackName:players.b.name,
     whiteDiff:wDiff,
     blackDiff:bDiff,
+    whiteBotId:players.w.type==="bot"?players.w.botId:"",
+    blackBotId:players.b.type==="bot"?players.b.botId:"",
+    whiteAccent:players.w.accent||"",
+    blackAccent:players.b.accent||"",
     playerColor:isBvb||S.mode==="basic"||S.mode==="sandbox"?"w":S.col,
     playerName,opponentName,
     result,pgnResult,reason:key,
@@ -12166,13 +12559,14 @@ function renderHistItemHtml(m){
   const subMid=hm.mode==="bvb"
     ?`${hm.modeLabel} · ${t("ghMoves",{n:m.totalMoves})} · ${formatHistDuration(m.durationSec)}`
     :`${hm.modeLabel} · ${colName(m.playerColor||"w")} · ${t("ghMoves",{n:m.totalMoves})} · ${formatHistDuration(m.durationSec)}`;
-  const dotsHtml=(hm.wBm||hm.bBm)
+  const dotsHtml=(hm.wBm||hm.bBm||hm.wIsMittens||hm.bIsMittens)
     ?`<span style="display:inline-flex;align-items:center;gap:3px;margin-right:5px;vertical-align:middle">`+
-      `${hm.wBm?`<span class="lp-dot" style="background:${hm.wBm.accent}" aria-hidden="true"></span>`:""}`+
-      `${hm.bBm?`<span class="lp-dot" style="background:${hm.bBm.accent}" aria-hidden="true"></span>`:""}`+
+      `${(hm.wBm||hm.wIsMittens)?`<span class="lp-dot" style="background:${hm.wAccent}" aria-hidden="true"></span>`:""}`+
+      `${(hm.bBm||hm.bIsMittens)?`<span class="lp-dot" style="background:${hm.bAccent}" aria-hidden="true"></span>`:""}`+
     `</span>`
     :"";
-  const itemStyle=hm.lpAccent?` style="box-shadow:inset 3px 0 0 ${hm.lpAccent}"`:(hm.wBm&&hm.bBm?` style="box-shadow:inset 3px 0 0 ${hm.wBm.accent}"`:"");
+  const barAc=hm.lpAccent||(hm.wBm&&hm.bBm?hm.wBm.accent:(hm.wIsMittens||hm.bIsMittens?"#ef4444":""));
+  const itemStyle=barAc?` style="box-shadow:inset 3px 0 0 ${barAc}"`:"";
   return `<div class="hist-item" data-a="hist-open" data-id="${m.id}" role="button" tabindex="0"${itemStyle}>`+
     `<span class="hist-res-badge ${hm.badgeCls}">${hm.resLbl}</span>`+
     `<div class="hist-body">`+
@@ -12306,7 +12700,13 @@ function replaySavedMatch(rec){
       format:"classic",
       mode:hm.mode==="unknown"?"":hm.mode,
       players:hm.players,
-      headers:{White:hm.pgnWhite,Black:hm.pgnBlack,Result:rec.pgnResult},
+      headers:{
+        White:hm.pgnWhite,
+        Black:hm.pgnBlack,
+        WhiteBotId:hm.wBotId||"",
+        BlackBotId:hm.bBotId||"",
+        Result:rec.pgnResult
+      },
       result:rec.pgnResult||"*",
       finalStatus:rec.reason==="overMate"?"mate":(rec.result==="draw"?"draw":"ongoing"),
       fileName:""
@@ -12341,10 +12741,10 @@ function renderGameHistoryModal(){
     const confDel=S.histConfirmDelId===selRec.id
       ?`<div class="hist-confirm"><span>${t("ghConfirmDel")}</span><div class="hist-confirm-btns"><button data-a="hist-del-ok" data-id="${selRec.id}" class="pri" style="background:#ef4444;color:#fff">${t("ghYesDelete")}</button><button data-a="hist-del-cancel">${t("cancel")}</button></div></div>`
       :"";
-    const lpDetPills=(hm.wBm||hm.bBm)
+    const lpDetPills=(hm.wBm||hm.bBm||hm.wIsMittens||hm.bIsMittens)
       ?`<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:2px 0">`+
-        `${hm.wBm?botAccentPillHtml(hm.wBm.id,`${botName(hm.wBm)} · ${botDiffLbl(hm.wBm)}`):""}`+
-        `${hm.bBm?botAccentPillHtml(hm.bBm.id,`${botName(hm.bBm)} · ${botDiffLbl(hm.bBm)}`):""}`+
+        `${hm.wBm?botAccentPillHtml(hm.wBm.id,`${botName(hm.wBm)} · ${botDiffLbl(hm.wBm)}`):(hm.wIsMittens?botAccentPillHtml("mittens"):"")}`+
+        `${hm.bBm?botAccentPillHtml(hm.bBm.id,`${botName(hm.bBm)} · ${botDiffLbl(hm.bBm)}`):(hm.bIsMittens?botAccentPillHtml("mittens"):"")}`+
       `</div>`
       :"";
     card.innerHTML=
