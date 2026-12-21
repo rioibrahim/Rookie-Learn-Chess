@@ -519,12 +519,14 @@ header#hdr{
 #gm-bg{
   padding:calc(16px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px));
 }
-.gm-card{
+.modal-card.gm-card{
   width:min(404px,100%);
   max-height:min(82dvh,calc(100dvh - 36px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
   display:flex;
   flex-direction:column;
   padding:0;
+  gap:0;
+  text-align:left;
   border-radius:18px;
   overflow:hidden;
   background:var(--pn);
@@ -540,10 +542,11 @@ header#hdr{
   display:grid;
   grid-template-columns:36px minmax(0,1fr) 36px;
   align-items:center;
-  gap:12px;
+  gap:10px;
   padding:15px 16px 13px;
   border-bottom:1px solid color-mix(in srgb,var(--bd) 75%,transparent);
   flex:0 0 auto;
+  text-align:left;
 }
 .gm-emblem{
   width:36px;
@@ -556,29 +559,34 @@ header#hdr{
   color:var(--mu);
 }
 .gm-emblem svg{width:19px;height:19px}
-.gm-hdr-txt{
+.modal-card.gm-card .gm-hdr-txt{
   display:flex;
   flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
   min-width:0;
   gap:2px;
 }
-.gm-hdr-txt h3{
+.modal-card.gm-card .gm-hdr-txt h3{
   margin:0;
   font-size:16px;
   font-weight:600;
   letter-spacing:-.01em;
   line-height:1.2;
   color:var(--tx);
+  text-align:left;
 }
-.gm-cur-sub{
+.modal-card.gm-card .gm-cur-sub{
   font-size:11.5px;
   font-weight:400;
   color:var(--mu);
   display:flex;
   align-items:center;
+  justify-content:flex-start;
   flex-wrap:wrap;
   gap:3px 5px;
   line-height:1.3;
+  text-align:left;
 }
 .gm-cur-sub .lp-pill{
   font-size:10.5px;
@@ -727,6 +735,7 @@ button.gm-hero.on{
   color:var(--mu);
   margin:0 0 8px 2px;
   line-height:1.2;
+  text-align:left;
 }
 .gm-list{
   display:flex;
@@ -853,11 +862,11 @@ button.gm-hero:disabled,button.gm-row:disabled,button.gm-util-btn:disabled{
   opacity:.45;
   cursor:default;
 }
-:root[data-theme="light"] .gm-card{
+:root[data-theme="light"] .modal-card.gm-card{
   box-shadow:0 16px 36px rgba(30,28,25,.16);
 }
 @media (prefers-color-scheme:light){
-  :root:not([data-theme="dark"]) .gm-card{
+  :root:not([data-theme="dark"]) .modal-card.gm-card{
     box-shadow:0 16px 36px rgba(30,28,25,.16);
   }
 }
@@ -4385,13 +4394,13 @@ const I18N={
     defaultPlayerName:"Player",editName:"Rename",enterPlayerName:"Enter your player name:",
     modeBasicFaceHdr:"Basic · 2P (Face-to-Face)",
     modeBasicSameHdr:"Basic · 2P (Same Direction)",
-    modeCoachHdr:"Coach Gemini · Live Mentor",
+    modeCoachHdr:"AI Trainer · Live Mentor",
     modeSandboxHdr:"Sandbox · Custom Rules",
     modeLearnHdr:"Learn · {title} {step}/{total}",
     modeDailyHdr:"Daily Lv.{lvl}/3 · {diff}",
     language:"Language",langEn:"English",langId:"Indonesia",
-    gameMode:"Game Mode",play2p:"2-Player",playBot:"Bot",basic2p:"2-Player",botVsAi:"Bot",coachGemini:"Coach Gemini",sandboxMode:"Sandbox",
-    moreModesTitle:"Training & Custom Modes",coachGeminiSub:"Interactive coaching with move hints & feedback",sandboxModeSub:"Customize piece rosters and break movement rules",
+    gameMode:"Game Mode",play2p:"2-Player",playBot:"Bot",basic2p:"2-Player",botVsAi:"Bot",coachGemini:"AI Trainer",sandboxMode:"Sandbox",
+    moreModesTitle:"Tools & History",coachGeminiSub:"Interactive coaching with move hints & feedback",sandboxModeSub:"Customize piece rosters and break movement rules",
     botMode:"Bot Mode",pieceSize:"Piece Size",scale:"Scale",uiSize:"UI Size",
     compact:"Compact",normal:"Normal",large:"Large",
     coachingDetail:"Coaching Detail",beginner:"Beginner",advanced:"Advanced",
@@ -4399,15 +4408,15 @@ const I18N={
     highlights:"Highlights",arrows:"Arrows",animations:"Animations",captureFx:"Capture FX",reducedMotion:"Reduced Motion",vol:"Vol",
     animTheme:"Animation Speed & Theme",slow:"Slow",fast:"Fast",system:"System",dark:"Dark",light:"Light",
     whiteToMove:"White to move",blackToMove:"Black to move",check:"CHECK",gameOver:"Game Over",
-    coachThinking:"Coach is thinking…",botThinking:"Bot is thinking…",
-    yourTurn:"Your turn",coachTurn:"Coach’s turn",botTurn:"Bot’s turn",
+    coachThinking:"AI Trainer is thinking…",botThinking:"Bot is thinking…",
+    yourTurn:"Your turn",coachTurn:"AI Trainer’s turn",botTurn:"Bot’s turn",
     solved:"Solved ✓",white:"White",black:"Black",
     nextStep:"Next step →",learningHub:"Learning Hub",
     nextPuzzlesIn:"Next puzzles in",nextLevel:"Next Level ({lvl}/3) →",allDailies:"All dailies",
-    newCoachGame:"New Coach Game",newBotMatch:"New Bot Match",newSandboxMatch:"New Sandbox Match",playAgain:"Play again?",
+    newCoachGame:"New AI Trainer Game",newBotMatch:"New Bot Match",newSandboxMatch:"New Sandbox Match",playAgain:"Play again?",
     restart:"Restart",undo:"Undo",redo:"Redo",draw:"Draw",flip:"Flip",hint:"Hint",moves:"Moves",
     clear:"Clear",done:"Done",
-    playVsBot:"Play vs Bot",pickSideSub:"Select Bot difficulty and your side, then tap Start Game.",startGame:"Start Game",cancel:"Cancel",
+    playVsBot:"Play Bot",pickSideSub:"Select Bot difficulty and your side, then tap Start Game.",startGame:"Start Game",cancel:"Cancel",
     p2Title:"2-Player Mode",p2Sub:"Choose how the board and captured graveyards behave for both players.",
     p2FaceTitle:"Face-to-Face",p2FaceSub:"Static board · opponent pieces face across · dual graveyards",
     p2SameTitle:"Same Direction",p2SameSub:"Board rotates 180° per turn · single shifting graveyard",
@@ -4561,14 +4570,14 @@ const I18N={
     exNoteCap:", x = capture",exNoteChk:", + = check",exNoteMate:", # = checkmate",
     coachChecking:"Analyzing your move…",
     coachWelcome:[
-      "Hey! I'm Coach Gemini — no hand-holding, no spoilers. Make your move and let's see your chess instincts!",
+      "Hey! I'm AI Trainer — no hand-holding, no spoilers. Make your move and let's see your chess instincts!",
       "Welcome to the live board! I'm rating every move in real time — zero threat spoilers, all brainpower.",
       "Ready to spar? I'll roast the blunders and hype the brilliance, but spotting danger is all on you!",
-      "Board is live! Play your style — Coach Gemini will react to every move without spoiling tactics.",
+      "Board is live! Play your style — AI Trainer will react to every move without spoiling tactics.",
       "Let's roll! Think sharp, trust your calculation, and let's see what grade your moves earn."
     ],
     coachReady:[
-      "Coach Gemini is live! Make your move whenever you're ready.",
+      "AI Trainer is live! Make your move whenever you're ready.",
       "Clock's ticking in spirit — drop a move and get the live verdict.",
       "All set! Surprise me with something spicy."
     ],
@@ -4621,13 +4630,13 @@ const I18N={
     defaultPlayerName:"Pemain",editName:"Ubah",enterPlayerName:"Masukkan nama pemain:",
     modeBasicFaceHdr:"Dasar · 2P (Berhadapan)",
     modeBasicSameHdr:"Dasar · 2P (Searah)",
-    modeCoachHdr:"Coach Gemini · Mentor Langsung",
+    modeCoachHdr:"AI Trainer · Mentor Langsung",
     modeSandboxHdr:"Sandbox · Aturan Bebas",
     modeLearnHdr:"Belajar · {title} {step}/{total}",
     modeDailyHdr:"Harian Lv.{lvl}/3 · {diff}",
     language:"Bahasa",langEn:"English",langId:"Indonesia",
-    gameMode:"Mode Main",play2p:"2 Pemain",playBot:"Bot",basic2p:"2 Pemain",botVsAi:"Bot",coachGemini:"Coach Gemini",sandboxMode:"Sandbox",
-    moreModesTitle:"Mode Latihan & Kustom",coachGeminiSub:"Pelatih interaktif dengan saran & umpan balik",sandboxModeSub:"Atur susunan bidak & gabungkan aturan bebas",
+    gameMode:"Mode Main",play2p:"2 Pemain",playBot:"Bot",basic2p:"2 Pemain",botVsAi:"Bot",coachGemini:"AI Trainer",sandboxMode:"Sandbox",
+    moreModesTitle:"Alat & Riwayat",coachGeminiSub:"Pelatih interaktif dengan saran & umpan balik",sandboxModeSub:"Atur susunan bidak & gabungkan aturan bebas",
     botMode:"Level Bot",pieceSize:"Ukuran Bidak",scale:"Skala",uiSize:"Ukuran UI",
     compact:"Ringkas",normal:"Normal",large:"Besar",
     coachingDetail:"Detail Pelatih",beginner:"Pemula",advanced:"Lanjutan",
@@ -4635,12 +4644,12 @@ const I18N={
     highlights:"Sorotan",arrows:"Panah",animations:"Animasi",captureFx:"Efek Makan",reducedMotion:"Kurangi Gerak",vol:"Vol",
     animTheme:"Kecepatan & Tema",slow:"Lambat",fast:"Cepat",system:"Sistem",dark:"Gelap",light:"Terang",
     whiteToMove:"Giliran Putih",blackToMove:"Giliran Hitam",check:"SKAK",gameOver:"Permainan Selesai",
-    coachThinking:"Coach sedang berpikir…",botThinking:"Bot sedang berpikir…",
-    yourTurn:"Giliranmu",coachTurn:"Giliran Coach",botTurn:"Giliran Bot",
+    coachThinking:"AI Trainer sedang berpikir…",botThinking:"Bot sedang berpikir…",
+    yourTurn:"Giliranmu",coachTurn:"Giliran AI Trainer",botTurn:"Giliran Bot",
     solved:"Selesai ✓",white:"Putih",black:"Hitam",
     nextStep:"Langkah berikut →",learningHub:"Pusat Belajar",
     nextPuzzlesIn:"Teka-teki baru dalam",nextLevel:"Level Berikut ({lvl}/3) →",allDailies:"Semua harian",
-    newCoachGame:"Main Coach Baru",newBotMatch:"Lawan Bot Baru",newSandboxMatch:"Main Sandbox Baru",playAgain:"Main lagi?",
+    newCoachGame:"Main AI Trainer Baru",newBotMatch:"Lawan Bot Baru",newSandboxMatch:"Main Sandbox Baru",playAgain:"Main lagi?",
     restart:"Ulang",undo:"Undo",redo:"Redo",draw:"Gambar",flip:"Balik",hint:"Petunjuk",moves:"Langkah",
     clear:"Hapus",done:"Selesai",
     playVsBot:"Lawan Bot",pickSideSub:"Pilih level Bot dan warna bidakmu, lalu ketuk Mulai Main.",startGame:"Mulai Main",cancel:"Batal",
@@ -4797,14 +4806,14 @@ const I18N={
     exNoteCap:", x = makan",exNoteChk:", + = skak",exNoteMate:", # = skakmat",
     coachChecking:"Mengecek langkahmu…",
     coachWelcome:[
-      "Halo! Aku Coach Gemini — tanpa bocoran ancaman, tanpa spoiler! Jalanin bidakmu dan tunjukkan instingmu.",
+      "Halo! Aku AI Trainer — tanpa bocoran ancaman, tanpa spoiler! Jalanin bidakmu dan tunjukkan instingmu.",
       "Selamat datang di papan live! Setiap langkah langsung kunilai real-time — urusan sadar bahaya, murni nalurimu!",
       "Siap tanding? Aku bakal roasting blunder dan muji taktik kerenmu, tapi tanpa ngasih bocoran taktik lawan!",
-      "Papan udah siap! Mainin gayamu — Coach Gemini bakal bereaksi tiap langkah tanpa spoiler.",
+      "Papan udah siap! Mainin gayamu — AI Trainer bakal bereaksi tiap langkah tanpa spoiler.",
       "Gas mulai! Hitung matang, percaya instingmu, dan lihat nilai langkahmu."
     ],
     coachReady:[
-      "Coach Gemini udah standby! Silakan jalan kapan pun siap.",
+      "AI Trainer udah standby! Silakan jalan kapan pun siap.",
       "Papan nunggu langkahmu — ayo kasih kejutan seru.",
       "Siap tempur! Tunjukkan langkah pertamamu."
     ],
@@ -9450,7 +9459,7 @@ function getPlayerClockLabel(side){
     return bm.legendary?`${wn} · ${botName(bm)} (${botDiffLbl(bm)})`:`${wn} · ${botName(bm)}`;
   }
   if(S.mode==="coach"){
-    return side===S.col?`${wn} (You)`:`${wn} · Coach`;
+    return side===S.col?`${wn} (You)`:`${wn} · AI Trainer`;
   }
   return wn;
 }
@@ -9857,8 +9866,8 @@ function buildPlayersMetaForMode(mode){
   if(m==="coach"){
     const hName=P.name||t("defaultPlayerName")||"Player";
     return S.col==="b"
-      ?{w:{type:"bot",name:"Coach Gemini",diff:"coach",botId:"",accent:""},b:{type:"human",name:hName,diff:"",botId:"",accent:""}}
-      :{w:{type:"human",name:hName,diff:"",botId:"",accent:""},b:{type:"bot",name:"Coach Gemini",diff:"coach",botId:"",accent:""}};
+      ?{w:{type:"bot",name:"AI Trainer",diff:"coach",botId:"",accent:""},b:{type:"human",name:hName,diff:"",botId:"",accent:""}}
+      :{w:{type:"human",name:hName,diff:"",botId:"",accent:""},b:{type:"bot",name:"AI Trainer",diff:"coach",botId:"",accent:""}};
   }
   return {
     w:{type:"human",name:P.name||"Player",diff:"",botId:"",accent:""},
@@ -12491,7 +12500,7 @@ function renderGameModeModal(){
         `<div class="gm-hero-grid">`+
           `<button type="button" data-a="mode-bot" class="gm-hero${active==="bot"?" on":""}" style="--gm-c:#6ea862">`+
             `<div class="gm-hero-top"><span class="gm-ic">${IC.botMode}</span>${active==="bot"?activeBadge():""}</div>`+
-            `<div class="gm-hero-body"><div class="gm-hero-title">vs ${t("playBot")}</div><div class="gm-hero-sub">${t("gmHeroBotSub")}</div></div>`+
+            `<div class="gm-hero-body"><div class="gm-hero-title">${t("playBot")}</div><div class="gm-hero-sub">${t("gmHeroBotSub")}</div></div>`+
           `</button>`+
           `<button type="button" data-a="mode-basic" class="gm-hero${active==="basic"?" on":""}" style="--gm-c:#5d97c8">`+
             `<div class="gm-hero-top"><span class="gm-ic">${IC.faceToFace}</span>${active==="basic"?activeBadge():""}</div>`+
@@ -12552,7 +12561,7 @@ function renderCoachBox(){
   const tierBadge=pillCls&&catLabels[pillCls]
     ?`<span class="coach-tier-pill ${pillCls}">${catLabels[pillCls]}</span>`
     :"";
-  const avaChar=S.coachCat==="blunder"?"!":"G";
+  const avaChar=S.coachCat==="blunder"?"!":"AI";
   if(S.mode==="coach"&&!S.replay&&S.coachPending&&S.coachPending.type==="blunder"){
     pr.hidden=false;
     pr.innerHTML=
@@ -12856,14 +12865,6 @@ function renderMeView(){
     <div class="card">
       <h3><span>${t("moreModesTitle")}</span></h3>
       <div class="item-list">
-        <button class="list-btn" data-a="mode-sandbox">
-          <span class="l-left"><span class="l-title">${t("sandboxMode")}</span><span class="l-sub">${t("sandboxModeSub")}</span></span>
-          <span class="badge ${S.mode==="sandbox"?"today":""}">${IC.sandbox}</span>
-        </button>
-        <button class="list-btn" data-a="mode-coach">
-          <span class="l-left"><span class="l-title">${t("coachGemini")}</span><span class="l-sub">${t("coachGeminiSub")}</span></span>
-          <span class="badge ${S.mode==="coach"?"today":""}">G</span>
-        </button>
         <button class="list-btn" data-a="open-import">
           <span class="l-left"><span class="l-title">${t("importTitle")}</span><span class="l-sub">${t("importGameSub")}</span></span>
           <span class="badge">${IC.list}</span>
@@ -13123,7 +13124,7 @@ function formatPgnExport(style,withClock,rec){
     const hm=resolveHistoryMatchMeta(targetRec);
     const ev=hm.mode==="bvb"?`Rookie Chess (Bot vs Bot: ${diffLabelCap(hm.wDiff)||"Easy"} vs ${diffLabelCap(hm.bDiff)||"Easy"})`:
              hm.mode==="bot"?`Rookie Chess (Bot ${isLegendaryBot(hm.wBotId||hm.bBotId||targetRec.diff)?diffLabelCap(hm.wBotId||hm.bBotId||targetRec.diff):(targetRec.diff||"easy")})`:
-             hm.mode==="coach"?"Rookie Chess (Coach Gemini)":
+             hm.mode==="coach"?"Rookie Chess (AI Trainer)":
              hm.mode==="sandbox"?"Rookie Chess (Sandbox)":
              hm.mode==="basic"?"Rookie Chess (2-Player)":
              "Rookie Chess";
@@ -13401,12 +13402,12 @@ function resolveHistoryMatchMeta(rec){
     if(r.whiteType==="bot"&&r.blackType==="bot")mode="bvb";
     else if(isLegendaryBot(rWId)&&isLegendaryBot(rBId))mode="bvb";
     else if(r.whiteType==="bot"||r.blackType==="bot"){
-      mode=(r.whiteName==="Coach Gemini"||r.blackName==="Coach Gemini")?"coach":"bot";
+      mode=(r.whiteName==="Coach Gemini"||r.blackName==="Coach Gemini"||r.whiteName==="AI Trainer"||r.blackName==="AI Trainer")?"coach":"bot";
     }else if(rBotId||hasLpId){
       mode=(r.bvbW||r.bvbB)?"bvb":"bot";
     }else if(typeof r.opponentName==="string"&&r.opponentName.trim()){
       const opp=r.opponentName.trim();
-      if(/^Coach Gemini$/i.test(opp))mode="coach";
+      if(/^(Coach Gemini|AI Trainer)$/i.test(opp))mode="coach";
       else if(/^Bot\b/i.test(opp)||LEGENDARY_BOT_MODES.some(b=>botName(b).toLowerCase()===opp.toLowerCase()))mode="bot";
     }
   }
@@ -13447,11 +13448,11 @@ function resolveHistoryMatchMeta(rec){
     }
   }else if(effMode==="coach"){
     if(wType==="bot"){
-      if(!wName)wName="Coach Gemini";
+      if(!wName)wName="AI Trainer";
       if(!bName)bName=r.playerName||"Player";
     }else{
       if(!wName)wName=r.playerName||"Player";
-      if(!bName)bName="Coach Gemini";
+      if(!bName)bName="AI Trainer";
     }
   }else if(effMode==="basic"){
     if(!wName)wName=r.playerName||"Player";
@@ -13557,7 +13558,7 @@ function buildMatchPgn(rec){
   const hm=resolveHistoryMatchMeta(rec);
   const ev=hm.mode==="bvb"?`Rookie Chess (Bot vs Bot: ${diffLabelCap(hm.wDiff)||"Easy"} vs ${diffLabelCap(hm.bDiff)||"Easy"})`:
            hm.mode==="bot"?`Rookie Chess (Bot ${isLegendaryBot(rec.diff)?diffLabelCap(rec.diff):(rec.diff||"easy")})`:
-           hm.mode==="coach"?"Rookie Chess (Coach Gemini)":
+           hm.mode==="coach"?"Rookie Chess (AI Trainer)":
            hm.mode==="sandbox"?"Rookie Chess (Sandbox)":
            hm.mode==="basic"?"Rookie Chess (2-Player)":
            "Rookie Chess";
@@ -13621,7 +13622,7 @@ function autoSaveCompletedMatch(key,vars,resCode){
   const diffLabel=curBot&&curBot.legendary?botName(curBot):(P.diff?P.diff.charAt(0).toUpperCase()+P.diff.slice(1):"Easy");
   const opponentName=isBvb?players.b.name:
                      S.mode==="bot"?(curBot&&curBot.legendary?botName(curBot):`Bot (${diffLabel})`):
-                     S.mode==="coach"?"Coach Gemini":
+                     S.mode==="coach"?"AI Trainer":
                      S.mode==="sandbox"?t("sandboxMode"):
                      (S.col==="w"?colName("b"):colName("w"));
   const moves=histMoves.map(m=>({
