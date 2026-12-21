@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.rookiechess.kxmpzq"
     minSdk = 24
     targetSdk = 36
-    versionCode = 31
-    versionName = "1.3.0.4"
+    versionCode = 32
+    versionName = "1.3.0.5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
