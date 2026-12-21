@@ -2391,185 +2391,679 @@ code.pgn-preview{
   line-height:1.4;
 }
 
-/* Sandbox Pre-Game Setup Modal */
-.modal-card.sb-card{
-  width:min(480px,100%);
-  max-height:calc(100dvh - 24px);
-  padding:16px 14px 20px;
-  text-align:left;
-  gap:12px;
+/* Sandbox Pre-Game Setup Modal (Minimal Refined Chess UI) */
+#sb-bg{
+  padding:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));
 }
-.sb-card button{
+.modal-card.sb-card{
+  width:min(440px,100%);
+  max-height:min(88dvh,calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+  display:flex;
+  flex-direction:column;
+  padding:0;
+  gap:0;
+  text-align:left;
+  border-radius:18px;
+  overflow:hidden;
+  background:var(--pn);
+  border:1px solid var(--bd);
+  box-shadow:0 18px 44px rgba(0,0,0,.44);
+  animation:gmFadeIn .16s ease-out;
+}
+.modal-card.sb-card button{
   white-space:normal;
-  text-align:center;
-  line-height:1.22;
+  line-height:1.25;
   height:auto;
   min-width:0;
   overflow-wrap:break-word;
+  box-shadow:none;
 }
 .sb-hdr{
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr) 36px;
+  align-items:center;
+  gap:10px;
+  padding:14px 16px 12px;
+  border-bottom:1px solid color-mix(in srgb,var(--bd) 78%,transparent);
+  flex:0 0 auto;
+  background:var(--pn);
+  text-align:left;
+}
+.sb-emblem{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  background:color-mix(in srgb,var(--ac) 12%,var(--pn2));
+  border:1px solid color-mix(in srgb,var(--ac) 28%,var(--bd));
+  color:var(--ac);
+}
+.sb-emblem svg{width:19px;height:19px}
+.modal-card.sb-card .sb-hdr-txt{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  min-width:0;
+  gap:2px;
+}
+.modal-card.sb-card .sb-hdr-txt h3{
+  margin:0;
+  font-size:16px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  line-height:1.2;
+  color:var(--tx);
+  text-align:left;
+}
+.modal-card.sb-card .sb-hdr-sub{
+  font-size:11.5px;
+  font-weight:400;
+  color:var(--mu);
+  line-height:1.3;
+  text-align:left;
+}
+.sb-close-btn{
+  width:36px;
+  height:36px;
+  min-width:36px;
+  min-height:36px;
+  padding:0;
+  border-radius:10px;
+  background:transparent;
+  border:1px solid transparent;
+  color:var(--mu);
+  display:grid;
+  place-items:center;
+}
+.sb-close-btn svg{width:18px;height:18px}
+.sb-close-btn:hover:not(:disabled){
+  background:var(--pn2);
+  border-color:transparent;
+  color:var(--tx);
+}
+.sb-close-btn:active:not(:disabled){
+  background:color-mix(in srgb,var(--pn2) 85%,var(--tx) 15%);
+  transform:scale(.95);
+}
+.sb-scroll{
+  flex:1 1 auto;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:14px 14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  -webkit-overflow-scrolling:touch;
+}
+.sb-sec{
+  background:var(--bg-elev);
+  border:1px solid color-mix(in srgb,var(--bd) 86%,transparent);
+  border-radius:14px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.sb-sec-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
-}
-.sb-hdr h3{margin:0;font-size:17px}
-.sb-sec{
-  background:var(--pn2);
-  border:1px solid var(--bd);
-  border-radius:14px;
-  padding:10px 11px;
-  display:flex;
-  flex-direction:column;
   gap:8px;
 }
 .sb-sec-lbl{
-  font-size:11.5px;
-  font-weight:800;
+  font-size:11px;
+  font-weight:600;
   text-transform:uppercase;
-  letter-spacing:.05em;
+  letter-spacing:.06em;
   color:var(--mu);
+  line-height:1.2;
+  text-align:left;
 }
+.sb-sec-badge{
+  font-size:10.5px;
+  font-weight:600;
+  padding:2px 7px;
+  border-radius:999px;
+  background:var(--ac-soft);
+  border:1px solid color-mix(in srgb,var(--ac) 38%,transparent);
+  color:var(--ac-hi);
+  line-height:1.2;
+  white-space:nowrap;
+  flex:0 0 auto;
+}
+/* 1. Quick Presets */
 .sb-presets{
-  display:flex;
-  flex-wrap:wrap;
-  gap:6px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
 }
-.sb-presets button{
-  min-height:34px;
-  padding:0 10px;
+button.sb-preset-btn{
+  min-height:40px;
+  padding:6px 6px;
   font-size:12px;
-  border-radius:9px;
+  font-weight:500;
+  border-radius:10px;
+  border:1px solid var(--bd);
+  background:var(--pn2);
+  color:var(--tx);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  transition:background-color .14s ease,border-color .14s ease,transform .1s ease;
 }
-.sb-board-wrap{
+button.sb-preset-btn:hover:not(:disabled){
+  background:color-mix(in srgb,var(--pn2) 92%,var(--tx) 8%);
+  border-color:color-mix(in srgb,var(--bd) 60%,var(--tx) 40%);
+}
+button.sb-preset-btn:active:not(:disabled){
+  transform:scale(.97);
+}
+button.sb-preset-btn.on{
+  background:color-mix(in srgb,var(--ac) 16%,var(--pn2));
+  border-color:color-mix(in srgb,var(--ac) 72%,var(--bd));
+  color:var(--tx);
+  font-weight:600;
+  box-shadow:none;
+}
+/* 2. Piece Roster & Board Editor */
+.sb-editor-wrap{
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:10px;
   align-items:center;
 }
+.sb-palette-box{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.sb-pal-row{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:6px;
+  width:100%;
+}
+button.sb-pal-btn{
+  width:100%;
+  aspect-ratio:1/1;
+  min-height:42px;
+  max-height:54px;
+  padding:5px;
+  border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--bd) 90%,transparent);
+  background:color-mix(in srgb,var(--pn) 74%,var(--tx) 26%);
+  color:var(--tx);
+  display:grid;
+  place-items:center;
+  transition:border-color .12s ease,background-color .12s ease,transform .1s ease;
+}
+button.sb-pal-btn svg{
+  width:86%;
+  height:86%;
+  max-width:34px;
+  max-height:34px;
+  display:block;
+}
+button.sb-pal-btn:hover:not(:disabled){
+  border-color:color-mix(in srgb,var(--ac) 52%,var(--bd));
+}
+button.sb-pal-btn:active:not(:disabled){
+  transform:scale(.95);
+}
+button.sb-pal-btn.on{
+  background:color-mix(in srgb,var(--ac) 28%,color-mix(in srgb,var(--pn) 70%,var(--tx) 30%));
+  border-color:var(--ac);
+  box-shadow:inset 0 0 0 1px var(--ac);
+}
+button.sb-pal-erase{
+  width:100%;
+  aspect-ratio:auto;
+  min-height:36px;
+  max-height:none;
+  padding:6px 12px;
+  border-radius:10px;
+  border:1px solid var(--bd);
+  background:var(--pn2);
+  color:var(--tx);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-size:12.5px;
+  font-weight:500;
+}
+button.sb-pal-erase svg{
+  width:15px;
+  height:15px;
+  max-width:none;
+  max-height:none;
+  flex:0 0 15px;
+}
+button.sb-pal-erase.on{
+  background:color-mix(in srgb,var(--ac) 16%,var(--pn2));
+  border-color:color-mix(in srgb,var(--ac) 72%,var(--bd));
+  color:var(--tx);
+  font-weight:600;
+  box-shadow:none;
+}
 .sb-grid{
-  width:min(288px,100%);
+  width:min(324px,100%);
   aspect-ratio:1/1;
   display:grid;
   grid-template-columns:repeat(8,minmax(0,1fr));
   grid-template-rows:repeat(8,minmax(0,1fr));
-  border-radius:8px;
+  border-radius:10px;
   overflow:hidden;
-  border:1.5px solid var(--bd);
+  border:1px solid var(--bd);
+  flex:0 0 auto;
 }
 .sb-sq{
   min-width:0;
-  min-height:0;
-  min-height:unset!important;
+  min-height:0!important;
   padding:0!important;
   border:none!important;
   border-radius:0!important;
   display:grid;
   place-items:center;
+  position:relative;
+  transition:filter .08s ease;
 }
 .sb-sq.l{background:var(--lt)}
 .sb-sq.d{background:var(--dk)}
+.sb-sq:active{filter:brightness(1.08)}
 .sb-sq svg{width:84%;height:84%;display:block}
-.sb-palette{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:5px;
-}
-.sb-pal-btn{
-  width:36px;
-  height:36px;
-  min-width:36px;
-  min-height:36px;
-  padding:3px;
-  border-radius:9px;
-}
-.sb-pal-btn svg{width:26px;height:26px}
-.sb-pal-erase{
-  width:auto;
-  padding:0 10px;
-  font-size:12px;
-}
-.sb-bulk-row{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:5px;
-}
-.sb-bulk-row button{
-  min-height:32px;
-  padding:0 9px;
+.sb-editor-hint{
   font-size:11.5px;
-  border-radius:8px;
+  color:var(--mu);
+  text-align:center;
+  line-height:1.35;
+}
+/* 3. Transformation Controls */
+.sb-seg{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:4px;
+  padding:3px;
+  border-radius:10px;
+  background:var(--pn);
+  border:1px solid var(--bd);
+}
+button.sb-seg-btn{
+  min-height:34px;
+  padding:4px 8px;
+  border-radius:7px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--mu);
+  font-size:12px;
+  font-weight:500;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:background-color .14s ease,color .14s ease,border-color .14s ease;
+}
+button.sb-seg-btn.on{
+  background:color-mix(in srgb,var(--ac) 18%,var(--pn2));
+  border-color:color-mix(in srgb,var(--ac) 58%,transparent);
+  color:var(--tx);
+  font-weight:600;
+  box-shadow:none;
+}
+.sb-trans-grp{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.sb-trans-grp + .sb-trans-grp{
+  padding-top:10px;
+  border-top:1px solid color-mix(in srgb,var(--bd) 70%,transparent);
+}
+.sb-sub-lbl{
+  font-size:12px;
+  font-weight:600;
+  color:var(--tx);
+  line-height:1.25;
+}
+.sb-trans-grid{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:5px;
+}
+button.sb-trans-btn{
+  min-height:48px;
+  padding:5px 2px;
+  border-radius:9px;
+  border:1px solid var(--bd);
+  background:var(--pn2);
+  color:var(--tx);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  font-size:10.5px;
+  font-weight:500;
+  text-align:center;
+  transition:background-color .14s ease,border-color .14s ease,transform .1s ease;
+}
+button.sb-trans-btn:active:not(:disabled){transform:scale(.96)}
+button.sb-trans-btn.on{
+  background:color-mix(in srgb,var(--ac) 16%,var(--pn2));
+  border-color:color-mix(in srgb,var(--ac) 72%,var(--bd));
+  color:var(--tx);
+  font-weight:600;
+  box-shadow:none;
+}
+.sb-trans-ic{
+  width:20px;
+  height:20px;
+  display:grid;
+  place-items:center;
+  color:var(--mu);
+}
+.sb-trans-ic svg{width:19px;height:19px;display:block}
+button.sb-trans-btn.on .sb-trans-ic{color:var(--ac-hi)}
+/* 4. Custom Hybrid Movement */
+.sb-hybrid-list{
+  display:flex;
+  flex-direction:column;
 }
 .sb-rule-row{
-  display:flex;
+  display:grid;
+  grid-template-columns:minmax(94px,112px) minmax(0,1fr);
   align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  padding:5px 0;
-  border-bottom:1px solid var(--bd);
+  gap:8px 10px;
+  padding:8px 0;
+  border-bottom:1px solid color-mix(in srgb,var(--bd) 65%,transparent);
 }
+.sb-rule-row:first-child{padding-top:2px}
 .sb-rule-row:last-child{border-bottom:none;padding-bottom:0}
 .sb-pc-tag{
   display:flex;
   align-items:center;
-  gap:6px;
-  font-size:12.5px;
-  font-weight:700;
-  min-width:74px;
+  gap:7px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--tx);
+  min-width:0;
 }
-.sb-pc-tag svg{width:22px;height:22px}
+.sb-pc-ic{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  display:grid;
+  place-items:center;
+  flex:0 0 28px;
+  background:color-mix(in srgb,var(--pn) 74%,var(--tx) 26%);
+  border:1px solid color-mix(in srgb,var(--bd) 80%,transparent);
+}
+.sb-pc-ic svg{width:22px;height:22px;display:block}
 .sb-chips{
   display:flex;
   flex-wrap:wrap;
-  justify-content:flex-end;
-  gap:5px;
+  justify-content:flex-start;
+  gap:6px;
 }
-.sb-chips button{
-  min-height:30px;
-  padding:0 8px;
+button.sb-chip{
+  min-height:32px;
+  padding:4px 9px;
   font-size:11.5px;
+  font-weight:500;
   border-radius:8px;
+  border:1px solid var(--bd);
+  background:var(--pn2);
+  color:var(--mu);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  text-align:center;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .1s ease;
+}
+button.sb-chip:active:not(:disabled){transform:scale(.96)}
+button.sb-chip.on{
+  background:color-mix(in srgb,var(--ac) 16%,var(--pn2));
+  border-color:color-mix(in srgb,var(--ac) 72%,var(--bd));
+  color:var(--tx);
+  font-weight:600;
+  box-shadow:none;
+}
+.sb-chip-dot{
+  width:6px;
+  height:6px;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--mu) 45%,transparent);
+  flex:0 0 6px;
+}
+button.sb-chip.on .sb-chip-dot{background:var(--ac-hi)}
+/* 5. Game Rules */
+.sb-rules-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+button.sb-toggle-row{
+  width:100%;
+  padding:10px 12px;
+  border-radius:11px;
+  border:1px solid var(--bd);
+  background:var(--pn2);
+  color:var(--tx);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  text-align:left;
+  transition:background-color .14s ease,border-color .14s ease,transform .1s ease;
+}
+button.sb-toggle-row:active:not(:disabled){transform:scale(.99)}
+button.sb-toggle-row.on{
+  background:color-mix(in srgb,var(--ac) 12%,var(--pn2));
+  border-color:color-mix(in srgb,var(--ac) 64%,var(--bd));
+  color:var(--tx);
+  font-weight:400;
+  box-shadow:none;
+}
+.sb-tr-txt{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+  flex:1 1 auto;
+  text-align:left;
+}
+.sb-tr-title{
+  font-size:13px;
+  font-weight:600;
+  line-height:1.25;
+  color:var(--tx);
+}
+.sb-tr-sub{
+  font-size:11.5px;
+  font-weight:400;
+  line-height:1.32;
+  color:var(--mu);
+}
+.sb-switch{
+  width:38px;
+  height:22px;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--pn) 80%,var(--tx) 20%);
+  border:1px solid var(--bd);
+  position:relative;
+  flex:0 0 38px;
+  transition:background-color .16s ease,border-color .16s ease;
+}
+.sb-switch::after{
+  content:"";
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:16px;
+  height:16px;
+  border-radius:999px;
+  background:var(--mu);
+  transition:transform .16s ease,background-color .16s ease;
+}
+button.sb-toggle-row.on .sb-switch{
+  background:var(--ac);
+  border-color:var(--ac);
+}
+button.sb-toggle-row.on .sb-switch::after{
+  transform:translateX(16px);
+  background:var(--acon);
+}
+/* 6. Opponent Cards */
+.sb-opp-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+button.sb-opp-card{
+  width:100%;
+  padding:10px 12px;
+  border-radius:11px;
+  border:1px solid var(--bd);
+  background:var(--pn2);
+  color:var(--tx);
+  display:flex;
+  align-items:center;
+  gap:11px;
+  text-align:left;
+  transition:background-color .14s ease,border-color .14s ease,transform .1s ease;
+}
+button.sb-opp-card.on{
+  background:color-mix(in srgb,var(--ac) 12%,var(--pn2));
+  border-color:color-mix(in srgb,var(--ac) 68%,var(--bd));
+  color:var(--tx);
+  font-weight:400;
+  box-shadow:none;
+}
+.sb-opp-ic{
+  width:34px;
+  height:34px;
+  border-radius:9px;
+  display:grid;
+  place-items:center;
+  flex:0 0 34px;
+  background:color-mix(in srgb,var(--pn) 80%,var(--tx) 20%);
+  border:1px solid color-mix(in srgb,var(--bd) 80%,transparent);
+  color:var(--mu);
+}
+.sb-opp-ic svg{width:18px;height:18px;display:block}
+button.sb-opp-card.on .sb-opp-ic{
+  background:var(--ac-soft);
+  border-color:color-mix(in srgb,var(--ac) 34%,transparent);
+  color:var(--ac-hi);
+}
+.sb-opp-txt{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  flex:1 1 auto;
+  min-width:0;
+  text-align:left;
+}
+.sb-opp-title-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.sb-opp-title{
+  font-size:13px;
+  font-weight:600;
+  line-height:1.25;
+  color:var(--tx);
+}
+.sb-opp-sub{
+  font-size:11.5px;
+  font-weight:400;
+  line-height:1.32;
+  color:var(--mu);
+}
+.sb-opp-pill{
+  font-size:9.5px;
+  font-weight:600;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  padding:2px 7px;
+  border-radius:999px;
+  white-space:nowrap;
+  flex:0 0 auto;
+}
+.sb-opp-pill.ok{
+  background:var(--ac-soft);
+  border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);
+  color:var(--ac-hi);
+}
+.sb-opp-pill.off{
+  background:color-mix(in srgb,var(--tx) 7%,transparent);
+  border:1px solid color-mix(in srgb,var(--bd) 85%,transparent);
+  color:var(--mu);
+}
+button.sb-opp-card.sb-opp-disabled{
+  opacity:.62;
+  border-style:dashed;
+  background:transparent;
+  color:var(--mu);
+}
+/* 7. Sticky Bottom Action Bar */
+.sb-foot{
+  flex:0 0 auto;
+  padding:11px 14px calc(12px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid color-mix(in srgb,var(--bd) 78%,transparent);
+  background:var(--pn);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
 }
 .sb-err{
   font-size:12px;
-  font-weight:700;
+  font-weight:600;
   color:var(--err);
   text-align:center;
+  padding:6px 10px;
+  border-radius:8px;
+  background:color-mix(in srgb,var(--err) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--err) 30%,transparent);
 }
-.sb-global-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-}
-.sb-global-wide{
-  grid-column:1 / -1;
-}
-.sb-opp-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-}
-.sb-global-grid button,.sb-opp-grid button{
+button.sb-start-btn{
   width:100%;
-  min-height:44px;
-  padding:8px 8px;
-  font-size:12px;
+  min-height:48px;
+  padding:10px 14px;
+  border-radius:12px;
+  background:var(--ac);
+  border:1px solid color-mix(in srgb,var(--ac-hi) 45%,var(--ac));
+  color:var(--acon);
+  font-size:14px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:filter .12s ease,transform .1s ease;
 }
-.sb-opp-disabled{
-  opacity:.52;
-  border-style:dashed!important;
-  color:var(--mu)!important;
+button.sb-start-btn svg{width:18px;height:18px;flex:0 0 18px}
+button.sb-start-btn:hover:not(:disabled){filter:brightness(1.06)}
+button.sb-start-btn:active:not(:disabled){transform:scale(.985);filter:brightness(.96)}
+button.sb-start-btn:disabled{opacity:.48;cursor:default}
+@media (max-width:360px){
+  .sb-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sb-rule-row{grid-template-columns:minmax(0,1fr)}
+  .sb-trans-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-.sb-unavail-note{
-  font-size:11px;
-  color:var(--mu);
-  line-height:1.3;
+:root[data-theme="light"] .modal-card.sb-card{
+  box-shadow:0 16px 36px rgba(30,28,25,.16);
 }
-@media (max-width:400px){
-  .sb-global-grid,.sb-opp-grid{
-    grid-template-columns:minmax(0,1fr);
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) .modal-card.sb-card{
+    box-shadow:0 16px 36px rgba(30,28,25,.16);
   }
 }
 .status-pill-btn{
@@ -4424,15 +4918,20 @@ const I18N={
     change2pMode:"Change 2P Mode",
     sandboxRulesBtn:"Rules & Setup",editSandboxRules:"Edit Sandbox Rules",
     sbTitle:"Sandbox: Custom Rules",sbSub:"Customize pieces on the board and mix hybrid movement rules.",
+    sbHeaderTitle:"Sandbox",sbHeaderSub:"Custom board and movement rules.",
     sbPresets:"Quick Chaos Presets",sbPreStd:"Standard",sbPreQueens:"All Queens",sbPreKnights:"All Knights",sbPreRooks:"All Rooks",sbPreHybrid:"Super Hybrid",sbPreChaos:"Free Place",
-    sbRoster:"Piece Roster (Tap Squares to Place)",sbErase:"Erase",sbBulkSide:"Target",sbBoth:"Both",sbPawnsTo:"Pawns →",sbBackTo:"Back Row →",
+    sbRoster:"Piece Roster & Board Editor",sbErase:"Erase",sbEraseHint:"Tap a square to place, or tap the same piece again to remove.",
+    sbTransformSec:"Pawn & Back-Rank Transformation",sbPawnTransLbl:"Pawn Transformation",sbBackTransLbl:"Back-Rank Transformation",
+    sbBulkSide:"Target",sbBoth:"Both",sbPawnsTo:"Pawns →",sbBackTo:"Back Row →",
     sbHybridRules:"Custom Hybrid Movement",sbGlobalRules:"Game Rules",sbOpponentSec:"Opponent",
-    sbIgnoreCheck:"Allow Illegal / Capture King",sbFriendlyFire:"Capture Own Pieces",
+    sbIgnoreCheck:"Allow Illegal / Capture King",sbIgnoreCheckHint:"Skip check rules and allow capturing the King directly.",
+    sbFriendlyFire:"Capture Own Pieces",sbFriendlyFireHint:"Allow pieces to capture allies of the same color.",
     sbFreePlace:"Move Anywhere (Free Place)",sbFreePlaceHint:"Any piece can jump to any square — even capture the King on move 1!",
-    sbOppSame:"2P · Same Direction (Unavailable)",sbSameUnavailable:"Same-Direction mode is not available in Sandbox. Play 2P Face-to-Face instead!",
-    sbOppBot:"Bot (Unavailable)",sbBotUnavailable:"AI Bot is not available in Sandbox mode. Play 2P Face-to-Face instead!",
+    sbOppSame:"2P · Same Direction (Unavailable)",sbSameShort:"2P · Same Direction",sbSameUnavailable:"Same-Direction mode is not available in Sandbox. Play 2P Face-to-Face instead!",
+    sbOppBot:"Bot (Unavailable)",sbBotShort:"Bot",sbBotUnavailable:"AI Bot is not available in Sandbox mode. Play 2P Face-to-Face instead!",
+    sbUnavailTag:"Unavailable",sbSelectedTag:"Selected",sbActiveCnt:"{count} active",
     sbStartMatch:"Start Sandbox Match",sbNeedPiece:"Place at least 1 White and 1 Black piece first!",
-    sbRuleKn:"+ Knight Jump",sbRuleDiag:"+ Diagonal",sbRuleOrtho:"+ Straight",sbRuleStep:"+ Side/Back",sbRuleLeap:"+ Leap",sbRuleQ:"+ Queen Slide",
+    sbRuleKn:"Knight Jump",sbRuleDiag:"Diagonal",sbRuleOrtho:"Straight",sbRuleStep:"Side/Back",sbRuleLeap:"Leap",sbRuleQ:"Queen Slide",
     sbExtraAbility:"{count} hybrid rules",sbTurnBanner:"Sandbox active ({opp}) — tap Rules to customize.",
     promotePawn:"Promote Pawn",promoteSub:"Choose which piece your pawn becomes on {sq}.",
     checkmate:"Checkmate!",checkmateNoBang:"Checkmate",victory:"Victory!",
@@ -4660,15 +5159,20 @@ const I18N={
     change2pMode:"Ganti Mode 2P",
     sandboxRulesBtn:"Atur Papan",editSandboxRules:"Edit Aturan Sandbox",
     sbTitle:"Sandbox: Aturan Bebas",sbSub:"Atur bidak awal di papan dan gabungkan gerakan hibrida bebas aturan.",
+    sbHeaderTitle:"Sandbox",sbHeaderSub:"Papan kustom dan aturan gerak.",
     sbPresets:"Preset Cepat",sbPreStd:"Standar",sbPreQueens:"Semua Menteri",sbPreKnights:"Semua Kuda",sbPreRooks:"Semua Benteng",sbPreHybrid:"Super Hibrida",sbPreChaos:"Bebas Total",
-    sbRoster:"Susunan Bidak (Ketuk Kotak)",sbErase:"Hapus",sbBulkSide:"Target",sbBoth:"Keduanya",sbPawnsTo:"Pion →",sbBackTo:"Baris Belakang →",
+    sbRoster:"Susunan Bidak & Editor Papan",sbErase:"Hapus",sbEraseHint:"Ketuk kotak untuk menaruh, atau ketuk bidak yang sama untuk menghapus.",
+    sbTransformSec:"Transformasi Pion & Baris Belakang",sbPawnTransLbl:"Transformasi Pion",sbBackTransLbl:"Transformasi Baris Belakang",
+    sbBulkSide:"Target",sbBoth:"Keduanya",sbPawnsTo:"Pion →",sbBackTo:"Baris Belakang →",
     sbHybridRules:"Gerak Hibrida Bebas",sbGlobalRules:"Aturan Permainan",sbOpponentSec:"Lawan",
-    sbIgnoreCheck:"Bebas Skak / Makan Raja",sbFriendlyFire:"Makan Bidak Sendiri",
+    sbIgnoreCheck:"Bebas Skak / Makan Raja",sbIgnoreCheckHint:"Abaikan aturan skak dan izinkan menangkap Raja langsung.",
+    sbFriendlyFire:"Makan Bidak Sendiri",sbFriendlyFireHint:"Izinkan bidak memakan bidak sendiri yang sewarna.",
     sbFreePlace:"Taruh Bebas (Semua Petak)",sbFreePlaceHint:"Semua bidak bisa loncat ke petak mana aja — pion pun bisa langsung makan raja!",
-    sbOppSame:"2P · Searah (Tidak Tersedia)",sbSameUnavailable:"Mode Searah tidak tersedia di Sandbox. Gunakan mode 2P Berhadapan!",
-    sbOppBot:"Bot (Tidak Tersedia)",sbBotUnavailable:"Mode Bot tidak tersedia di Sandbox. Gunakan mode 2P Berhadapan!",
+    sbOppSame:"2P · Searah (Tidak Tersedia)",sbSameShort:"2P · Searah",sbSameUnavailable:"Mode Searah tidak tersedia di Sandbox. Gunakan mode 2P Berhadapan!",
+    sbOppBot:"Bot (Tidak Tersedia)",sbBotShort:"Bot",sbBotUnavailable:"Mode Bot tidak tersedia di Sandbox. Gunakan mode 2P Berhadapan!",
+    sbUnavailTag:"Tidak Tersedia",sbSelectedTag:"Dipilih",sbActiveCnt:"{count} aktif",
     sbStartMatch:"Mulai Main Sandbox",sbNeedPiece:"Pasang minimal 1 bidak Putih dan 1 bidak Hitam dulu!",
-    sbRuleKn:"+ Lompat Kuda",sbRuleDiag:"+ Diagonal",sbRuleOrtho:"+ Lurus",sbRuleStep:"+ Geser/Mundur",sbRuleLeap:"+ Lompati Bidak",sbRuleQ:"+ Gerak Menteri",
+    sbRuleKn:"Lompat Kuda",sbRuleDiag:"Diagonal",sbRuleOrtho:"Lurus",sbRuleStep:"Geser/Mundur",sbRuleLeap:"Lompati Bidak",sbRuleQ:"Gerak Menteri",
     sbExtraAbility:"{count} aturan hibrida",sbTurnBanner:"Mode Sandbox ({opp}) — ketuk Atur Papan untuk ubah.",
     promotePawn:"Promosi Pion",promoteSub:"Pilih bidak pengganti pionmu di {sq}.",
     checkmate:"Skakmat!",checkmateNoBang:"Skakmat",victory:"Menang!",
@@ -14168,14 +14672,76 @@ function renderBoardAppModal(){
     `</div>`;
 }
 
+function sbDetectPreset(cfg){
+  const b=cfg.board,r=cfg.rules;
+  const std=defaultSbGrid();
+  const eqBoard=fn=>{
+    for(let row=0;row<8;row++)for(let c=0;c<8;c++){
+      const cur=b[row][c],exp=fn(row,c);
+      if(!cur&&!exp)continue;
+      if(!cur||!exp||cur.type!==exp.type||cur.color!==exp.color)return false;
+    }
+    return true;
+  };
+  const hybridOff=()=>["p","n","b","r","q","k"].every(k=>Object.keys(r[k]).every(f=>!r[k][f]));
+  const isStdB=eqBoard((row,c)=>std[row][c]);
+  if(isStdB&&hybridOff()&&!r.ignoreCheck&&!r.friendlyFire&&!r.freePlace)return "std";
+  if(isStdB&&r.q.kn&&!r.q.leap&&r.r.kn&&!r.r.diag&&r.r.leap&&r.b.kn&&!r.b.ortho&&!r.n.diag&&!r.n.ortho&&r.p.step&&!r.p.kn&&!r.k.kn&&!r.k.queen&&r.ignoreCheck&&!r.friendlyFire&&!r.freePlace)return "hybrid";
+  if(isStdB&&hybridOff()&&r.ignoreCheck&&!r.friendlyFire&&r.freePlace)return "free";
+  if(hybridOff()&&!r.ignoreCheck&&!r.friendlyFire&&!r.freePlace){
+    if(eqBoard((row,c)=>{
+      if(row===6)return {type:"q",color:"w"};
+      if(row===1)return {type:"q",color:"b"};
+      return std[row][c];
+    }))return "queens";
+    if(eqBoard((row,c)=>{
+      if(row===6)return {type:"r",color:"w"};
+      if(row===1)return {type:"r",color:"b"};
+      return std[row][c];
+    }))return "rooks";
+    if(eqBoard((row,c)=>{
+      const p=std[row][c];
+      return p?(p.type==="k"?p:{type:"n",color:p.color}):null;
+    }))return "knights";
+  }
+  return "";
+}
+function sbMatchBulk(cfg,target,pt){
+  const b=cfg.board,side=cfg.bulkSide;
+  const doW=side==="both"||side==="w",doB=side==="both"||side==="b";
+  if(target==="pawns"){
+    for(let c=0;c<8;c++){
+      if(doW&&(!b[6][c]||b[6][c].color!=="w"||b[6][c].type!==pt))return false;
+      if(doB&&(!b[1][c]||b[1][c].color!=="b"||b[1][c].type!==pt))return false;
+    }
+    return true;
+  }
+  const std=["r","n","b","q","k","b","n","r"];
+  for(let c=0;c<8;c++){
+    if(c===4)continue;
+    const exp=pt==="std"?std[c]:pt;
+    if(doW&&(!b[7][c]||b[7][c].color!=="w"||b[7][c].type!==exp))return false;
+    if(doB&&(!b[0][c]||b[0][c].color!=="b"||b[0][c].type!==exp))return false;
+  }
+  return true;
+}
 function renderSandboxModal(){
-  const bg=$("#sb-bg");
+  const bg=$("#sb-bg"),modal=$("#sb-modal");
   bg.hidden=!S.sbSetupOpen||S.p2ModalOpen;
   if(!S.sbSetupOpen||S.p2ModalOpen)return;
+  const prevScrollEl=modal.querySelector(".sb-scroll");
+  const prevScrollTop=prevScrollEl?prevScrollEl.scrollTop:0;
   const cfg=S.sbCfg,r=cfg.rules,br=cfg.brush;
-  const palPieces=[
-    ["w","q"],["w","r"],["w","b"],["w","n"],["w","p"],["w","k"],
-    ["b","q"],["b","r"],["b","b"],["b","n"],["b","p"],["b","k"]
+  const activePreset=sbDetectPreset(cfg);
+  const palWhite=["q","r","b","n","p","k"];
+  const palBlack=["q","r","b","n","p","k"];
+  const presets=[
+    ["std",t("sbPreStd")],
+    ["queens",t("sbPreQueens")],
+    ["knights",t("sbPreKnights")],
+    ["rooks",t("sbPreRooks")],
+    ["hybrid",t("sbPreHybrid")],
+    ["free",t("sbPreChaos")]
   ];
   const ruleDefs=[
     {k:"q",chips:[["kn",t("sbRuleKn")],["leap",t("sbRuleLeap")]]},
@@ -14185,83 +14751,145 @@ function renderSandboxModal(){
     {k:"p",chips:[["step",t("sbRuleStep")],["kn",t("sbRuleKn")]]},
     {k:"k",chips:[["kn",t("sbRuleKn")],["queen",t("sbRuleQ")]]}
   ];
+  let hybridActive=0;
+  for(const k of["p","n","b","r","q","k"])for(const f in r[k])if(r[k][f])hybridActive++;
   let boardHtml="";
   for(let row=0;row<8;row++)for(let col=0;col<8;col++){
     const pc=cfg.board[row][col];
-    boardHtml+=`<button data-a="sb-sq" data-r="${row}" data-c="${col}" class="sb-sq ${(row+col)%2?"d":"l"}" aria-label="${rcToSq(row,col)}">${pc?pieceUse(pc.type,pc.color):""}</button>`;
+    boardHtml+=`<button type="button" data-a="sb-sq" data-r="${row}" data-c="${col}" class="sb-sq ${(row+col)%2?"d":"l"}" aria-label="${rcToSq(row,col)}">${pc?pieceUse(pc.type,pc.color):""}</button>`;
   }
+  const pawnOpts=[["q",pcName("q")],["r",pcName("r")],["b",pcName("b")],["n",pcName("n")],["p",t("sbPreStd")]];
+  const backOpts=[["q",pcName("q")],["r",pcName("r")],["b",pcName("b")],["n",pcName("n")],["std",t("sbPreStd")]];
+  const eraseIc=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l5.9 5.9c.6.6.6 1.5 0 2.1L14 19"/><path d="M8.5 10.5l5 5"/></svg>`;
+  const stdIc=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
   cfg.opp="face";
-  $("#sb-modal").innerHTML=
-    `<div class="sb-hdr"><h3>${t("sbTitle")}</h3><button data-a="close-sb" class="icon-btn" aria-label="${t("cancel")}">${IC.close}</button></div>`+
-    `<div class="mu" style="margin-top:-6px">${t("sbSub")}</div>`+
-
-    `<div class="sb-sec">`+
-      `<div class="sb-sec-lbl">${t("sbPresets")}</div>`+
-      `<div class="sb-presets">`+
-        `<button data-a="sb-pre" data-v="std">${t("sbPreStd")}</button>`+
-        `<button data-a="sb-pre" data-v="queens">${t("sbPreQueens")}</button>`+
-        `<button data-a="sb-pre" data-v="knights">${t("sbPreKnights")}</button>`+
-        `<button data-a="sb-pre" data-v="rooks">${t("sbPreRooks")}</button>`+
-        `<button data-a="sb-pre" data-v="hybrid">${t("sbPreHybrid")}</button>`+
-        `<button data-a="sb-pre" data-v="free">${t("sbPreChaos")}</button>`+
-      `</div>`+
+  modal.innerHTML=
+    `<div class="sb-hdr">`+
+      `<span class="sb-emblem" aria-hidden="true">${IC.sandbox}</span>`+
+      `<div class="sb-hdr-txt"><h3>${t("sbHeaderTitle")}</h3><span class="sb-hdr-sub">${t("sbHeaderSub")}</span></div>`+
+      `<button type="button" data-a="close-sb" class="sb-close-btn" aria-label="${t("cancel")}">${IC.close}</button>`+
     `</div>`+
 
-    `<div class="sb-sec">`+
-      `<div class="sb-sec-lbl">${t("sbRoster")}</div>`+
-      `<div class="sb-board-wrap">`+
-        `<div class="sb-palette">`+
-          palPieces.map(([c,tp])=>{
-            const on=br&&br.color===c&&br.type===tp;
-            return `<button data-a="sb-brush" data-c="${c}" data-t="${tp}" class="sb-pal-btn${on?" on":""}" aria-label="${c}${tp}">${pieceUse(tp,c)}</button>`;
-          }).join("")+
-          `<button data-a="sb-brush" data-c="" data-t="" class="sb-pal-btn sb-pal-erase${!br?" on":""}">${t("sbErase")}</button>`+
+    `<div class="sb-scroll">`+
+      `<div class="sb-sec">`+
+        `<div class="sb-sec-head"><div class="sb-sec-lbl">${t("sbPresets")}</div></div>`+
+        `<div class="sb-presets">`+
+          presets.map(([v,lbl])=>`<button type="button" data-a="sb-pre" data-v="${v}" class="sb-preset-btn${activePreset===v?" on":""}">${lbl}</button>`).join("")+
         `</div>`+
-        `<div class="sb-grid">${boardHtml}</div>`+
       `</div>`+
-      `<div class="sb-bulk-row">`+
-        `<span class="mu" style="font-size:11.5px;font-weight:700">${t("sbBulkSide")}:</span>`+
-        `<button data-a="sb-side" data-v="both" class="${cfg.bulkSide==="both"?"on":""}">${t("sbBoth")}</button>`+
-        `<button data-a="sb-side" data-v="w" class="${cfg.bulkSide==="w"?"on":""}">${t("white")}</button>`+
-        `<button data-a="sb-side" data-v="b" class="${cfg.bulkSide==="b"?"on":""}">${t("black")}</button>`+
+
+      `<div class="sb-sec">`+
+        `<div class="sb-sec-head"><div class="sb-sec-lbl">${t("sbRoster")}</div></div>`+
+        `<div class="sb-editor-wrap">`+
+          `<div class="sb-palette-box">`+
+            `<div class="sb-pal-row">`+
+              palWhite.map(tp=>{
+                const on=br&&br.color==="w"&&br.type===tp;
+                return `<button type="button" data-a="sb-brush" data-c="w" data-t="${tp}" class="sb-pal-btn${on?" on":""}" aria-label="${t("white")} ${pcName(tp)}" aria-pressed="${on?"true":"false"}">${pieceUse(tp,"w")}</button>`;
+              }).join("")+
+            `</div>`+
+            `<div class="sb-pal-row">`+
+              palBlack.map(tp=>{
+                const on=br&&br.color==="b"&&br.type===tp;
+                return `<button type="button" data-a="sb-brush" data-c="b" data-t="${tp}" class="sb-pal-btn${on?" on":""}" aria-label="${t("black")} ${pcName(tp)}" aria-pressed="${on?"true":"false"}">${pieceUse(tp,"b")}</button>`;
+              }).join("")+
+            `</div>`+
+            `<button type="button" data-a="sb-brush" data-c="" data-t="" class="sb-pal-erase${!br?" on":""}" aria-pressed="${!br?"true":"false"}">${eraseIc}<span>${t("sbErase")}</span></button>`+
+          `</div>`+
+          `<div class="sb-grid">${boardHtml}</div>`+
+          `<div class="sb-editor-hint">${t("sbEraseHint")}</div>`+
+        `</div>`+
       `</div>`+
-      `<div class="sb-bulk-row">`+
-        `<span class="mu" style="font-size:11.5px;font-weight:700">${t("sbPawnsTo")}</span>`+
-        ` ${["q","r","b","n","p"].map(pt=>`<button data-a="sb-bulk" data-tgt="pawns" data-pt="${pt}">${pcName(pt)}</button>`).join("")}`+
+
+      `<div class="sb-sec">`+
+        `<div class="sb-sec-head"><div class="sb-sec-lbl">${t("sbTransformSec")}</div></div>`+
+        `<div class="sb-seg" role="group" aria-label="${t("sbBulkSide")}">`+
+          `<button type="button" data-a="sb-side" data-v="both" class="sb-seg-btn${cfg.bulkSide==="both"?" on":""}">${t("sbBoth")}</button>`+
+          `<button type="button" data-a="sb-side" data-v="w" class="sb-seg-btn${cfg.bulkSide==="w"?" on":""}">${t("white")}</button>`+
+          `<button type="button" data-a="sb-side" data-v="b" class="sb-seg-btn${cfg.bulkSide==="b"?" on":""}">${t("black")}</button>`+
+        `</div>`+
+        `<div class="sb-trans-grp">`+
+          `<div class="sb-sub-lbl">${t("sbPawnTransLbl")}</div>`+
+          `<div class="sb-trans-grid">`+
+            pawnOpts.map(([pt,lbl])=>{
+              const on=sbMatchBulk(cfg,"pawns",pt);
+              const ic=pt==="p"?stdIc:pieceUse(pt,"w");
+              return `<button type="button" data-a="sb-bulk" data-tgt="pawns" data-pt="${pt}" class="sb-trans-btn${on?" on":""}"><span class="sb-trans-ic">${ic}</span><span>${lbl}</span></button>`;
+            }).join("")+
+          `</div>`+
+        `</div>`+
+        `<div class="sb-trans-grp">`+
+          `<div class="sb-sub-lbl">${t("sbBackTransLbl")}</div>`+
+          `<div class="sb-trans-grid">`+
+            backOpts.map(([pt,lbl])=>{
+              const on=sbMatchBulk(cfg,"back",pt);
+              const ic=pt==="std"?stdIc:pieceUse(pt,"w");
+              return `<button type="button" data-a="sb-bulk" data-tgt="back" data-pt="${pt}" class="sb-trans-btn${on?" on":""}"><span class="sb-trans-ic">${ic}</span><span>${lbl}</span></button>`;
+            }).join("")+
+          `</div>`+
+        `</div>`+
       `</div>`+
-      `<div class="sb-bulk-row">`+
-        `<span class="mu" style="font-size:11.5px;font-weight:700">${t("sbBackTo")}</span>`+
-        ` ${["q","r","b","n","std"].map(pt=>`<button data-a="sb-bulk" data-tgt="back" data-pt="${pt}">${pt==="std"?t("sbPreStd"):pcName(pt)}</button>`).join("")}`+
+
+      `<div class="sb-sec">`+
+        `<div class="sb-sec-head"><div class="sb-sec-lbl">${t("sbHybridRules")}</div>${hybridActive?`<span class="sb-sec-badge">${t("sbActiveCnt",{count:hybridActive})}</span>`:""}</div>`+
+        `<div class="sb-hybrid-list">`+
+          ruleDefs.map(rd=>
+            `<div class="sb-rule-row">`+
+              `<span class="sb-pc-tag"><span class="sb-pc-ic">${pieceUse(rd.k,"w")}</span><span>${PROMO_NAMES[P.lang][rd.k]||pcName(rd.k)}</span></span>`+
+              `<div class="sb-chips">`+
+                rd.chips.map(([ck,lbl])=>{
+                  const on=!!r[rd.k][ck];
+                  return `<button type="button" data-a="sb-rule" data-pc="${rd.k}" data-k="${ck}" class="sb-chip${on?" on":""}" aria-pressed="${on?"true":"false"}"><span class="sb-chip-dot" aria-hidden="true"></span><span>${lbl}</span></button>`;
+                }).join("")+
+              `</div>`+
+            `</div>`
+          ).join("")+
+        `</div>`+
+      `</div>`+
+
+      `<div class="sb-sec">`+
+        `<div class="sb-sec-head"><div class="sb-sec-lbl">${t("sbGlobalRules")}</div></div>`+
+        `<div class="sb-rules-list">`+
+          `<button type="button" data-a="sb-grule" data-k="freePlace" class="sb-toggle-row${r.freePlace?" on":""}" aria-pressed="${r.freePlace?"true":"false"}">`+
+            `<span class="sb-tr-txt"><span class="sb-tr-title">${t("sbFreePlace")}</span><span class="sb-tr-sub">${t("sbFreePlaceHint")}</span></span>`+
+            `<span class="sb-switch" aria-hidden="true"></span>`+
+          `</button>`+
+          `<button type="button" data-a="sb-grule" data-k="ignoreCheck" class="sb-toggle-row${r.ignoreCheck?" on":""}" aria-pressed="${r.ignoreCheck?"true":"false"}">`+
+            `<span class="sb-tr-txt"><span class="sb-tr-title">${t("sbIgnoreCheck")}</span><span class="sb-tr-sub">${t("sbIgnoreCheckHint")}</span></span>`+
+            `<span class="sb-switch" aria-hidden="true"></span>`+
+          `</button>`+
+          `<button type="button" data-a="sb-grule" data-k="friendlyFire" class="sb-toggle-row${r.friendlyFire?" on":""}" aria-pressed="${r.friendlyFire?"true":"false"}">`+
+            `<span class="sb-tr-txt"><span class="sb-tr-title">${t("sbFriendlyFire")}</span><span class="sb-tr-sub">${t("sbFriendlyFireHint")}</span></span>`+
+            `<span class="sb-switch" aria-hidden="true"></span>`+
+          `</button>`+
+        `</div>`+
+      `</div>`+
+
+      `<div class="sb-sec">`+
+        `<div class="sb-sec-head"><div class="sb-sec-lbl">${t("sbOpponentSec")}</div></div>`+
+        `<div class="sb-opp-list">`+
+          `<button type="button" data-a="sb-opp" data-v="face" class="sb-opp-card on" aria-pressed="true">`+
+            `<span class="sb-opp-ic">${IC.faceToFace}</span>`+
+            `<span class="sb-opp-txt"><span class="sb-opp-title-row"><span class="sb-opp-title">${t("play2p")} · ${t("p2FaceTitle")}</span><span class="sb-opp-pill ok">${t("sbSelectedTag")}</span></span><span class="sb-opp-sub">${t("p2FaceSub")}</span></span>`+
+          `</button>`+
+          `<button type="button" data-a="sb-opp" data-v="same" class="sb-opp-card sb-opp-disabled" aria-disabled="true">`+
+            `<span class="sb-opp-ic">${IC.sameDir}</span>`+
+            `<span class="sb-opp-txt"><span class="sb-opp-title-row"><span class="sb-opp-title">${t("sbSameShort")}</span><span class="sb-opp-pill off">${t("sbUnavailTag")}</span></span><span class="sb-opp-sub">${t("sbSameUnavailable")}</span></span>`+
+          `</button>`+
+          `<button type="button" data-a="sb-opp" data-v="bot" class="sb-opp-card sb-opp-disabled" aria-disabled="true">`+
+            `<span class="sb-opp-ic">${IC.botMode}</span>`+
+            `<span class="sb-opp-txt"><span class="sb-opp-title-row"><span class="sb-opp-title">${t("sbBotShort")}</span><span class="sb-opp-pill off">${t("sbUnavailTag")}</span></span><span class="sb-opp-sub">${t("sbBotUnavailable")}</span></span>`+
+          `</button>`+
+        `</div>`+
       `</div>`+
     `</div>`+
 
-    `<div class="sb-sec">`+
-      `<div class="sb-sec-lbl">${t("sbHybridRules")}</div>`+
-      ruleDefs.map(rd=>`<div class="sb-rule-row"><span class="sb-pc-tag">${pieceUse(rd.k,"w")}<span>${PROMO_NAMES[P.lang][rd.k]||pcName(rd.k)}</span></span><div class="sb-chips">${rd.chips.map(([ck,lbl])=>`<button data-a="sb-rule" data-pc="${rd.k}" data-k="${ck}" class="${r[rd.k][ck]?"on":""}">${lbl}</button>`).join("")}</div></div>`).join("")+
-    `</div>`+
-
-    `<div class="sb-sec">`+
-      `<div class="sb-sec-lbl">${t("sbGlobalRules")}</div>`+
-      `<div class="sb-global-grid">`+
-        `<button data-a="sb-grule" data-k="freePlace" class="sb-global-wide${r.freePlace?" on":""}">${t("sbFreePlace")}</button>`+
-        `<button data-a="sb-grule" data-k="ignoreCheck" class="${r.ignoreCheck?"on":""}">${t("sbIgnoreCheck")}</button>`+
-        `<button data-a="sb-grule" data-k="friendlyFire" class="${r.friendlyFire?"on":""}">${t("sbFriendlyFire")}</button>`+
-      `</div>`+
-      `${r.freePlace?`<div class="sb-unavail-note" style="color:var(--ok)">${t("sbFreePlaceHint")}</div>`:""}`+
-    `</div>`+
-
-    `<div class="sb-sec">`+
-      `<div class="sb-sec-lbl">${t("sbOpponentSec")}</div>`+
-      `<div class="sb-opp-grid">`+
-        `<button data-a="sb-opp" data-v="face" class="sb-global-wide on">${t("play2p")} · ${t("p2FaceTitle")}</button>`+
-        `<button data-a="sb-opp" data-v="same" class="sb-opp-disabled" aria-disabled="true">${t("sbOppSame")}</button>`+
-        `<button data-a="sb-opp" data-v="bot" class="sb-opp-disabled" aria-disabled="true">${t("sbOppBot")}</button>`+
-      `</div>`+
-      `<div class="sb-unavail-note">${t("sbBotUnavailable")}</div>`+
-    `</div>`+
-
-    `${cfg.err?`<div class="sb-err">${cfg.err}</div>`:""}`+
-    `<button data-a="sb-start" class="pri" style="width:100%;min-height:46px">${IC.sandbox}<span>${t("sbStartMatch")}</span></button>`;
+    `<div class="sb-foot">`+
+      `${cfg.err?`<div class="sb-err">${cfg.err}</div>`:""}`+
+      `<button type="button" data-a="sb-start" class="sb-start-btn">${IC.sandbox}<span>${t("sbStartMatch")}</span></button>`+
+    `</div>`;
+  const nextScrollEl=modal.querySelector(".sb-scroll");
+  if(nextScrollEl&&prevScrollTop>0)nextScrollEl.scrollTop=prevScrollTop;
 }
 
 let _uiRaf=0;
