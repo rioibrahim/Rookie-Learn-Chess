@@ -1358,6 +1358,7 @@ body.no-legal .sq .ind,body.no-legal .ba-pv-dot,body.no-legal .ba-pv-cap{display
 }
 #pl.has-drag{
   overflow:visible;
+  z-index:28;
 }
 .pp{
   position:absolute;
@@ -1462,15 +1463,34 @@ body.no-legal .sq .ind,body.no-legal .ba-pv-dot,body.no-legal .ba-pv-cap{display
 .pp.dragging{
   transition:none!important;
   will-change:transform;
-  z-index:30;
+  z-index:35;
 }
 .pp.dragging svg{
-  transform:rotate(0deg) scale(calc(var(--piece-scale,1.2) * 1.05)) translateY(-3%);
-  filter:drop-shadow(0 10px 14px rgba(0,0,0,.36));
-  transition:transform 105ms ease-out,filter 105ms ease-out;
+  transform:rotate(var(--drag-tilt,0deg)) scale(calc(var(--piece-scale,1.2) * var(--drag-scale,1.32))) translateY(var(--drag-lift,-10%));
+  filter:drop-shadow(0 18px 18px rgba(0,0,0,.38)) drop-shadow(0 6px 8px rgba(0,0,0,.22));
+  transition:filter 145ms ease-out;
+  will-change:transform,filter;
 }
 .pp.face-rot.dragging svg{
-  transform:rotate(180deg) scale(calc(var(--piece-scale,1.2) * 1.05)) translateY(-3%);
+  transform:rotate(calc(180deg + var(--drag-tilt,0deg))) scale(calc(var(--piece-scale,1.2) * var(--drag-scale,1.32))) translateY(var(--drag-lift,-10%));
+}
+.pp.land-pop svg{
+  animation:pieceLandPop 190ms cubic-bezier(.22,1,.36,1);
+}
+.pp.face-rot.land-pop svg{
+  animation:pieceLandPopRot 190ms cubic-bezier(.22,1,.36,1);
+}
+@keyframes pieceLandPop{
+  0%{transform:rotate(0deg) scale(calc(var(--piece-scale,1.2) * 1.05)) translateY(-2%);filter:drop-shadow(0 5px 8px rgba(0,0,0,.24))}
+  38%{transform:rotate(0deg) scale(calc(var(--piece-scale,1.2) * .94)) translateY(1%);filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+  72%{transform:rotate(0deg) scale(calc(var(--piece-scale,1.2) * 1.03)) translateY(-1%)}
+  100%{transform:rotate(0deg) scale(var(--piece-scale,1.2)) translateY(0%)}
+}
+@keyframes pieceLandPopRot{
+  0%{transform:rotate(180deg) scale(calc(var(--piece-scale,1.2) * 1.05)) translateY(-2%);filter:drop-shadow(0 5px 8px rgba(0,0,0,.24))}
+  38%{transform:rotate(180deg) scale(calc(var(--piece-scale,1.2) * .94)) translateY(1%);filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+  72%{transform:rotate(180deg) scale(calc(var(--piece-scale,1.2) * 1.03)) translateY(-1%)}
+  100%{transform:rotate(180deg) scale(var(--piece-scale,1.2)) translateY(0%)}
 }
 .pp.snap{
   transition:none!important;
@@ -1486,7 +1506,7 @@ body.no-legal .sq .ind,body.no-legal .ba-pv-dot,body.no-legal .ba-pv-cap{display
   transform-origin:center center;
   backface-visibility:hidden;
   -webkit-backface-visibility:hidden;
-  transition:transform 130ms ease-out,opacity 155ms ease-out;
+  transition:transform 165ms cubic-bezier(.22,1,.36,1),filter 165ms ease-out,opacity 155ms ease-out;
 }
 .pp.face-rot svg{
   transform:rotate(180deg) scale(var(--piece-scale,1.2));
@@ -8513,9 +8533,28 @@ function calcMoveDurationMs(distSq,isCap,mode){
 function clearMoveAnim(el){
   if(!el)return;
   if(el._mvTimer){clearTimeout(el._mvTimer);el._mvTimer=0}
+  if(el._landTimer){clearTimeout(el._landTimer);el._landTimer=0}
   if(el._mvEnd){el.removeEventListener?.("transitionend",el._mvEnd);el._mvEnd=null}
-  el.classList.remove("moving","settle","returning");
+  el.classList.remove("moving","settle","returning","land-pop");
   el.style.transitionDuration="";
+}
+function triggerPieceLandPop(el){
+  if(!el||P.fx.rm||!P.fx.anim)return;
+  if(el._landTimer){clearTimeout(el._landTimer);el._landTimer=0}
+  el.classList.remove("land-pop");
+  void el.offsetWidth;
+  el.classList.add("land-pop");
+  el._landTimer=setTimeout(()=>{
+    el.classList.remove("land-pop");
+    el._landTimer=0;
+  },220);
+}
+function resetDragVisual(el){
+  if(!el)return;
+  el.classList.remove("dragging");
+  el.style.removeProperty("--drag-tilt");
+  el.style.removeProperty("--drag-scale");
+  el.style.removeProperty("--drag-lift");
 }
 function placePiece(el,x,y,mode,distSq,isCap){
   if(!el)return;
@@ -8529,7 +8568,10 @@ function placePiece(el,x,y,mode,distSq,isCap){
     el.classList.remove("snap");
     return;
   }
-  if(el.style.transform===nextTf)return;
+  if(el.style.transform===nextTf){
+    if(mode==="settle")triggerPieceLandPop(el);
+    return;
+  }
   if(el.classList.contains("snap")){
     void el.offsetWidth;
     el.classList.remove("snap");
@@ -8543,7 +8585,11 @@ function placePiece(el,x,y,mode,distSq,isCap){
     el.classList.add(mode==="settle"?"settle":"returning");
     el.style.transitionDuration=ms+"ms";
     el.style.transform=nextTf;
-    const done=()=>{clearMoveAnim(el)};
+    const isSettle=mode==="settle";
+    const done=()=>{
+      clearMoveAnim(el);
+      if(isSettle)triggerPieceLandPop(el);
+    };
     el._mvEnd=e=>{if(!e||e.propertyName==="transform")done()};
     el.addEventListener?.("transitionend",el._mvEnd);
     el._mvTimer=setTimeout(done,ms+50);
@@ -8741,7 +8787,7 @@ function syncPieces(anim){
       }
       delete PE[fs];
       PE[ts]=moving;
-      moving.classList.remove("selected","hover-lift","dragging");
+      resetDragVisual(moving);
       if(PIECE_ANIM.selectedEl===moving)PIECE_ANIM.selectedEl=null;
       PIECE_ANIM.clearHover();
       PIECE_ANIM.clearDragHover();
@@ -14598,11 +14644,48 @@ function flushDragFrame(){
   dragRaf=0;
   if(!drag||!drag.moved||!drag.el||!bdRect)return;
   const r=bdRect,sqW=r.width/8,sqH=r.height/8;
-  // Preserve exact original grab offset so the piece never jumps toward the cursor
+  const now=typeof performance!=="undefined"?performance.now():Date.now();
+  const dt=Math.min(48,Math.max(8,now-(drag.lastTime||now)));
+  const vx=(dragLastX-(drag.prevX??dragLastX))/dt;
+  const vy=(dragLastY-(drag.prevY??dragLastY))/dt;
+  drag.prevX=dragLastX;
+  drag.prevY=dragLastY;
+  drag.lastTime=now;
+  // Smooth pickup lift (1.0 -> 1.32x, gentle elevation)
+  const targetScale=P.fx.rm?1.24:1.32;
+  const targetLift=P.fx.rm?-6:-10;
+  drag.scale=drag.scale+(targetScale-drag.scale)*(P.fx.rm?0.5:0.34);
+  drag.lift=drag.lift+(targetLift-drag.lift)*(P.fx.rm?0.5:0.34);
+  // Velocity-driven dynamic tilt (±11.5deg max, settles cleanly to 0deg when idle)
+  if(P.fx.rm||!P.fx.anim){
+    drag.targetTilt=0;
+    drag.tilt=0;
+  }else{
+    const dirBoost=Math.abs(vx)>0.02?Math.sign(vx)*Math.min(2.2,Math.abs(vy)*1.9):0;
+    const rawTilt=Math.max(-11.5,Math.min(11.5,vx*9.6+dirBoost));
+    if(Math.abs(rawTilt)>0.15){
+      drag.targetTilt=rawTilt;
+    }else{
+      drag.targetTilt*=0.72;
+      if(Math.abs(drag.targetTilt)<0.08)drag.targetTilt=0;
+    }
+    drag.tilt+=(drag.targetTilt-drag.tilt)*0.24;
+    if(Math.abs(drag.tilt)<0.05&&drag.targetTilt===0)drag.tilt=0;
+  }
+  // Preserve exact original grab offset so the piece stays locked accurately under finger/cursor
   const dx=Math.max(-sqW*.65,Math.min(r.width-sqW*.35,dragLastX-r.left-drag.grabOffX));
   const dy=Math.max(-sqH*.65,Math.min(r.height-sqH*.35,dragLastY-r.top-drag.grabOffY));
   drag.el.style.transform=`translate3d(${(dx/sqW)*100}%,${(dy/sqH)*100}%,0)`;
+  drag.el.style.setProperty("--drag-scale",drag.scale.toFixed(3));
+  drag.el.style.setProperty("--drag-lift",drag.lift.toFixed(2)+"%");
+  drag.el.style.setProperty("--drag-tilt",drag.tilt.toFixed(2)+"deg");
   PIECE_ANIM.setDragHover(sqAtClient(dragLastX,dragLastY),drag.sq);
+  const scaleSettled=Math.abs(targetScale-drag.scale)<0.004;
+  const liftSettled=Math.abs(targetLift-drag.lift)<0.12;
+  const tiltSettled=Math.abs(drag.tilt)<0.06&&Math.abs(drag.targetTilt)<0.08;
+  if(!scaleSettled||!liftSettled||!tiltSettled){
+    dragRaf=requestAnimationFrame(flushDragFrame);
+  }
 }
 
 function endDragCleanup(){
@@ -14610,7 +14693,7 @@ function endDragCleanup(){
   PIECE_ANIM.clearDragHover();
   PIECE_ANIM.clearHover();
   if(drag&&drag.el){
-    drag.el.classList.remove("dragging");
+    resetDragVisual(drag.el);
     const[x,y]=pxCoord(drag.sq);
     placePiece(drag.el,x,y,true);
   }
@@ -14701,8 +14784,18 @@ document.addEventListener("pointermove",e=>{
   if(!drag.canDrag||!drag.el)return;
   if(!drag.moved&&dist>5){
     drag.moved=true;
+    drag.prevX=drag.x;
+    drag.prevY=drag.y;
+    drag.lastTime=typeof performance!=="undefined"?performance.now():Date.now();
+    drag.scale=1.06;
+    drag.lift=-3;
+    drag.tilt=0;
+    drag.targetTilt=0;
     PIECE_ANIM.clearHover();
     drag.el.classList.remove("hover-lift");
+    drag.el.style.setProperty("--drag-scale","1.06");
+    drag.el.style.setProperty("--drag-lift","-3%");
+    drag.el.style.setProperty("--drag-tilt","0deg");
     drag.el.classList.add("dragging");
     if(plEl)plEl.classList.add("has-drag");
     PIECE_ANIM.setDragHover(sqAtClient(e.clientX,e.clientY),drag.sq);
@@ -14728,7 +14821,7 @@ function handlePointerFinish(e,cancelled){
   try{if(d.id!==undefined&&bdEl.hasPointerCapture?.(d.id))bdEl.releasePointerCapture(d.id)}catch(_){}
   if(cancelled){
     if(d.el){
-      d.el.classList.remove("dragging");
+      resetDragVisual(d.el);
       const[x,y]=pxCoord(d.sq);
       placePiece(d.el,x,y,"return",1);
     }
@@ -14742,7 +14835,7 @@ function handlePointerFinish(e,cancelled){
   }
   if(d.moved){
     if(target&&target!==d.sq&&S.legal.includes(target)){
-      if(d.el)d.el.classList.remove("dragging");
+      if(d.el)resetDragVisual(d.el);
       if(needPromo(d.sq,target)){
         if(d.el){const[x,y]=pxCoord(d.sq);placePiece(d.el,x,y,"return",1)}
         askPromo(d.sq,target,true);
@@ -14751,7 +14844,7 @@ function handlePointerFinish(e,cancelled){
       }
     }else if(target===d.sq){
       if(d.el){
-        d.el.classList.remove("dragging");
+        resetDragVisual(d.el);
         const[x,y]=pxCoord(d.sq);
         placePiece(d.el,x,y,"return",1);
       }
@@ -14760,17 +14853,22 @@ function handlePointerFinish(e,cancelled){
     }else{
       const invalidShake=!!(target&&target!==d.sq&&reportInvalidAttempt(d.sq,target));
       if(d.el){
-        d.el.classList.remove("dragging");
+        resetDragVisual(d.el);
         const[x,y]=pxCoord(d.sq);
-        placePiece(d.el,x,y,invalidShake?true:"return",1);
+        placePiece(d.el,x,y,"return",1);
       }
-      if(invalidShake)shakeSq(d.sq);
       S.sel=null;S.legal=[];
-      if(invalidShake)renderUIOnly();
-      else{syncGridHighlights();ov()}
+      if(invalidShake){
+        renderUIOnly();
+        const sqToShake=d.sq;
+        const retMs=calcMoveDurationMs(1,false,"return");
+        setTimeout(()=>{if(!drag)shakeSq(sqToShake)},retMs||0);
+      }else{
+        syncGridHighlights();ov();
+      }
     }
   }else{
-    if(d.el)d.el.classList.remove("dragging");
+    if(d.el)resetDragVisual(d.el);
     if(d.wasSel){
       S.sel=null;S.legal=[];syncGridHighlights();ov();
     }
