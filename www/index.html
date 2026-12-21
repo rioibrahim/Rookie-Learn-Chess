@@ -2168,6 +2168,9 @@ code.pgn-preview{
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;
 }
+.sb-global-wide{
+  grid-column:1 / -1;
+}
 .sb-opp-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -3792,23 +3795,21 @@ function botDesc(b){return b&&b.desc?(b.desc[P.lang]||b.desc.en):botSub(b)}
 function botDiffLbl(b){return b&&b.diffLabel?(b.diffLabel[P.lang]||b.diffLabel.en):""}
 function botAvatarSvg(id){
   if(id==="alien_trickster"){
+    const knightSvg=PIECE_MODERN.n("#1f6b36","#114220","#69E58A","#a78bfa");
     return `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`+
-      `<circle cx="24" cy="24" r="20" stroke="#a78bfa" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 3"/>`+
-      `<path d="M24 7C14.8 7 9.5 14.3 9.5 23.2c0 8.5 7.4 17.8 14.5 17.8s14.5-9.3 14.5-17.8C38.5 14.3 33.2 7 24 7z" fill="#0f351b" stroke="#69E58A" stroke-width="2.2"/>`+
-      `<ellipse cx="17.8" cy="23.5" rx="4.2" ry="2.7" transform="rotate(24 17.8 23.5)" fill="#69E58A"/>`+
-      `<ellipse cx="30.2" cy="23.5" rx="4.2" ry="2.7" transform="rotate(-24 30.2 23.5)" fill="#69E58A"/>`+
-      `<circle cx="17.2" cy="23.2" r="1.2" fill="#0b2412"/>`+
-      `<circle cx="30.8" cy="23.2" r="1.2" fill="#0b2412"/>`+
-      `<path d="M20.2 31.8c2.3 1.8 5.3 1.8 7.6 0" stroke="#69E58A" stroke-width="1.8" stroke-linecap="round"/>`+
-      `<circle cx="24" cy="12.5" r="1.8" fill="#a78bfa"/>`+
+      `<circle cx="24" cy="24" r="20.5" fill="#0d2a16" stroke="#a78bfa" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 3"/>`+
+      `<line x1="18.2" y1="15.2" x2="12.6" y2="6.8" stroke="#69E58A" stroke-width="2" stroke-linecap="round"/>`+
+      `<line x1="25.2" y1="15.2" x2="31.4" y2="6.8" stroke="#69E58A" stroke-width="2" stroke-linecap="round"/>`+
+      `<circle cx="12.2" cy="6.2" r="2.7" fill="#69E58A" stroke="#174C27" stroke-width="1.2"/>`+
+      `<circle cx="31.8" cy="6.2" r="2.7" fill="#69E58A" stroke="#174C27" stroke-width="1.2"/>`+
+      `<g transform="translate(5.5 7.4) scale(0.84)">${knightSvg}</g>`+
     `</svg>`;
   }
   if(id==="gotham_tactician"){
+    const rookSvg=PIECE_CLASSIC.r("#6d45b8","#39245F","#e9d5ff","#c4b5fd");
     return `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`+
-      `<rect x="6" y="6" width="36" height="36" rx="11" fill="#23153c" stroke="#A78BFA" stroke-width="1.8"/>`+
-      `<path d="M16 35h16v3.5H16V35zm2.2-2.2c0-5.4 3.4-7.6 3.4-11.2 0-1.9-1.8-2.4-4-2.1l-2.6 1.5c-1.4.4-2.3-.9-1.6-2.2l3.8-6.3c1-1.6 3.1-2.6 5.2-2.6h2.2l2.1-3.1 2.4 3.4c2.8 1.5 4.4 4.8 4.4 9.1 0 5.3-2.6 9.8-2.6 13.5H18.2z" fill="#39245F" stroke="#A78BFA" stroke-width="1.9" stroke-linejoin="round"/>`+
-      `<circle cx="21.5" cy="16.2" r="1.5" fill="#c4b5fd"/>`+
-      `<path d="M31.5 10.5l-2.8 4.4h2.2l-.9 3.6 3.1-4.6h-2.2l.6-3.4z" fill="#A78BFA"/>`+
+      `<rect x="4" y="4" width="40" height="40" rx="11" fill="#23153c" stroke="#A78BFA" stroke-width="1.8"/>`+
+      `<g transform="translate(2.4 1.8) scale(0.96)">${rookSvg}</g>`+
     `</svg>`;
   }
   if(id==="tactical_phantom"){
@@ -4040,11 +4041,13 @@ const I18N={
     change2pMode:"Change 2P Mode",
     sandboxRulesBtn:"Rules & Setup",editSandboxRules:"Edit Sandbox Rules",
     sbTitle:"Sandbox: Custom Rules",sbSub:"Customize pieces on the board and mix hybrid movement rules.",
-    sbPresets:"Quick Chaos Presets",sbPreStd:"Standard",sbPreQueens:"All Queens",sbPreKnights:"All Knights",sbPreRooks:"All Rooks",sbPreHybrid:"Super Hybrid",
+    sbPresets:"Quick Chaos Presets",sbPreStd:"Standard",sbPreQueens:"All Queens",sbPreKnights:"All Knights",sbPreRooks:"All Rooks",sbPreHybrid:"Super Hybrid",sbPreChaos:"Free Place",
     sbRoster:"Piece Roster (Tap Squares to Place)",sbErase:"Erase",sbBulkSide:"Target",sbBoth:"Both",sbPawnsTo:"Pawns →",sbBackTo:"Back Row →",
-    sbHybridRules:"Custom Hybrid Movement",sbGlobalRules:"Rule Breakers & Opponent",
+    sbHybridRules:"Custom Hybrid Movement",sbGlobalRules:"Game Rules",sbOpponentSec:"Opponent",
     sbIgnoreCheck:"Allow Illegal / Capture King",sbFriendlyFire:"Capture Own Pieces",
-    sbOppBot:"Bot (Unavailable)",sbBotUnavailable:"AI Bot is not available in Sandbox mode. Play 2-Player instead!",
+    sbFreePlace:"Move Anywhere (Free Place)",sbFreePlaceHint:"Any piece can jump to any square — even capture the King on move 1!",
+    sbOppSame:"2P · Same Direction (Unavailable)",sbSameUnavailable:"Same-Direction mode is not available in Sandbox. Play 2P Face-to-Face instead!",
+    sbOppBot:"Bot (Unavailable)",sbBotUnavailable:"AI Bot is not available in Sandbox mode. Play 2P Face-to-Face instead!",
     sbStartMatch:"Start Sandbox Match",sbNeedPiece:"Place at least 1 White and 1 Black piece first!",
     sbRuleKn:"+ Knight Jump",sbRuleDiag:"+ Diagonal",sbRuleOrtho:"+ Straight",sbRuleStep:"+ Side/Back",sbRuleLeap:"+ Leap",sbRuleQ:"+ Queen Slide",
     sbExtraAbility:"{count} hybrid rules",sbTurnBanner:"Sandbox active ({opp}) — tap Rules to customize.",
@@ -4267,11 +4270,13 @@ const I18N={
     change2pMode:"Ganti Mode 2P",
     sandboxRulesBtn:"Atur Papan",editSandboxRules:"Edit Aturan Sandbox",
     sbTitle:"Sandbox: Aturan Bebas",sbSub:"Atur bidak awal di papan dan gabungkan gerakan hibrida bebas aturan.",
-    sbPresets:"Preset Cepat",sbPreStd:"Standar",sbPreQueens:"Semua Menteri",sbPreKnights:"Semua Kuda",sbPreRooks:"Semua Benteng",sbPreHybrid:"Super Hibrida",
+    sbPresets:"Preset Cepat",sbPreStd:"Standar",sbPreQueens:"Semua Menteri",sbPreKnights:"Semua Kuda",sbPreRooks:"Semua Benteng",sbPreHybrid:"Super Hibrida",sbPreChaos:"Bebas Total",
     sbRoster:"Susunan Bidak (Ketuk Kotak)",sbErase:"Hapus",sbBulkSide:"Target",sbBoth:"Keduanya",sbPawnsTo:"Pion →",sbBackTo:"Baris Belakang →",
-    sbHybridRules:"Gerak Hibrida Bebas",sbGlobalRules:"Bebas Aturan & Lawan",
+    sbHybridRules:"Gerak Hibrida Bebas",sbGlobalRules:"Aturan Permainan",sbOpponentSec:"Lawan",
     sbIgnoreCheck:"Bebas Skak / Makan Raja",sbFriendlyFire:"Makan Bidak Sendiri",
-    sbOppBot:"Bot (Tidak Tersedia)",sbBotUnavailable:"Mode Bot tidak tersedia di Sandbox. Gunakan mode 2 Pemain!",
+    sbFreePlace:"Taruh Bebas (Semua Petak)",sbFreePlaceHint:"Semua bidak bisa loncat ke petak mana aja — pion pun bisa langsung makan raja!",
+    sbOppSame:"2P · Searah (Tidak Tersedia)",sbSameUnavailable:"Mode Searah tidak tersedia di Sandbox. Gunakan mode 2P Berhadapan!",
+    sbOppBot:"Bot (Tidak Tersedia)",sbBotUnavailable:"Mode Bot tidak tersedia di Sandbox. Gunakan mode 2P Berhadapan!",
     sbStartMatch:"Mulai Main Sandbox",sbNeedPiece:"Pasang minimal 1 bidak Putih dan 1 bidak Hitam dulu!",
     sbRuleKn:"+ Lompat Kuda",sbRuleDiag:"+ Diagonal",sbRuleOrtho:"+ Lurus",sbRuleStep:"+ Geser/Mundur",sbRuleLeap:"+ Lompati Bidak",sbRuleQ:"+ Gerak Menteri",
     sbExtraAbility:"{count} aturan hibrida",sbTurnBanner:"Mode Sandbox ({opp}) — ketuk Atur Papan untuk ubah.",
@@ -7420,7 +7425,8 @@ function defaultSbRules(){
     q:{kn:false,leap:false},
     k:{kn:false,queen:false},
     ignoreCheck:false,
-    friendlyFire:false
+    friendlyFire:false,
+    freePlace:false
   };
 }
 function countSbRules(r){
@@ -7428,6 +7434,7 @@ function countSbRules(r){
   for(const k of["p","n","b","r","q","k"])for(const f in r[k])if(r[k][f])n++;
   if(r.ignoreCheck)n++;
   if(r.friendlyFire)n++;
+  if(r.freePlace)n++;
   return n;
 }
 function sqToRC(sq){return[8-+sq[1],sq.charCodeAt(0)-97]}
@@ -7450,6 +7457,15 @@ function sbRays(board,r,c,color,dirs,leap,friendly,out){
 function sbPseudoMovesForPiece(board,r,c,rules,epSq,turn,skipCastle){
   const pc=board[r][c];if(!pc)return[];
   const color=pc.color,tp=pc.type,ff=!!rules.friendlyFire;
+  if(rules.freePlace){
+    const out=[];
+    for(let tr=0;tr<8;tr++)for(let tc=0;tc<8;tc++){
+      if(tr===r&&tc===c)continue;
+      const d=board[tr][tc];
+      if(!d||d.color!==color||ff)out.push({fr:r,fc:c,tr,tc,pr:"",ep:false,dp:false,cs:""});
+    }
+    return out;
+  }
   const targets=[];
   const addStep=(nr,nc)=>{
     if(nr<0||nr>7||nc<0||nc>7)return;
@@ -7580,7 +7596,7 @@ function createSandboxGame(startBoard,rules,initState){
     return n;
   }
   function inCheckColor(c){
-    if(rl.ignoreCheck)return false;
+    if(rl.ignoreCheck||rl.freePlace)return false;
     const ks=sbFindKings(bd,c);
     if(!ks.length)return false;
     const opp=c==="w"?"b":"w";
@@ -7628,7 +7644,7 @@ function createSandboxGame(startBoard,rules,initState){
       if(!p||p.color!==turn)continue;
       const ms=sbPseudoMovesForPiece(bd,r,c,rl,ep,turn,false);
       for(const m of ms){
-        if(!rl.ignoreCheck){
+        if(!rl.ignoreCheck&&!rl.freePlace){
           const sim=cloneSbGrid(bd);
           applyToBoard(sim,m);
           const ks=sbFindKings(sim,turn);
@@ -7884,7 +7900,7 @@ const S={
     board:defaultSbGrid(),
     brush:{type:"q",color:"w"},
     bulkSide:"both",
-    opp:"same",
+    opp:"face",
     rules:defaultSbRules(),
     err:""
   },
@@ -8118,10 +8134,10 @@ function stopBoardRotateAnim(){
 }
 
 function isDualFaceGraveyard(){
-  return S.mode==="basic"&&S.basicP2==="face";
+  return (S.mode==="basic"&&S.basicP2==="face")||S.mode==="sandbox";
 }
 function isFaceToFaceMode(){
-  return S.mode==="basic"&&S.basicP2==="face";
+  return (S.mode==="basic"&&S.basicP2==="face")||S.mode==="sandbox";
 }
 function isAutoFlipTurn(){
   return S.mode==="basic"&&S.basicP2==="same";
@@ -9510,7 +9526,7 @@ function saveMatchState(){
     if(S.mode==="sandbox"){
       payload.sbBoard=S.g.board().map(row=>row.map(p=>p?{type:p.type,color:p.color}:null));
       payload.sbRules=cloneSbRules(S.sbCfg.rules);
-      payload.sbOpp="same";
+      payload.sbOpp="face";
     }
     localStorage.setItem(MATCH_KEY,JSON.stringify(payload));
   }catch(e){}
@@ -9525,7 +9541,7 @@ function restoreMatchState(){
     if(d.mode==="sandbox"&&Array.isArray(d.sbBoard)&&d.sbBoard.length===8){
       S.mode="sandbox";
       S.sbCfg.rules=cloneSbRules(d.sbRules||defaultSbRules());
-      S.sbCfg.opp="same";
+      S.sbCfg.opp="face";
       S.col="w";
       const fp=String(d.fen).split(" ");
       S.g=createSandboxGame(d.sbBoard,S.sbCfg.rules,{turn:d.turn||fp[1],ep:fp[3],half:fp[4],full:fp[5]});
@@ -9665,7 +9681,7 @@ function startSandbox(){
     renderUIOnly();
     return;
   }
-  S.sbCfg.opp="same";
+  S.sbCfg.opp="face";
   S.sbCfg.err="";
   S.mode="sandbox";S.tab="play";S.col="w";S.flip=false;
   S.sbSetupOpen=false;S.menuOpen=false;S.p2ModalOpen=false;S.colorModalOpen=false;S.pgnModalOpen=false;
@@ -9689,6 +9705,8 @@ function applySandboxPreset(name){
     for(let c=0;c<8;c++){b[6][c]={type:"r",color:"w"};b[1][c]={type:"r",color:"b"}}
   }else if(name==="hybrid"){
     r.q.kn=true;r.r.kn=true;r.r.leap=true;r.b.kn=true;r.p.step=true;r.ignoreCheck=true;
+  }else if(name==="free"){
+    r.freePlace=true;r.ignoreCheck=true;
   }
   S.sbCfg.board=b;S.sbCfg.rules=r;S.sbCfg.err="";
   renderUIOnly();
@@ -10941,7 +10959,7 @@ function getBotDelayMs(diff,isCoach){
 function triggerSandboxBotMove(){
   S.busy=false;
   if(S.mode==="sandbox"){
-    if(S.sbCfg.opp==="bot")S.sbCfg.opp="same";
+    if(S.sbCfg.opp!=="face")S.sbCfg.opp="face";
     showToast(t("sbBotUnavailable"));
     renderUIOnly();
   }
@@ -13436,7 +13454,7 @@ function renderSandboxModal(){
     const pc=cfg.board[row][col];
     boardHtml+=`<button data-a="sb-sq" data-r="${row}" data-c="${col}" class="sb-sq ${(row+col)%2?"d":"l"}" aria-label="${rcToSq(row,col)}">${pc?pieceUse(pc.type,pc.color):""}</button>`;
   }
-  cfg.opp="same";
+  cfg.opp="face";
   $("#sb-modal").innerHTML=
     `<div class="sb-hdr"><h3>${t("sbTitle")}</h3><button data-a="close-sb" class="icon-btn" aria-label="${t("cancel")}">${IC.close}</button></div>`+
     `<div class="mu" style="margin-top:-6px">${t("sbSub")}</div>`+
@@ -13449,6 +13467,7 @@ function renderSandboxModal(){
         `<button data-a="sb-pre" data-v="knights">${t("sbPreKnights")}</button>`+
         `<button data-a="sb-pre" data-v="rooks">${t("sbPreRooks")}</button>`+
         `<button data-a="sb-pre" data-v="hybrid">${t("sbPreHybrid")}</button>`+
+        `<button data-a="sb-pre" data-v="free">${t("sbPreChaos")}</button>`+
       `</div>`+
     `</div>`+
 
@@ -13488,11 +13507,18 @@ function renderSandboxModal(){
     `<div class="sb-sec">`+
       `<div class="sb-sec-lbl">${t("sbGlobalRules")}</div>`+
       `<div class="sb-global-grid">`+
+        `<button data-a="sb-grule" data-k="freePlace" class="sb-global-wide${r.freePlace?" on":""}">${t("sbFreePlace")}</button>`+
         `<button data-a="sb-grule" data-k="ignoreCheck" class="${r.ignoreCheck?"on":""}">${t("sbIgnoreCheck")}</button>`+
         `<button data-a="sb-grule" data-k="friendlyFire" class="${r.friendlyFire?"on":""}">${t("sbFriendlyFire")}</button>`+
       `</div>`+
+      `${r.freePlace?`<div class="sb-unavail-note" style="color:var(--ok)">${t("sbFreePlaceHint")}</div>`:""}`+
+    `</div>`+
+
+    `<div class="sb-sec">`+
+      `<div class="sb-sec-lbl">${t("sbOpponentSec")}</div>`+
       `<div class="sb-opp-grid">`+
-        `<button data-a="sb-opp" data-v="same" class="on">${t("play2p")} · ${t("p2SameTitle")}</button>`+
+        `<button data-a="sb-opp" data-v="face" class="sb-global-wide on">${t("play2p")} · ${t("p2FaceTitle")}</button>`+
+        `<button data-a="sb-opp" data-v="same" class="sb-opp-disabled" aria-disabled="true">${t("sbOppSame")}</button>`+
         `<button data-a="sb-opp" data-v="bot" class="sb-opp-disabled" aria-disabled="true">${t("sbOppBot")}</button>`+
       `</div>`+
       `<div class="sb-unavail-note">${t("sbBotUnavailable")}</div>`+
@@ -13647,7 +13673,7 @@ document.addEventListener("click",e=>{
   else if(a==="close-p2"){S.p2ModalOpen=false;renderUIOnly()}
   else if(a==="mode-bot"){S.menuOpen=false;S.mateModalOpen=false;S.botColPick=S.botColPick||"w";S.colorModalOpen=true;renderUIOnly()}
   else if(a==="mode-coach"){S.menuOpen=false;S.mateModalOpen=false;startCoach()}
-  else if(a==="mode-sandbox"){S.menuOpen=false;S.mateModalOpen=false;S.sbCfg.opp="same";S.sbOppPicked=true;S.sbSetupOpen=true;S.sbCfg.err="";renderUIOnly()}
+  else if(a==="mode-sandbox"){S.menuOpen=false;S.mateModalOpen=false;S.sbCfg.opp="face";S.sbOppPicked=true;S.sbSetupOpen=true;S.sbCfg.err="";renderUIOnly()}
   else if(a==="close-sb"){S.sbSetupOpen=false;renderUIOnly()}
   else if(a==="sb-pre"){applySandboxPreset(d.v)}
   else if(a==="sb-brush"){S.sbCfg.brush=(d.c&&d.t)?{color:d.c,type:d.t}:null;renderUIOnly()}
@@ -13661,16 +13687,17 @@ document.addEventListener("click",e=>{
   else if(a==="sb-side"){S.sbCfg.bulkSide=d.v;renderUIOnly()}
   else if(a==="sb-bulk"){sbBulkReplace(d.tgt,d.pt)}
   else if(a==="sb-rule"){S.sbCfg.rules[d.pc][d.k]=!S.sbCfg.rules[d.pc][d.k];renderUIOnly()}
-  else if(a==="sb-grule"){S.sbCfg.rules[d.k]=!S.sbCfg.rules[d.k];renderUIOnly()}
+  else if(a==="sb-grule"){S.sbCfg.rules[d.k]=!S.sbCfg.rules[d.k];if(d.k==="freePlace"&&S.sbCfg.rules.freePlace)S.sbCfg.rules.ignoreCheck=true;renderUIOnly()}
   else if(a==="sb-opp"){
     if(d.v==="bot"){showToast(t("sbBotUnavailable"));return}
-    S.sbCfg.opp="same";
-    showToast(`${t("play2p")} · ${t("p2SameTitle")}`);
+    if(d.v==="same"){showToast(t("sbSameUnavailable"));return}
+    S.sbCfg.opp="face";
+    showToast(`${t("play2p")} · ${t("p2FaceTitle")}`);
     renderUIOnly();
   }
   else if(a==="sb-start"){
     if(!hasBothColors(S.sbCfg.board)){S.sbCfg.err=t("sbNeedPiece");renderUIOnly();return}
-    S.sbCfg.opp="same";
+    S.sbCfg.opp="face";
     startSandbox();
   }
   else if(a==="rename-player"){
