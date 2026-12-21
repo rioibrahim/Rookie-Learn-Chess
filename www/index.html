@@ -4102,6 +4102,8 @@ const I18N={
     importErrAmbiguous:"Move {move} ({side}): “{tok}” is ambiguous ({cands}). Cannot determine the source square.",
     importErrPromo:"Move {move} ({side}): “{tok}” requires a promotion piece (e.g. =Queen or =Q).",
     importErrMixed:"Move {move} ({side}): Mixed or unrecognized move token “{tok}”.",
+    importErrTampered:"Integrity check failed: This Rookie Chess PGN was modified or corrupted and cannot be imported.",
+    importErrMissingSeal:"Missing integrity seal: Rookie Chess PGN files require an unmodified verification seal.",
     importSuccess:"Imported {n} moves ({fmt})",
     importGameSub:"Import a Classic or Modern .pgn game and inspect it in Replay",
     anBtn:"Game Analysis",anTitle:"Game Analysis",
@@ -4331,6 +4333,8 @@ const I18N={
     importErrAmbiguous:"Langkah {move} ({side}): “{tok}” ambigu ({cands}). Petak asal tidak dapat dipastikan.",
     importErrPromo:"Langkah {move} ({side}): “{tok}” membutuhkan bidak promosi (mis. =Queen atau =Q).",
     importErrMixed:"Langkah {move} ({side}): Token campuran atau tidak dikenali “{tok}”.",
+    importErrTampered:"Pemeriksaan integritas gagal: PGN Rookie Chess ini telah diubah atau rusak dan tidak dapat diimpor.",
+    importErrMissingSeal:"Segel integritas hilang: File PGN Rookie Chess memerlukan segel verifikasi yang tidak diubah.",
     importSuccess:"{n} langkah diimpor ({fmt})",
     importGameSub:"Impor game .pgn Klasik atau Modern lalu putar ulang di Replay",
     anBtn:"Analisis Game",anTitle:"Analisis Game",
@@ -8785,6 +8789,8 @@ const RC_META_SIG="ROOKIE_CHESS_TIMING";
 const RC_META_VER=2;
 const RC_STD_FEN="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const RC_TIMING_MISMATCH_MSG="Timing data mismatch. This clock data belongs to a different game.";
+const RC_SEAL_VER="v2";
+const RC_SEAL_PREFIX="{RC-SEAL-V2:";
 
 function fmtClockMs(ms){
   const v=Math.max(0,Math.floor(Number(ms)||0));
@@ -9171,6 +9177,241 @@ function canonicalizeGameForFingerprint(startFen,moves){
 }
 function computeGameFingerprint(startFen,moves){
   return sha256Hex(canonicalizeGameForFingerprint(startFen,moves));
+}
+/* ---------- RC-SEAL-V2: Multi-Round Cryptographic PGN Integrity Seal ---------- */
+const RC_SHA256_TABLES=(()=>{
+  const k=[],iv=[],isC={};
+  let pc=0;
+  for(let c=2;pc<64;c++){
+    if(!isC[c]){
+      for(let m=0;m<313;m+=c)isC[m]=1;
+      if(pc<8)iv[pc]=(Math.pow(c,0.5)*4294967296)|0;
+      k[pc++]=(Math.pow(c,1/3)*4294967296)|0;
+    }
+  }
+  return {k,iv};
+})();
+function rcUtf8Bytes(str){
+  const s=String(str||"");
+  if(typeof TextEncoder!=="undefined")return new TextEncoder().encode(s);
+  const enc=unescape(encodeURIComponent(s));
+  const out=new Uint8Array(enc.length);
+  for(let i=0;i<enc.length;i++)out[i]=enc.charCodeAt(i)&255;
+  return out;
+}
+function rcConcatBytes(){
+  let total=0;
+  for(let i=0;i<arguments.length;i++)total+=arguments[i].length;
+  const out=new Uint8Array(total);
+  let off=0;
+  for(let i=0;i<arguments.length;i++){
+    out.set(arguments[i],off);
+    off+=arguments[i].length;
+  }
+  return out;
+}
+function rcBytesToHex(bytes){
+  let s="";
+  for(let i=0;i<bytes.length;i++){
+    const b=bytes[i]&255;
+    s+=(b<16?"0":"")+b.toString(16);
+  }
+  return s;
+}
+function rcSha256Bytes(bytes){
+  const data=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes||0);
+  const len=data.length;
+  const padLen=(((len+9)+63)&~63);
+  const buf=new Uint8Array(padLen);
+  buf.set(data,0);
+  buf[len]=0x80;
+  const bitHi=Math.floor((len*8)/4294967296)>>>0;
+  const bitLo=(len*8)>>>0;
+  buf[padLen-8]=(bitHi>>>24)&255;buf[padLen-7]=(bitHi>>>16)&255;buf[padLen-6]=(bitHi>>>8)&255;buf[padLen-5]=bitHi&255;
+  buf[padLen-4]=(bitLo>>>24)&255;buf[padLen-3]=(bitLo>>>16)&255;buf[padLen-2]=(bitLo>>>8)&255;buf[padLen-1]=bitLo&255;
+  const ror=(v,n)=>(v>>>n)|(v<<(32-n));
+  const K=RC_SHA256_TABLES.k;
+  let h0=RC_SHA256_TABLES.iv[0],h1=RC_SHA256_TABLES.iv[1],h2=RC_SHA256_TABLES.iv[2],h3=RC_SHA256_TABLES.iv[3];
+  let h4=RC_SHA256_TABLES.iv[4],h5=RC_SHA256_TABLES.iv[5],h6=RC_SHA256_TABLES.iv[6],h7=RC_SHA256_TABLES.iv[7];
+  const w=new Int32Array(64);
+  for(let off=0;off<padLen;off+=64){
+    for(let i=0;i<16;i++){
+      const p=off+i*4;
+      w[i]=(buf[p]<<24)|(buf[p+1]<<16)|(buf[p+2]<<8)|buf[p+3];
+    }
+    for(let i=16;i<64;i++){
+      const x=w[i-15],y=w[i-2];
+      const s0=ror(x,7)^ror(x,18)^(x>>>3);
+      const s1=ror(y,17)^ror(y,19)^(y>>>10);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)|0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for(let i=0;i<64;i++){
+      const S1=ror(e,6)^ror(e,11)^ror(e,25);
+      const ch=(e&f)^((~e)&g);
+      const t1=(h+S1+ch+K[i]+w[i])|0;
+      const S0=ror(a,2)^ror(a,13)^ror(a,22);
+      const maj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+maj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    h0=(h0+a)|0;h1=(h1+b)|0;h2=(h2+c)|0;h3=(h3+d)|0;
+    h4=(h4+e)|0;h5=(h5+f)|0;h6=(h6+g)|0;h7=(h7+h)|0;
+  }
+  const out=new Uint8Array(32);
+  const hs=[h0,h1,h2,h3,h4,h5,h6,h7];
+  for(let i=0;i<8;i++){
+    out[i*4]=(hs[i]>>>24)&255;out[i*4+1]=(hs[i]>>>16)&255;out[i*4+2]=(hs[i]>>>8)&255;out[i*4+3]=hs[i]&255;
+  }
+  return out;
+}
+function rcHmacSha256Bytes(keyBytes,msgBytes){
+  const k0=(keyBytes.length>64)?rcSha256Bytes(keyBytes):keyBytes;
+  const kPad=new Uint8Array(64);
+  kPad.set(k0,0);
+  const iPad=new Uint8Array(64+msgBytes.length);
+  for(let i=0;i<64;i++)iPad[i]=kPad[i]^0x36;
+  iPad.set(msgBytes,64);
+  const inner=rcSha256Bytes(iPad);
+  const oPad=new Uint8Array(96);
+  for(let i=0;i<64;i++)oPad[i]=kPad[i]^0x5c;
+  oPad.set(inner,64);
+  return rcSha256Bytes(oPad);
+}
+const RC_CRC32_TABLE=(()=>{
+  const t=new Uint32Array(256);
+  for(let i=0;i<256;i++){
+    let c=i;
+    for(let j=0;j<8;j++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);
+    t[i]=c>>>0;
+  }
+  return t;
+})();
+function rcCrc32Uint(bytes){
+  let c=0xffffffff;
+  for(let i=0;i<bytes.length;i++)c=RC_CRC32_TABLE[(c^bytes[i])&255]^(c>>>8);
+  return (c^0xffffffff)>>>0;
+}
+function rcSafeEq(a,b){
+  const sa=String(a||""),sb=String(b||"");
+  if(sa.length!==sb.length)return false;
+  let diff=0;
+  for(let i=0;i<sa.length;i++)diff|=sa.charCodeAt(i)^sb.charCodeAt(i);
+  return diff===0;
+}
+const RC_SEAL_KEYS=(()=>{
+  const sA=[0x52,0xc7,0x3a,0x91,0x4e,0xdf,0x18,0x63,0xaa,0x25,0x7d,0xe4,0x0b,0x88,0xf2,0x46,0x19,0xb3,0x6c,0x35,0x9e,0xd0,0x57,0x2a];
+  const sB=[0x81,0x44,0xfe,0x29,0xb6,0x0d,0x73,0xca,0x51,0x98,0x3f,0x64,0xd9,0x12,0xab,0x77,0xe0,0x2c,0x85,0x4b,0xf6,0x1e,0x93,0x68];
+  const sC=[0x3d,0x9a,0x61,0xe8,0x14,0x7f,0xc2,0x26,0x8b,0x50,0xf9,0x33,0x6a,0xd5,0x07,0x9e,0x41,0xb8,0x2f,0x74,0xcd,0x16,0x83,0xec];
+  const unfold=(arr,mask,rot)=>{
+    const out=new Uint8Array(arr.length);
+    for(let i=0;i<arr.length;i++){
+      const v=(arr[i]^((mask+i*37)&255))&255;
+      out[i]=(((v<<rot)|(v>>>(8-rot)))^((i*17+0x5a)&255))&255;
+    }
+    return rcSha256Bytes(out);
+  };
+  const kHdr=unfold(sA,0xa7,3);
+  const kBody=unfold(sB,0x5c,5);
+  const kChain=unfold(sC,0x39,2);
+  const kFinal=rcHmacSha256Bytes(kHdr,rcConcatBytes(kBody,kChain));
+  return {kHdr,kBody,kChain,kFinal};
+})();
+function rcGenerateSealNonce(){
+  try{
+    if(typeof crypto!=="undefined"&&crypto.getRandomValues){
+      const b=new Uint8Array(8);
+      crypto.getRandomValues(b);
+      return rcBytesToHex(b);
+    }
+  }catch(e){}
+  const mix=rcSha256Bytes(rcUtf8Bytes(`${Date.now()}|${Math.random()}|${typeof performance!=="undefined"?performance.now():0}`));
+  return rcBytesToHex(mix.subarray(0,8));
+}
+function rcNormalizeSealBody(text){
+  return String(text||"").replace(/\r\n/g,"\n").replace(/\r/g,"\n").replace(/\s+$/g,"");
+}
+function rcExtractExactHeaderBlob(body){
+  const lines=String(body||"").split("\n");
+  const hdrs=[];
+  for(let i=0;i<lines.length;i++){
+    const ln=lines[i];
+    if(/^\s*\[/.test(ln))hdrs.push(ln);
+    else if(ln==="")break;
+  }
+  return `${hdrs.length}\x1f${hdrs.join("\x1e")}`;
+}
+function computeRookiePgnSealToken(bodyText,nonceOverride){
+  const body=rcNormalizeSealBody(bodyText);
+  const nonce=(nonceOverride&&/^[0-9a-f]{16}$/.test(nonceOverride))?nonceOverride:rcGenerateSealNonce();
+  const nonceBytes=rcUtf8Bytes(nonce);
+  const bodyBytes=rcUtf8Bytes(body);
+  const hdrBytes=rcUtf8Bytes(rcExtractExactHeaderBlob(body));
+  const crc=rcCrc32Uint(bodyBytes);
+  const mixedLen=(crc^Math.imul(bodyBytes.length>>>0,0x9e3779b1))>>>0;
+  const lenTag=mixedLen.toString(16).padStart(8,"0");
+  const lenBytes=rcUtf8Bytes(`${bodyBytes.length}:${lenTag}`);
+  const sep1=new Uint8Array([0x1c]),sep2=new Uint8Array([0x1d]);
+  const hdrDigest=rcHmacSha256Bytes(RC_SEAL_KEYS.kHdr,rcConcatBytes(nonceBytes,sep1,hdrBytes,sep2,lenBytes));
+  const h1=rcHmacSha256Bytes(RC_SEAL_KEYS.kBody,rcConcatBytes(nonceBytes,sep2,bodyBytes,sep1,lenBytes));
+  let state=rcHmacSha256Bytes(RC_SEAL_KEYS.kChain,rcConcatBytes(h1,hdrDigest));
+  for(let r=0;r<96;r++){
+    const sStart=bodyBytes.length?(((r*37)+(state[r&31]*13))%bodyBytes.length):0;
+    const sLen=Math.min(32,bodyBytes.length-sStart);
+    const buf=new Uint8Array(68+sLen);
+    buf.set(state,0);
+    buf.set((r&1)===0?h1:hdrDigest,32);
+    buf[64]=(r>>>8)&255;buf[65]=r&255;buf[66]=(sStart>>>8)&255;buf[67]=sStart&255;
+    if(sLen>0)buf.set(bodyBytes.subarray(sStart,sStart+sLen),68);
+    const rKey=(r%3===0)?RC_SEAL_KEYS.kChain:((r%3===1)?RC_SEAL_KEYS.kBody:RC_SEAL_KEYS.kHdr);
+    state=rcHmacSha256Bytes(rKey,buf);
+    for(let j=0;j<32;j++){
+      state[j]=((state[j]^((state[(j+r)&31]+r*29)&255))+hdrDigest[j])&255;
+    }
+  }
+  const stretchedHex=rcBytesToHex(state);
+  const tagInput=rcUtf8Bytes(`${RC_SEAL_VER}|${nonce}|${lenTag}|${stretchedHex}|${rcBytesToHex(h1)}|${rcBytesToHex(hdrDigest)}`);
+  const finalTag=rcBytesToHex(rcHmacSha256Bytes(RC_SEAL_KEYS.kFinal,tagInput)).slice(0,32);
+  return `${RC_SEAL_VER}.${nonce}.${lenTag}.${stretchedHex}.${finalTag}`;
+}
+function appendRookiePgnSeal(bodyText){
+  const body=rcNormalizeSealBody(bodyText);
+  if(!body)return "";
+  const token=computeRookiePgnSealToken(body);
+  return `${body}\n\n${RC_SEAL_PREFIX}${token}}`;
+}
+function hasRookiePgnMarkers(normText){
+  const s=String(normText||"");
+  if(s.indexOf(RC_META_START)!==-1||s.indexOf(RC_META_END)!==-1||s.indexOf(RC_META_SIG)!==-1)return true;
+  if(/\[\s*Site\s+"[^"]*Rookie\s+Chess/i.test(s))return true;
+  if(/\[\s*Event\s+"[^"]*Rookie\s+Chess/i.test(s))return true;
+  if(/\[\s*(WhiteBotId|BlackBotId)\s+"/i.test(s))return true;
+  return false;
+}
+function extractAndVerifyRookieSeal(rawText){
+  const norm=rcNormalizeSealBody(rawText);
+  const hasSealHint=/RC-SEAL-V2|ROOKIE_SEAL/i.test(norm);
+  if(!hasSealHint){
+    if(hasRookiePgnMarkers(norm)){
+      return {status:"missing_rookie_seal",bodyText:""};
+    }
+    return {status:"external",bodyText:norm};
+  }
+  const m=norm.match(/^([\s\S]*)\n\n\{RC-SEAL-V2:([A-Za-z0-9._-]+)\}$/);
+  if(!m)return {status:"tampered",bodyText:""};
+  const body=m[1];
+  const token=m[2];
+  if(/RC-SEAL-V2|ROOKIE_SEAL/i.test(body))return {status:"tampered",bodyText:""};
+  const parts=token.split(".");
+  if(parts.length!==5)return {status:"tampered",bodyText:""};
+  if(parts[0]!==RC_SEAL_VER||!/^[0-9a-f]{16}$/.test(parts[1])||!/^[0-9a-f]{8}$/.test(parts[2])||!/^[0-9a-f]{64}$/.test(parts[3])||!/^[0-9a-f]{32}$/.test(parts[4])){
+    return {status:"tampered",bodyText:""};
+  }
+  const expected=computeRookiePgnSealToken(body,parts[1]);
+  if(!rcSafeEq(token,expected)){
+    return {status:"tampered",bodyText:""};
+  }
+  return {status:"valid",bodyText:body};
 }
 function diffLabelCap(diffId){
   const d=String(diffId||"").trim();
@@ -10476,7 +10717,29 @@ function parseImportedPgn(rawText){
   };
 }
 function importPgnIntoReplay(rawText,fileName){
-  const extracted=extractRookieMeta(rawText);
+  const sealRes=extractAndVerifyRookieSeal(rawText);
+  if(sealRes.status==="tampered"){
+    const errMsg=t("importErrTampered");
+    S.importErr=errMsg;
+    renderUIOnly();
+    showToast(errMsg);
+    return false;
+  }
+  if(sealRes.status==="missing_rookie_seal"){
+    const errMsg=t("importErrMissingSeal");
+    S.importErr=errMsg;
+    renderUIOnly();
+    showToast(errMsg);
+    return false;
+  }
+  const extracted=extractRookieMeta(sealRes.bodyText);
+  if(extracted.status==="invalid"){
+    const errMsg=t("importErrTampered");
+    S.importErr=errMsg;
+    renderUIOnly();
+    showToast(errMsg);
+    return false;
+  }
   const parsed=parseImportedPgn(extracted.pgnText);
   if(!parsed.ok){
     S.importErr=parsed.error;
@@ -10495,8 +10758,11 @@ function importPgnIntoReplay(rawText,fileName){
       importedMode=extracted.timing.mode||"";
       importedPlayers=extracted.timing.players||null;
     }else{
-      finalTiming=null;
-      metaStatus=chk.reason==="mismatch"?"mismatch":"invalid";
+      const errMsg=chk.reason==="mismatch"?RC_TIMING_MISMATCH_MSG:t("importErrTampered");
+      S.importErr=errMsg;
+      renderUIOnly();
+      showToast(errMsg);
+      return false;
     }
   }
   if(!importedPlayers&&parsed.headers){
@@ -12380,7 +12646,7 @@ function formatPgnExportForMoves(moves,style,withClock,opts){
   if(withClock&&o.timingPayload){
     base+=encodeRookieMetaBlock(o.timingPayload);
   }
-  return base;
+  return o.seal===false?base:appendRookiePgnSeal(base);
 }
 function formatPgnExport(style,withClock,rec){
   const targetRec=rec||S.pgnExportRec||null;
@@ -12432,16 +12698,16 @@ function formatPgnExport(style,withClock,rec){
     return formatPgnExportForMoves(hist,style,withClock,{headers:hdrs,pgnResult:pgnRes,timingPayload:tp});
   }
   if(style==="modern"){
-    base=formatPgnExportForMoves(hist,"modern",false);
+    base=formatPgnExportForMoves(hist,"modern",false,{seal:false});
   }else{
     const raw=typeof g.pgn==="function"?g.pgn():"";
-    base=raw||formatPgnExportForMoves(hist,"classic",false);
+    base=raw||formatPgnExportForMoves(hist,"classic",false,{seal:false});
   }
   if(withClock){
     const payload=getCurrentTimingPayload();
     if(payload)base+=encodeRookieMetaBlock(payload);
   }
-  return base;
+  return base?appendRookiePgnSeal(base):"";
 }
 function getActivePgnTimingPayload(){
   return S.pgnExportRec?buildTimingPayloadFromHistoryRec(S.pgnExportRec):getCurrentTimingPayload();
