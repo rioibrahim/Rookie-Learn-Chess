@@ -4128,7 +4128,8 @@ const I18N={
     coachBlunderMateWhy:"This move allows a forced checkmate.",
     coachBlunderCapWhy:"This move leaves your {piece} hanging.",
     coachBlunderDropWhy:"Your position dropped sharply (~{pts} pts).",
-    baOptsLbl:"Board Options",baOptCoords:"Coordinates",baOptLegal:"Legal Indicators",baOptLast:"Last Move Highlight",baOptSfx:"Move Sounds",
+    baOptsLbl:"Board Options",baOptCoords:"Coordinates",baOptLegal:"Move Dots",baOptLast:"Last Move Highlight",baOptSfx:"Move Sounds",
+    moveDots:"Move Dots",
     baAnimSpeed:"Animation Speed",baSpdInstant:"Instant",baSpdFast:"Fast",baSpdNormal:"Normal",baSpdSlow:"Slow",
     baPresetsLbl:"Saved Presets",baPresetPlaceholder:"Preset name…",baPresetSave:"Save",baPresetApply:"Apply",baPresetRename:"Rename",baPresetDel:"Delete",
     baPresetEmpty:"No custom presets saved yet.",baPresetSaved:"Preset “{name}” saved",baPresetDeleted:"Preset deleted",baPresetRenamed:"Preset renamed",
@@ -4359,7 +4360,8 @@ const I18N={
     coachBlunderMateWhy:"Langkah ini membuka skakmat paksa.",
     coachBlunderCapWhy:"Langkah ini membuat {piece} tidak terlindungi.",
     coachBlunderDropWhy:"Evaluasi posisimu turun tajam (~{pts} poin).",
-    baOptsLbl:"Opsi Papan",baOptCoords:"Koordinat",baOptLegal:"Indikator Legal",baOptLast:"Sorotan Terakhir",baOptSfx:"Suara Bidak",
+    baOptsLbl:"Opsi Papan",baOptCoords:"Koordinat",baOptLegal:"Titik Langkah",baOptLast:"Sorotan Terakhir",baOptSfx:"Suara Bidak",
+    moveDots:"Titik Langkah",
     baAnimSpeed:"Kecepatan Animasi",baSpdInstant:"Instan",baSpdFast:"Cepat",baSpdNormal:"Normal",baSpdSlow:"Lambat",
     baPresetsLbl:"Preset Tersimpan",baPresetPlaceholder:"Nama preset…",baPresetSave:"Simpan",baPresetApply:"Pakai",baPresetRename:"Ubah",baPresetDel:"Hapus",
     baPresetEmpty:"Belum ada preset kustom tersimpan.",baPresetSaved:"Preset “{name}” disimpan",baPresetDeleted:"Preset dihapus",baPresetRenamed:"Preset diubah namanya",
@@ -12049,6 +12051,7 @@ function renderHeaderAndMenu(){
         `<div class="menu-grid">`+
           `<button data-a="dm" class="${S.dm?"on":""}">${S.dm?t("drawModeOn"):t("drawMode")}</button>`+
           `<button data-a="mute" class="${!P.mute?"on":""}" aria-pressed="${!P.mute?"true":"false"}">${t("soundEffects")}: ${P.mute?"OFF":"ON"}</button>`+
+          `<button data-a="ba-opt" data-k="legal" class="${P.board.legal?"on":""}" aria-pressed="${P.board.legal?"true":"false"}">${t("moveDots")}</button>`+
           B("hl",t("highlights"))+B("arr",t("arrows"))+B("anim",t("animations"))+B("cap",t("captureFx"))+B("rm",t("reducedMotion"))+
         `</div>`+
         `<div class="vol-wrap"><span class="mu">${t("vol")}</span><input type="range" min="0" max="1" step=".05" value="${P.vol}" data-a="vol" aria-label="${t("vol")}"><span id="volv" class="vol-val">${Math.round(P.vol*100)}%</span></div>`+
