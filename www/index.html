@@ -10680,6 +10680,7 @@ function resetBoardState(){
   stopGameClock();
   S.clk={enabled:false,wMs:0,bMs:0,active:"",running:false,paused:false,lastTick:0,turnStartTs:0,timedOut:false,rafId:0,intId:0};
   S.moveTimings=[];
+  S.lastBotThinkMs={w:0,b:0};
 }
 
 /* ---------- Modern Chess Clock Engine (Monotonic MM:SS:MS) ---------- */
@@ -10853,13 +10854,41 @@ function getBotTimeInfo(side){
   return{enabled:true,remMs,side,state:classifyTimePressureState(remMs,true)};
 }
 function getEffectiveBotWaitMs(baseDelay,timeInfo){
-  if(!timeInfo||!timeInfo.enabled||timeInfo.state==="normal")return Math.max(0,Math.round(baseDelay));
-  // Mild pressure (60-31s): slightly brisker cadence without starving calculation
-  if(timeInfo.state==="mild"){
-    return Math.max(0,Math.min(Math.round(baseDelay*0.72),Math.floor(timeInfo.remMs*0.25)));
+  const base=Math.max(0,Math.round(baseDelay||0));
+  if(!timeInfo||!timeInfo.enabled||timeInfo.state==="normal"){
+    // Normal (>60s) or Infinite: allow fast realistic reflexes for easy moves and full deep thinks for hard/sacrifice moves
+    if(!timeInfo||!timeInfo.enabled)return Math.max(450,base);
+    const maxNormal=Math.max(900,Math.floor(timeInfo.remMs*0.22));
+    return Math.max(450,Math.min(base,maxNormal));
   }
-  // Panic (30-16s), High Panic (15-6s), and Critical (5-1s): ZERO artificial delays!
-  return 0;
+  const rem=Math.max(0,timeInfo.remMs);
+  if(timeInfo.state==="mild"){
+    // Mild pressure (60-31s): snappy on obvious moves, composed on tough/sac moves, safely capped by clock
+    const scaled=Math.round(base*0.68);
+    const maxMild=Math.max(600,Math.floor(rem*0.16));
+    return Math.max(450,Math.min(Math.max(450,scaled),maxMild));
+  }
+  if(timeInfo.state==="panic"){
+    // Panic (30-16s): strictly under 3 seconds with organic rapid blitz spread scaled to the clock cap (never flat-clamped)
+    const maxPanic=Math.min(2800,Math.floor(rem*0.12));
+    const cap=Math.max(450,maxPanic);
+    const scaled=Math.min(cap,Math.max(520,Math.round(base*0.26)));
+    const target=Math.round(scaled*(0.62+Math.random()*0.38));
+    return Math.max(450,Math.min(cap,target));
+  }
+  if(timeInfo.state==="high_panic"){
+    // High panic (15-6s): fast organic scramble under ~1.5s scaled to the clock cap
+    const maxHigh=Math.min(1550,Math.floor(rem*0.13));
+    const cap=Math.max(220,maxHigh);
+    const scaled=Math.min(cap,Math.max(260,Math.round(base*0.15)));
+    const target=Math.round(scaled*(0.58+Math.random()*0.42));
+    return Math.max(220,Math.min(cap,target));
+  }
+  // Critical (5-1s): bullet survival reflexes with subtle organic spread; instant when <= 2.2s
+  if(rem<=2200)return 0;
+  const maxCrit=Math.min(440,Math.floor(rem*0.11));
+  const critTarget=Math.max(90,Math.round(maxCrit*(0.42+Math.random()*0.56)));
+  return Math.min(maxCrit,critTarget);
 }
 function onBotClockThresholdTick(activeSide,remMs){
   const abt=S.activeBotTurn;
@@ -10873,20 +10902,25 @@ function onBotClockThresholdTick(activeSide,remMs){
 
   // Dynamic transition when crossing 60s / 30s / 15s / 5s mid-think (do NOT wait for next move!)
   if(stateChanged){
-    // 1) If move is already computed and waiting on S.aiTimer, immediately cut/remove artificial delay!
+    // 1) If move is already computed and waiting on S.aiTimer, immediately tighten wait to the new pressure band!
     if(abt.readyUci!==null&&typeof abt.commitFn==="function"){
       const ti={enabled:true,remMs,side:activeSide,state:newState};
       const allowedTotal=getEffectiveBotWaitMs(abt.baseDelay,ti);
-      const elapsed=performance.now()-abt.startedAt;
+      const nowTs=performance.now();
+      const elapsed=nowTs-abt.startedAt;
+      // Never extend an already-shorter wait when crossing into higher pressure
       const newWait=Math.max(0,allowedTotal-elapsed);
+      if(abt.scheduledEndAt&&nowTs+newWait>=abt.scheduledEndAt)return;
       if(S.aiTimer){clearTimeout(S.aiTimer);S.aiTimer=0}
       if(newWait<=0){
+        abt.scheduledEndAt=nowTs;
         abt.commitFn();
         return;
       }
+      abt.scheduledEndAt=nowTs+newWait;
       S.aiTimer=setTimeout(()=>{S.aiTimer=0;if(typeof abt.commitFn==="function")abt.commitFn();},newWait);
     }
-    // 2) If still searching when crossing into panic/high_panic/critical, notify worker context & monitor deadline
+    // 2) If still searching when crossing into panic/high_panic/critical, track urgency timestamp
     if(newState==="panic"||newState==="high_panic"||newState==="critical"){
       abt.enteredUrgentAt=abt.enteredUrgentAt||performance.now();
     }
@@ -13199,15 +13233,342 @@ function runWorkerOp(payload,fallbackFn,cb){
 
 const ID_VAL={p:1,n:3,b:3,r:5,q:9,k:100};
 
-function getBotDelayMs(diff,isCoach){
-  if(isCoach)return 3000;
-  if(diff==="easy"){
-    return Math.random()<0.78?(3400+Math.round(Math.random()*2100)):(1800+Math.round(Math.random()*1100));
+function _humanUnitRand(){
+  // Smooth bell-ish right-skewed human distribution in [0,1] (never flat uniform template!)
+  const u=(Math.random()+Math.random()+Math.random())/3;
+  return Math.pow(u,1.25);
+}
+function analyzeThinkingComplexity(g,awareness,diff,botSide){
+  const fallback={
+    legalCount:20,inCheck:false,isRecapture:false,oppJustMovedQueen:false,
+    captureCount:0,checkCount:0,nonPawnPieces:16,queensOnBoard:2,
+    ply:0,phase:"middlegame",tension:0.4,criticality:0.4,hasCycle:false,
+    oppGaveCheck:false,oppCastled:false,oppPushedPawn:false
+  };
+  if(!g||typeof g.moves!=="function"||typeof g.board!=="function")return fallback;
+  let moves=[];
+  try{moves=g.moves({verbose:true})||[]}catch(e){moves=[]}
+  let hist=[];
+  try{hist=g.history({verbose:true})||[]}catch(e){hist=[]}
+  const ply=hist.length;
+  const lastMv=ply?hist[ply-1]:null;
+  const inCheck=typeof g.in_check==="function"?!!g.in_check():false;
+  const legalCount=moves.length;
+  let captureCount=0,checkCount=0,promoCount=0;
+  let hasRecapture=false;
+  for(let i=0;i<moves.length;i++){
+    const m=moves[i];
+    if(m.captured){
+      captureCount++;
+      if(lastMv&&lastMv.captured&&m.to===lastMv.to)hasRecapture=true;
+    }
+    if(m.promotion)promoCount++;
+    if(m.san&&(m.san.indexOf("+")>=0||m.san.indexOf("#")>=0))checkCount++;
   }
-  if(diff==="medium")return 2600+Math.round(Math.random()*1600);
-  if(diff==="hard")return 1700+Math.round(Math.random()*1300);
-  if(diff==="nightmare")return 1100+Math.round(Math.random()*1100);
-  return 900+Math.round(Math.random()*1000);
+  const bd=g.board();
+  let nonPawnPieces=0,queensOnBoard=0;
+  let wMat=0,bMat=0;
+  const mvVal={p:1,n:3,b:3,r:5,q:9,k:0};
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const pc=bd[r][c];if(!pc)continue;
+    if(pc.type!=="p"&&pc.type!=="k")nonPawnPieces++;
+    if(pc.type==="q")queensOnBoard++;
+    const v=mvVal[pc.type]||0;
+    if(pc.color==="w")wMat+=v;else bMat+=v;
+  }
+  const phase=(ply<=10&&nonPawnPieces>=11)?"opening":(nonPawnPieces<=6?"endgame":"middlegame");
+  const isRecapture=!!(lastMv&&lastMv.captured&&hasRecapture&&!inCheck);
+  const oppJustMovedQueen=!!(lastMv&&lastMv.piece==="q");
+  const oppGaveCheck=!!(lastMv&&lastMv.san&&(lastMv.san.indexOf("+")>=0||lastMv.san.indexOf("#")>=0));
+  const oppCastled=!!(lastMv&&lastMv.flags&&(lastMv.flags.indexOf("k")>=0||lastMv.flags.indexOf("q")>=0));
+  const oppPushedPawn=!!(lastMv&&lastMv.piece==="p");
+  const hasCycle=!!(awareness&&awareness.hasCycle);
+  const matImbalance=Math.abs(wMat-bMat);
+
+  // Tension score [0..1]: captures, checks, queens, legal candidates, imbalances
+  let tension=0;
+  tension+=Math.min(0.28,captureCount*0.055);
+  tension+=Math.min(0.22,checkCount*0.075);
+  tension+=Math.min(0.18,Math.max(0,legalCount-18)/30*0.18);
+  tension+=(queensOnBoard>=2?0.12:(queensOnBoard===1?0.06:0));
+  tension+=(inCheck?0.20:0);
+  tension+=(promoCount>0?0.18:0);
+  tension+=(oppJustMovedQueen?0.08:0);
+  tension+=(matImbalance>=2&&matImbalance<=5?0.08:0);
+  tension=Math.max(0,Math.min(1,tension));
+
+  // Criticality score [0..1]: how much a real GM stops to calculate here
+  let criticality=tension*0.65;
+  if(phase==="middlegame")criticality+=0.20;
+  else if(phase==="endgame")criticality+=(nonPawnPieces<=3?0.18:0.14);
+  if(isRecapture&&captureCount<=2&&!oppGaveCheck)criticality-=0.24;
+  if(legalCount<=2)criticality-=0.30;
+  if(hasCycle)criticality+=0.14;
+  if(phase==="opening"&&ply<=6&&!lastMv?.captured&&!inCheck)criticality-=0.22;
+  if(oppGaveCheck)criticality+=0.16;
+  if(oppCastled)criticality-=0.06;
+  criticality=Math.max(0,Math.min(1,criticality));
+
+  return{
+    legalCount,inCheck,isRecapture,oppJustMovedQueen,
+    captureCount,checkCount,promoCount,nonPawnPieces,queensOnBoard,
+    ply,phase,tension,criticality,hasCycle,oppGaveCheck,oppCastled,oppPushedPawn,matImbalance
+  };
+}
+function inspectChosenMoveReadability(g,uci,cx,awareness){
+  const info={
+    kind:"normal",
+    isEasy:false,
+    isSacrifice:false,
+    isCheckmate:false,
+    isCheck:false,
+    isFreeCapture:false,
+    isCleanRecapture:false,
+    isSimpleCastle:false,
+    isSimpleOpening:false,
+    isSimpleEscape:false,
+    isRiskyTactic:false,
+    isPromotion:false
+  };
+  if(!g||!uci||typeof g.moves!=="function"||typeof g.move!=="function"||typeof g.undo!=="function")return info;
+  let moves=[];
+  try{moves=g.moves({verbose:true})||[]}catch(e){return info}
+  const mv=moves.find(m=>(m.from+m.to+(m.promotion||""))===uci);
+  if(!mv)return info;
+  let hist=[];
+  try{hist=typeof g.history==="function"?(g.history({verbose:true})||[]):[]}catch(e){hist=[]}
+  const lastMv=hist.length?hist[hist.length-1]:null;
+  const mvVal={p:1,n:3,b:3,r:5,q:9,k:100};
+  const myVal=mvVal[mv.piece]||0;
+  const capVal=mv.captured?(mvVal[mv.captured]||0):0;
+  const isCastle=!!(mv.flags&&(mv.flags.indexOf("k")>=0||mv.flags.indexOf("q")>=0));
+  info.isPromotion=!!mv.promotion;
+
+  // Test the candidate move synchronously (and always undo!) to inspect whether it's an obvious snap or a real sacrifice
+  let oppMoves=[];
+  let givesMate=false;
+  let givesCheck=false;
+  let ourDefended=false;
+  let pushed=false;
+  try{
+    const played=g.move({from:mv.from,to:mv.to,promotion:mv.promotion});
+    if(played){
+      pushed=true;
+      givesMate=typeof g.in_checkmate==="function"?!!g.in_checkmate():false;
+      givesCheck=typeof g.in_check==="function"?!!g.in_check():false;
+      oppMoves=g.moves({verbose:true})||[];
+      // Check if we can recapture on mv.to if opponent takes (quick legal probe via board/move)
+      const oppCap=oppMoves.find(om=>om.to===mv.to&&om.captured);
+      if(oppCap&&typeof g.move==="function"&&typeof g.undo==="function"){
+        let p2=false;
+        try{
+          const r2=g.move({from:oppCap.from,to:oppCap.to,promotion:oppCap.promotion});
+          if(r2){
+            p2=true;
+            const myBack=g.moves({verbose:true})||[];
+            ourDefended=myBack.some(bm=>bm.to===mv.to&&bm.captured);
+          }
+        }catch(e){}
+        finally{if(p2)try{g.undo()}catch(e){}}
+      }
+    }
+  }catch(e){}
+  finally{if(pushed)try{g.undo()}catch(e){}}
+
+  info.isCheckmate=givesMate;
+  info.isCheck=givesCheck;
+
+  const oppCapsOnTo=oppMoves.filter(om=>om.to===mv.to&&om.captured);
+  let cheapestAttacker=99;
+  for(let i=0;i<oppCapsOnTo.length;i++){
+    const v=mvVal[oppCapsOnTo[i].piece]||0;
+    if(v<cheapestAttacker)cheapestAttacker=v;
+  }
+  const canBeTaken=oppCapsOnTo.length>0;
+  const losingTrade=canBeTaken&&!givesMate&&(
+    (myVal>=3&&myVal>capVal+0.5&&(cheapestAttacker<myVal||!ourDefended))||
+    (mv.piece==="r"&&capVal===3&&cheapestAttacker<=3)||
+    (mv.piece==="p"&&!mv.captured&&!ourDefended&&cx&&cx.ply>=6&&cx.criticality>=0.38)
+  );
+  // Check if we left a piece hanging or sacrificed material for a tactical/attacking shot
+  info.isSacrifice=!!losingTrade;
+  if(info.isSacrifice){
+    info.kind=givesMate?"mate_sac":(givesCheck?"sac_check":"sacrifice");
+    return info;
+  }
+  if(givesMate){
+    info.kind="mate_easy";
+    info.isEasy=true;
+    return info;
+  }
+  if(cx&&cx.legalCount<=1){
+    info.kind="forced";
+    info.isEasy=true;
+    return info;
+  }
+  // Straightforward recapture on the square opponent just captured on
+  if(lastMv&&lastMv.captured&&mv.to===lastMv.to&&mv.captured&&(!cx||!cx.inCheck)){
+    info.isCleanRecapture=true;
+    info.isEasy=true;
+    info.kind="recapture";
+    return info;
+  }
+  // Free hanging capture (winning a piece/pawn cleanly with no opponent recapture)
+  if(mv.captured&&capVal>=1&&!canBeTaken&&!info.isPromotion){
+    info.isFreeCapture=true;
+    info.isEasy=true;
+    info.kind="free_capture";
+    return info;
+  }
+  // Safe castle in calm position
+  if(isCastle&&(!cx||(!cx.inCheck&&cx.criticality<0.62))){
+    info.isSimpleCastle=true;
+    info.isEasy=true;
+    info.kind="castle";
+    return info;
+  }
+  // Simple safe early opening move
+  if(cx&&cx.phase==="opening"&&cx.ply<=8&&!cx.inCheck&&!canBeTaken&&!mv.captured){
+    info.isSimpleOpening=true;
+    info.isEasy=true;
+    info.kind="opening_easy";
+    return info;
+  }
+  // Obvious check escape when very few legal replies exist and move is safe
+  if(cx&&cx.inCheck&&cx.legalCount<=3&&!canBeTaken){
+    info.isSimpleEscape=true;
+    info.isEasy=true;
+    info.kind="escape_easy";
+    return info;
+  }
+  // Contested tactical capture / forcing check / promotion / sharp position
+  if(info.isPromotion||(givesCheck&&canBeTaken)||(canBeTaken&&capVal>=3)||(cx&&(cx.criticality>=0.60||cx.inCheck||cx.hasCycle))){
+    info.isRiskyTactic=true;
+    info.kind="hard";
+    return info;
+  }
+  // Calm safe positional/endgame move with low tension reads faster
+  if(cx&&cx.criticality<0.38&&!canBeTaken&&!cx.inCheck){
+    info.isEasy=true;
+    info.kind="simple_pos";
+    return info;
+  }
+  info.kind="normal";
+  return info;
+}
+function computeRealisticBotThinkMs(diff,isCoach,g,awareness,timeInfo,prevThinkMs,uci){
+  const cx=analyzeThinkingComplexity(g,awareness,diff,timeInfo&&timeInfo.side);
+  const mvInfo=uci?inspectChosenMoveReadability(g,uci,cx,awareness):null;
+  const state=(timeInfo&&timeInfo.enabled)?timeInfo.state:"normal";
+  const r=_humanUnitRand();
+  const prev=Number(prevThinkMs)||0;
+
+  // Personality tempo profile (in ms): crisp & quick on readable moves, genuinely deep on hard positions & sacrifices
+  const profiles={
+    easy:              {easy:[650,1850],  open:[750,2100],  recap:[600,1550],  mid:[1450,3650], crit:[3100,7200],  sac:[4800,9800],   end:[1100,2950], tankProb:0.12, tank:[8200,13500]},
+    medium:            {easy:[700,1950],  open:[800,2200],  recap:[650,1650],  mid:[1650,4100], crit:[3600,8400],  sac:[5400,11500],  end:[1250,3400], tankProb:0.16, tank:[9500,15500]},
+    hard:              {easy:[700,2050],  open:[850,2350],  recap:[650,1750],  mid:[1850,4600], crit:[4200,9800],  sac:[6200,13500],  end:[1450,3950], tankProb:0.20, tank:[11000,18500]},
+    alien_trickster:   {easy:[620,1750],  open:[750,2150],  recap:[580,1550],  mid:[1750,4400], crit:[4600,10800], sac:[6800,15200],  end:[1400,3800], tankProb:0.24, tank:[12500,21500]},
+    gotham_tactician:  {easy:[650,1850],  open:[800,2250],  recap:[600,1600],  mid:[1750,4400], crit:[4100,9600],  sac:[6000,13200],  end:[1400,3850], tankProb:0.19, tank:[10800,18000]},
+    nightmare:         {easy:[680,1950],  open:[820,2300],  recap:[620,1650],  mid:[1800,4500], crit:[4100,9500],  sac:[6000,13000],  end:[1350,3700], tankProb:0.18, tank:[10500,17800]},
+    mittens:           {easy:[600,1700],  open:[750,2100],  recap:[560,1500],  mid:[1750,4350], crit:[4200,9900],  sac:[6200,13800],  end:[1400,3900], tankProb:0.20, tank:[11200,19000]},
+    tactical_phantom:  {easy:[720,2100],  open:[850,2400],  recap:[680,1750],  mid:[2050,5100], crit:[4800,11400], sac:[7000,15800],  end:[1600,4300], tankProb:0.24, tank:[12800,22000]},
+    endgame_titan:     {easy:[750,2200],  open:[900,2550],  recap:[700,1850],  mid:[2150,5200], crit:[4500,10600], sac:[6400,14200],  end:[2100,6200], tankProb:0.22, tank:[12200,21500]},
+    classical_virtuoso:{easy:[780,2250],  open:[950,2650],  recap:[720,1900],  mid:[2300,5600], crit:[5000,11800], sac:[7200,16200],  end:[2000,5800], tankProb:0.25, tank:[13500,23500]}
+  };
+  const prof=isCoach
+    ?{easy:[680,1750],open:[780,2050],recap:[620,1550],mid:[1550,3600],crit:[3200,7200],sac:[4900,10200],end:[1250,3100],tankProb:0.10,tank:[8000,12500]}
+    :(profiles[diff]||profiles.hard);
+
+  let range=prof.mid;
+  let allowDeepTank=false;
+  if(mvInfo){
+    if(mvInfo.kind==="forced"){
+      // Only one legal reply: instant natural human move
+      range=[500,1150];
+    }else if(mvInfo.kind==="mate_easy"){
+      // Clear forced checkmate in 1: quick confident finish
+      range=[650,1650];
+    }else if(mvInfo.kind==="mate_sac"){
+      // Sacrifice delivering mate: brief dramatic pause before snapping it
+      range=[2200,4600];
+    }else if(mvInfo.isSacrifice){
+      // Real sacrifice / gambit / bait: calculate deeply before committing!
+      range=mvInfo.isCheck?[prof.sac[0]+700,prof.sac[1]+1600]:prof.sac;
+      allowDeepTank=true;
+    }else if(mvInfo.kind==="recapture"){
+      range=prof.recap;
+    }else if(mvInfo.kind==="free_capture"){
+      range=[Math.max(550,prof.recap[0]-60),Math.min(1850,prof.easy[1])];
+    }else if(mvInfo.kind==="castle"||mvInfo.kind==="escape_easy"){
+      range=prof.easy;
+    }else if(mvInfo.kind==="opening_easy"){
+      const plyScale=cx.ply<=2?0.0:(cx.ply<=6?0.25:0.5);
+      range=[prof.open[0],Math.round(prof.open[0]+(prof.open[1]-prof.open[0])*(0.5+plyScale*0.5))];
+    }else if(mvInfo.kind==="simple_pos"){
+      range=(cx.phase==="endgame")?[Math.max(650,prof.easy[0]),Math.min(2450,prof.end[1])]:[prof.easy[0],Math.min(2500,prof.mid[0]+650)];
+    }else if(mvInfo.kind==="hard"||cx.criticality>=0.60||cx.inCheck||cx.promoCount>0){
+      range=prof.crit;
+      allowDeepTank=true;
+    }else if(cx.phase==="endgame"){
+      range=prof.end;
+      allowDeepTank=cx.nonPawnPieces<=4&&cx.criticality>=0.48;
+    }else{
+      range=prof.mid;
+      allowDeepTank=cx.criticality>=0.52;
+    }
+  }else{
+    // Pre-worker position-only estimate (refined once the worker returns the actual chosen move!)
+    if(cx.legalCount<=1){
+      range=[500,1150];
+    }else if(cx.phase==="opening"&&cx.ply<=8&&cx.tension<0.45&&!cx.inCheck){
+      range=prof.open;
+    }else if(cx.isRecapture&&cx.captureCount<=2&&!cx.inCheck&&cx.criticality<0.55){
+      range=prof.recap;
+    }else if(cx.criticality>=0.60||cx.inCheck||cx.promoCount>0){
+      range=prof.crit;
+      allowDeepTank=true;
+    }else if(cx.phase==="endgame"){
+      range=prof.end;
+    }else{
+      range=prof.mid;
+      allowDeepTank=cx.criticality>=0.55;
+    }
+  }
+
+  let ms=range[0]+(range[1]-range[0])*r;
+
+  // Genuine grandmaster "deep tank" ONLY on hard / critical / sacrifice turning points (never on easy moves!)
+  const plentyOfTime=!timeInfo||!timeInfo.enabled||timeInfo.remMs>90000;
+  const tankChance=mvInfo&&mvInfo.isSacrifice?Math.min(0.42,prof.tankProb+0.18):prof.tankProb;
+  if(allowDeepTank&&plentyOfTime&&state==="normal"&&cx.legalCount>=6&&Math.random()<tankChance){
+    ms=prof.tank[0]+(prof.tank[1]-prof.tank[0])*_humanUnitRand();
+  }
+
+  // Subtle anti-template rhythm so consecutive similar moves don't share identical ms
+  if(prev>=500&&Math.abs(ms-prev)<320){
+    const nudge=(mvInfo&&mvInfo.isEasy)
+      ?((ms<prev)?-(180+Math.round(Math.random()*180)):(220+Math.round(Math.random()*280)))
+      :((ms<prev)?-(380+Math.round(Math.random()*360)):(460+Math.round(Math.random()*720)));
+    ms+=nudge;
+  }
+  // After a deep sacrifice/critical tank (>10s), an easy follow-up move naturally feels crisp and decisive
+  if(prev>10000&&mvInfo&&mvInfo.isEasy){
+    ms=Math.max(550,Math.min(ms,1900));
+  }
+  // Micro-jitter for natural human variance
+  ms+=Math.round((Math.random()*340)-160);
+
+  if(state==="normal"){
+    // Normal/Infinite: natural range from crisp 0.48s easy replies up to deep 23s+ GM sacrifice tanks
+    const floor=(mvInfo&&mvInfo.isSacrifice)?3600:((mvInfo&&mvInfo.kind==="hard")?2400:480);
+    return Math.max(floor,Math.round(ms));
+  }
+  // Mild / panic / high_panic / critical: apply dynamic time-pressure shaping immediately
+  return getEffectiveBotWaitMs(Math.round(ms),timeInfo);
+}
+function getBotDelayMs(diff,isCoach,g,awareness,timeInfo,prevThinkMs,uci){
+  return computeRealisticBotThinkMs(diff,isCoach,g||S.g,awareness||S.botAwareness,timeInfo||null,prevThinkMs||0,uci||null);
 }
 
 function triggerSandboxBotMove(){
@@ -13341,8 +13702,10 @@ function triggerBotMove(){
   const awareness=buildBotAwarenessContext(S.g);
   const timeInfo=getBotTimeInfo(botSide);
   S.botAwareness=awareness;
+  if(!S.lastBotThinkMs||typeof S.lastBotThinkMs!=="object")S.lastBotThinkMs={w:0,b:0};
+  const prevThink=S.lastBotThinkMs[botSide]||0;
   const startedAt=performance.now();
-  const targetDelay=getBotDelayMs(diff,isCoach);
+  const targetDelay=computeRealisticBotThinkMs(diff,isCoach,S.g,awareness,timeInfo,prevThink);
   S.busy=true;
 
   const commitMove=uci=>{
@@ -13351,6 +13714,8 @@ function triggerBotMove(){
       S.busy=false;
       return;
     }
+    const actualThinkMs=Math.max(0,Math.round(performance.now()-startedAt));
+    if(S.lastBotThinkMs&&typeof S.lastBotThinkMs==="object")S.lastBotThinkMs[botSide]=actualThinkMs;
     if(S.aiTimer){clearTimeout(S.aiTimer);S.aiTimer=0}
     if(S.activeBotTurn&&S.activeBotTurn.tok===tk)S.activeBotTurn=null;
     const ms=S.g.moves({verbose:true});
@@ -13394,14 +13759,19 @@ function triggerBotMove(){
     // Ignore duplicate callback if emergency fallback already committed or staged a move
     if(S.activeBotTurn&&S.activeBotTurn.tok===tk&&S.activeBotTurn.readyUci!==null)return;
     const liveTime=getBotTimeInfo(botSide);
-    const elapsed=performance.now()-startedAt;
-    const allowedTotal=getEffectiveBotWaitMs(targetDelay,liveTime);
+    const nowTs=performance.now();
+    const elapsed=nowTs-startedAt;
+    // Refine thinking time based on the ACTUAL chosen move (fast on obvious/recapture/freebie moves, deep on hard/sacrifice moves!)
+    const refinedDelay=computeRealisticBotThinkMs(diff,isCoach,S.g,awareness,liveTime,prevThink,uci);
+    const allowedTotal=getEffectiveBotWaitMs(refinedDelay,liveTime);
     const wait=Math.max(0,allowedTotal-elapsed);
     const doCommit=()=>commitMove(uci);
     if(S.activeBotTurn&&S.activeBotTurn.tok===tk){
       S.activeBotTurn.readyUci=uci;
+      S.activeBotTurn.baseDelay=refinedDelay;
       S.activeBotTurn.state=liveTime.state;
       S.activeBotTurn.commitFn=doCommit;
+      S.activeBotTurn.scheduledEndAt=nowTs+wait;
     }
     if(wait<=0){
       doCommit();
@@ -13424,6 +13794,7 @@ function triggerBotMove(){
     lastRemMs:timeInfo.remMs,
     readyUci:null,
     commitFn:null,
+    scheduledEndAt:0,
     onMoveReady:finishWithMove,
     fallbackFired:false
   };
