@@ -1023,7 +1023,7 @@ main{
 #play-view.face-layout #clock-top{order:0}
 #play-view.face-layout #f2f-turn-top{order:1;--f2f-rot:180deg}
 #play-view.face-layout #cap-top{order:2}
-#play-view.face-layout #bwrap{order:3}
+#play-view.face-layout #bwrap{order:3;z-index:10}
 #play-view.face-layout #banner{order:4}
 #play-view.face-layout #cap-tray{order:5}
 #play-view.face-layout #f2f-turn-bot{order:6;--f2f-rot:0deg}
@@ -1378,12 +1378,86 @@ body.rm .f2f-turn-side .turn-dot{
 
 /* Fixed 90% Screen-Width Square Chessboard Container */
 #bwrap{
+  position:relative;
   flex:1 1 0;
   min-height:0;
   width:100%;
   display:grid;
   place-items:center;
   container-type:size;
+}
+/* Player-Side Floating Warning Overlay for Face-to-Face (Zero Board Shift) */
+.f2f-warn{
+  display:none;
+}
+#play-view.face-layout .f2f-warn{
+  position:absolute;
+  left:0;
+  right:0;
+  z-index:26;
+  padding:6px 10px;
+  border-radius:10px;
+  border:1px solid rgba(239,68,68,.65);
+  background:color-mix(in srgb,#2b1517 94%,var(--pn));
+  color:#fecaca;
+  font-size:12px;
+  font-weight:600;
+  line-height:1.28;
+  text-align:center;
+  box-shadow:0 8px 22px rgba(0,0,0,.38);
+  pointer-events:none;
+  user-select:none;
+  opacity:0;
+  visibility:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:opacity .2s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1),visibility .2s ease;
+  will-change:transform,opacity;
+}
+#play-view.face-layout .f2f-warn.top{
+  bottom:calc(100% + 5px);
+  transform:rotate(180deg) translateY(-6px) scale(.97);
+}
+#play-view.face-layout .f2f-warn.bot{
+  top:calc(100% + 5px);
+  transform:translateY(6px) scale(.97);
+}
+#play-view.face-layout .f2f-warn.top.show{
+  opacity:1;
+  visibility:visible;
+  transform:rotate(180deg) translateY(0) scale(1);
+}
+#play-view.face-layout .f2f-warn.bot.show{
+  opacity:1;
+  visibility:visible;
+  transform:translateY(0) scale(1);
+}
+.f2f-warn-ic{
+  width:14px;
+  height:14px;
+  flex:0 0 14px;
+  color:#f87171;
+}
+:root[data-theme="light"] #play-view.face-layout .f2f-warn{
+  background:#fef2f2;
+  border-color:rgba(220,38,38,.45);
+  color:#991b1b;
+  box-shadow:0 8px 20px rgba(30,28,25,.14);
+}
+:root[data-theme="light"] .f2f-warn-ic{color:#dc2626}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) #play-view.face-layout .f2f-warn{
+    background:#fef2f2;
+    border-color:rgba(220,38,38,.45);
+    color:#991b1b;
+    box-shadow:0 8px 20px rgba(30,28,25,.14);
+  }
+  :root:not([data-theme="dark"]) .f2f-warn-ic{color:#dc2626}
+}
+body.rm #play-view.face-layout .f2f-warn{
+  transition:none!important;
 }
 #bw{
   position:relative;
@@ -4272,7 +4346,8 @@ button.sb-start-btn:disabled{opacity:.48;cursor:default}
   }
   #play-view.face-layout > *{order:unset!important}
   #play-view.face-layout #f2f-turn-top,
-  #play-view.face-layout #f2f-turn-bot{display:none!important}
+  #play-view.face-layout #f2f-turn-bot,
+  #play-view.face-layout .f2f-warn{display:none!important}
   #play-view.face-layout #status-bar.face-hidden{display:flex!important}
   #bwrap{grid-area:board}
   #status-bar{grid-area:status}
@@ -4416,7 +4491,8 @@ button.sb-start-btn:disabled{opacity:.48;cursor:default}
   flex:0 0 auto;
 }
 #play-view.replay-active #f2f-turn-top,
-#play-view.replay-active #f2f-turn-bot{display:none!important}
+#play-view.replay-active #f2f-turn-bot,
+#play-view.replay-active .f2f-warn{display:none!important}
 #play-view.replay-active #bwrap{
   container-type:normal;
   flex:0 0 auto;
@@ -4618,11 +4694,13 @@ button.sb-start-btn:disabled{opacity:.48;cursor:default}
     <div id="f2f-turn-top" class="f2f-turn-strip" aria-hidden="true" hidden></div>
     <div id="cap-top" aria-label="Top player captured pieces" hidden></div>
     <div id="bwrap">
+      <div id="f2f-warn-top" class="f2f-warn top" aria-hidden="true"></div>
       <div id="bw">
         <div id="bd"></div>
         <div id="pl"></div>
         <svg id="ov" viewBox="0 0 80 80" shape-rendering="geometricPrecision"></svg>
       </div>
+      <div id="f2f-warn-bot" class="f2f-warn bot" aria-hidden="true"></div>
     </div>
     <div id="cap-tray" aria-label="Captured pieces"></div>
     <div id="f2f-turn-bot" class="f2f-turn-strip" aria-hidden="true" hidden></div>
@@ -12598,7 +12676,7 @@ function doMove(f,t,pr,fromDrag){
   setExplain(m,g,"");
   const sk=kind(m,g),L=g.history().length;
   S.bad=false;
-  if(S.mode==="bot"||S.mode==="coach")setMsg("");
+  if(S.mode==="bot"||S.mode==="coach"||S.mode==="basic"||S.mode==="sandbox")setMsg("");
   let animObj={m,settle:!!fromDrag};
 
   if(S.mode==="learn"){
@@ -13363,9 +13441,28 @@ function renderStatusAndBanner(){
   renderCoachBox();
 
   const ban=$("#banner");
-  if(S.replay){ban.hidden=true;return}
+  const warnTopEl=$("#f2f-warn-top"),warnBotEl=$("#f2f-warn-bot");
+  const hideFaceWarns=()=>{
+    if(warnTopEl)warnTopEl.classList.remove("show");
+    if(warnBotEl)warnBotEl.classList.remove("show");
+  };
+  if(S.replay){ban.hidden=true;hideFaceWarns();return}
   const showLearnPuz=S.mode==="learn"||S.mode==="puz";
   const text=S.hm&&S.h?S.hm:(S.over&&isPostgameMode&&!S.msg?"":S.msg);
+  const useFaceWarn=isFaceActive&&S.bad&&!!text&&!(S.hm&&S.h);
+  if(useFaceWarn&&(warnTopEl||warnBotEl)){
+    ban.hidden=true;
+    const warnIc=`<svg class="f2f-warn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+    const targetEl=isFaceTopTurn?warnTopEl:warnBotEl;
+    const otherEl=isFaceTopTurn?warnBotEl:warnTopEl;
+    if(otherEl)otherEl.classList.remove("show");
+    if(targetEl){
+      setHtmlIfChanged(targetEl,`${warnIc}<span>${text}</span>`);
+      targetEl.classList.add("show");
+    }
+    return;
+  }
+  hideFaceWarns();
   if(!showLearnPuz&&!text){ban.hidden=true;return}
   ban.hidden=false;
   const bCls=(S.hm&&S.h)?"hint":(S.bad?"bad":"");
