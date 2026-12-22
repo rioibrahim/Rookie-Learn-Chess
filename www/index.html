@@ -7132,7 +7132,7 @@ const DIFF_CFG={
   hard:              {maxD:3,budget:240,qd:4,noise:16, agg:11,persona:""},
   nightmare:         {maxD:4,budget:380,qd:4,noise:10, agg:24,persona:""},
   mittens:           {maxD:5,budget:500,qd:5,noise:8,  agg:42,persona:""},
-  alien_trickster:   {maxD:3,budget:340,qd:4,noise:14, agg:24,persona:"alien_trickster"},
+  alien_trickster:   {maxD:3,budget:360,qd:5,noise:10, agg:22,persona:"alien_trickster"},
   gotham_tactician:  {maxD:4,budget:440,qd:4,noise:10, agg:18,persona:"gotham_tactician"},
   tactical_phantom:  {maxD:4,budget:560,qd:5,noise:7,  agg:14,persona:"tactical_phantom"},
   endgame_titan:     {maxD:5,budget:680,qd:5,noise:4,  agg:2, persona:"endgame_titan"},
@@ -7146,10 +7146,10 @@ const PERSONA_PROFILES={
       w:["Alien Gambit vs Caro-Kann","King's Gambit","Danish Gambit","Smith-Morra Gambit"],
       b:["Scandinavian Trap Systems","Dutch Counterattack","Albin Countergambit"]
     },
-    themes:["tactical traps","one-move check threats","poisoned bait","king exposure","calculated gambits"],
-    plans:["create tactical traps","attack overloaded defenders","open lines to the king","switch plans when traps are refuted"],
-    traps:["g5f7 sacrifice vs Caro-Kann","early f7/f2 pressure","discovered check alignments"],
-    avoid:["passive repetition","unsound blunders without compensation","early queen trades","failed trap loops"]
+    themes:["calculated deception","king baiting","escape restriction","forcing check sequences","layered traps"],
+    plans:["lure enemy king into open lines","construct multi-move tactical traps","verify sacrifices against best defense","recover and coordinate when down material"],
+    traps:["g5f7 sacrifice vs Caro-Kann","discovered & double checks","decoy line-opening sacrifices","pins, forks & deflections"],
+    avoid:["unjustified sacrifices","sunk-cost trap loops","empty repeating checks","premature queen trades while attacking"]
   },
   gotham_tactician:{
     tier:"very_hard",
@@ -7553,17 +7553,476 @@ function boardPhase(b){
   }
   return ph;
 }
+function computeMaterialBalance(b,side){
+  let bal=0;
+  for(let sq=0;sq<64;sq++){
+    const p=b[sq];if(!p)continue;
+    const ap=p<0?-p:p;
+    if(ap===6)continue;
+    const v=VAL[ap];
+    bal+=p>0?v:-v;
+  }
+  return side===1?bal:-bal;
+}
+function countPieceAttackersOnSq(b,sq,by){
+  const r=sq>>3,c=sq&7;
+  let cnt=0;
+  const pr=by===1?r+1:r-1;
+  if(pr>=0&&pr<8){
+    if(c>0&&b[pr*8+c-1]===by)cnt++;
+    if(c<7&&b[pr*8+c+1]===by)cnt++;
+  }
+  const kn=by*2;
+  for(let i=0;i<8;i++){
+    const nr=r+KN[i][0],nc=c+KN[i][1];
+    if(nr>=0&&nr<8&&nc>=0&&nc<8&&b[nr*8+nc]===kn)cnt++;
+  }
+  const bb=by*3,qq=by*5;
+  for(let i=0;i<4;i++){
+    const dr=BDIR[i][0],dc=BDIR[i][1];
+    let nr=r+dr,nc=c+dc;
+    while(nr>=0&&nr<8&&nc>=0&&nc<8){
+      const v=b[nr*8+nc];
+      if(v){if(v===bb||v===qq)cnt++;break}
+      nr+=dr;nc+=dc;
+    }
+  }
+  const rr=by*4;
+  for(let i=0;i<4;i++){
+    const dr=RDIR[i][0],dc=RDIR[i][1];
+    let nr=r+dr,nc=c+dc;
+    while(nr>=0&&nr<8&&nc>=0&&nc<8){
+      const v=b[nr*8+nc];
+      if(v){if(v===rr||v===qq)cnt++;break}
+      nr+=dr;nc+=dc;
+    }
+  }
+  return cnt;
+}
+function analyzeKingSafetyAndEscapes(b,kingSq,atkSide,st){
+  const defSide=-atkSide;
+  const kr=kingSq>>3,kc=kingSq&7;
+  const homeRank=defSide===1?7:0;
+  const fwd=defSide===1?-1:1;
+  const inCheck=attacked(b,kingSq,atkSide);
+
+  // Pawn shelter in front of king (rank ahead and two ahead)
+  let shelter=0;
+  for(let dc=-1;dc<=1;dc++){
+    const f=kc+dc;if(f<0||f>7)continue;
+    const r1=kr+fwd,r2=kr+fwd*2;
+    if(r1>=0&&r1<8&&b[r1*8+f]===defSide)shelter+=2;
+    else if(r2>=0&&r2<8&&b[r2*8+f]===defSide)shelter+=1;
+  }
+
+  // Open & semi-open files around the king + diagonal ray pressure (even behind 1 blocker)
+  let openFiles=0,semiOpenFiles=0,diagPressure=0,majorOnFile=0;
+  for(let dc=-1;dc<=1;dc++){
+    const f=kc+dc;if(f<0||f>7)continue;
+    let ownP=false,atkP=false,atkMaj=false;
+    for(let r=0;r<8;r++){
+      const p=b[r*8+f];
+      if(p===defSide)ownP=true;
+      else if(p===atkSide)atkP=true;
+      else if(p===atkSide*4||p===atkSide*5)atkMaj=true;
+    }
+    if(!ownP&&!atkP)openFiles++;
+    else if(!ownP)semiOpenFiles++;
+    if(!ownP&&atkMaj)majorOnFile++;
+  }
+  const bb=atkSide*3,qq=atkSide*5;
+  for(let i=0;i<4;i++){
+    const dr=BDIR[i][0],dc=BDIR[i][1];
+    let nr=kr+dr,nc=kc+dc,blockers=0;
+    while(nr>=0&&nr<8&&nc>=0&&nc<8){
+      const v=b[nr*8+nc];
+      if(v){
+        if(v===bb||v===qq){diagPressure+=(blockers===0?3:(blockers===1?1.5:0));break}
+        blockers++;
+        if(blockers>1)break;
+      }
+      nr+=dr;nc+=dc;
+    }
+  }
+
+  // King displacement / exposure away from safe back-rank corner
+  const ph=boardPhase(b);
+  const rankDist=Math.abs(kr-homeRank);
+  const centerFile=(kc>=2&&kc<=5);
+  const canCastleDef=st?(defSide===1?(st.cr&3):(st.cr&12)):0;
+  const exposed=(ph>8&&((rankDist>=2)||(rankDist>=1&&shelter<=2)||(centerFile&&!canCastleDef&&ph>=12)));
+
+  // Escape squares analysis & distinct attackers on the 9-square king zone
+  let escTotal=0,escSafe=0,zoneAtk=0,zoneDef=0;
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    const nr=kr+dr,nc=kc+dc;
+    if(nr<0||nr>7||nc<0||nc>7)continue;
+    const sq=nr*8+nc;
+    const isAtk=attacked(b,sq,atkSide);
+    if(isAtk)zoneAtk++;
+    if(dr===0&&dc===0)continue;
+    const occ=b[sq];
+    if(occ&&((occ>0?1:-1)===defSide)){
+      if(isAtk)zoneDef++;
+      continue;
+    }
+    escTotal++;
+    const savedK=b[kingSq];
+    b[kingSq]=0;
+    const safeHere=!attacked(b,sq,atkSide);
+    b[kingSq]=savedK;
+    if(safeHere)escSafe++;
+  }
+  // Distinct non-pawn attacking pieces within pressure range of king zone
+  let attackers=0;
+  for(let sq=0;sq<64;sq++){
+    const p=b[sq];
+    if(!p||(p>0?1:-1)!==atkSide)continue;
+    const ap=p<0?-p:p;
+    if(ap===1||ap===6)continue;
+    const pr=sq>>3,pc=sq&7;
+    const dist=Math.max(Math.abs(pr-kr),Math.abs(pc-kc));
+    if(dist<=2)attackers++;
+    else if((ap===3||ap===5)&&Math.abs(pr-kr)===Math.abs(pc-kc))attackers++;
+    else if((ap===4||ap===5)&&(pr===kr||pc===kc))attackers++;
+  }
+  if(attackers>5)attackers=5;
+
+  // Back-rank vulnerability
+  let frontBlock=0;
+  const rAhead=kr+fwd;
+  if(kr===homeRank&&rAhead>=0&&rAhead<8){
+    for(let dc=-1;dc<=1;dc++){
+      const f=kc+dc;
+      if(f>=0&&f<8&&b[rAhead*8+f]===defSide)frontBlock++;
+    }
+  }
+  const backRankWeak=(kr===homeRank&&frontBlock>=2&&escSafe<=1&&majorOnFile>0);
+
+  const escControlled=Math.max(0,escTotal-escSafe);
+  const danger=Math.max(0,
+    (inCheck?26:0)+
+    (exposed?34:0)+
+    rankDist*(ph>8?14:0)+
+    Math.max(0,4-shelter)*10+
+    openFiles*14+
+    semiOpenFiles*7+
+    majorOnFile*14+
+    Math.round(diagPressure*9)+
+    zoneAtk*8+
+    escControlled*11+
+    (escSafe===0&&inCheck?40:(escSafe<=1?16:0))+
+    attackers*9+
+    (backRankWeak?24:0)
+  );
+  return{
+    inCheck,shelter,openFiles,semiOpenFiles,diagPressure,exposed,
+    escTotal,escSafe,escControlled,zoneAtk,zoneDef,attackers,backRankWeak,danger
+  };
+}
+function computeAlienPhase(st,side){
+  const b=st.b;
+  const matPh=boardPhase(b);
+  let myDev=0,oppDev=0,centerMissing=0;
+  let myMat=0,oppMat=0;
+  for(let sq=0;sq<64;sq++){
+    const p=b[sq];if(!p)continue;
+    const ap=p<0?-p:p,r=sq>>3,c=sq&7;
+    if(ap!==6){
+      const v=VAL[ap];
+      if((p>0?1:-1)===side)myMat+=v;else oppMat+=v;
+    }
+    if(ap===2||ap===3){
+      const isHome=(p>0?r===7:r===0);
+      if(!isHome){
+        if((p>0?1:-1)===side)myDev++;else oppDev++;
+      }
+    }
+  }
+  // Central pawn tension / openness (d/e pawns off starting squares)
+  if(b[4*8+3]!==1&&b[6*8+3]!==1)centerMissing++;
+  if(b[4*8+4]!==1&&b[6*8+4]!==1)centerMissing++;
+  if(b[3*8+3]!==-1&&b[1*8+3]!==-1)centerMissing++;
+  if(b[3*8+4]!==-1&&b[1*8+4]!==-1)centerMissing++;
+
+  const oppK=side===1?st.bk:st.wk;
+  const ownK=side===1?st.wk:st.bk;
+  const oppSafe=analyzeKingSafetyAndEscapes(b,oppK,side,st);
+  const ownSafe=analyzeKingSafetyAndEscapes(b,ownK,-side,st);
+
+  // Smooth continuous phase weights (NOT fixed move number!)
+  const devTotal=myDev+oppDev;
+  const matEndRaw=Math.max(0,Math.min(1,(12-matPh)/9));
+  const openRaw=Math.max(0,Math.min(1,
+    (matPh>=16?0.42:(matPh>=12?0.22:0))+
+    Math.max(0,(5-devTotal)/5)*0.36+
+    (st.cr!==0?0.16:0)+
+    (centerMissing<=1?0.10:0)
+  ));
+  const tacticalShift=(oppSafe.exposed||oppSafe.openFiles>=1||centerMissing>=3)?0.22:0;
+  let openW=Math.max(0,openRaw-tacticalShift);
+  let endW=matEndRaw;
+  if(openW+endW>1){const s=openW+endW;openW/=s;endW/=s}
+  const midW=Math.max(0,1-openW-endW);
+
+  let phaseName="middlegame";
+  if(openW>=midW&&openW>=endW)phaseName="opening";
+  else if(endW>=midW&&endW>=openW)phaseName="endgame";
+
+  return{
+    openW,midW,endW,matPh,phaseName,
+    myMatBal:myMat-oppMat,
+    devLead:myDev-oppDev,
+    myDev,oppDev,
+    oppSafe,ownSafe,
+    oppExposed:oppSafe.exposed||oppSafe.danger>=60,
+    ownExposed:ownSafe.exposed||ownSafe.danger>=70,
+    openFilesToOppK:oppSafe.openFiles+oppSafe.semiOpenFiles
+  };
+}
+function isPieceAttackingSq(b,fromSq,targetSq,side){
+  const p=b[fromSq];
+  if(!p||(p>0?1:-1)!==side)return false;
+  const ap=p<0?-p:p;
+  const fr=fromSq>>3,fc=fromSq&7,tr=targetSq>>3,tc=targetSq&7;
+  const dr=tr-fr,dc=tc-fc;
+  if(ap===1){return dr===(side===1?-1:1)&&Math.abs(dc)===1}
+  if(ap===2){const ar=Math.abs(dr),ac=Math.abs(dc);return (ar===2&&ac===1)||(ar===1&&ac===2)}
+  if(ap===6){return Math.abs(dr)<=1&&Math.abs(dc)<=1&&(dr||dc)}
+  const isDiag=Math.abs(dr)===Math.abs(dc)&&dr!==0;
+  const isOrtho=(dr===0&&dc!==0)||(dc===0&&dr!==0);
+  if(ap===3&&!isDiag)return false;
+  if(ap===4&&!isOrtho)return false;
+  if(ap===5&&!isDiag&&!isOrtho)return false;
+  const sr=dr===0?0:(dr>0?1:-1),sc=dc===0?0:(dc>0?1:-1);
+  let nr=fr+sr,nc=fc+sc;
+  while(nr!==tr||nc!==tc){
+    if(b[nr*8+nc])return false;
+    nr+=sr;nc+=sc;
+  }
+  return true;
+}
+function detectTacticalMotifs(st,m,side,postOppK,preTargets,postTargets){
+  // Assumes move m is already applied to st.
+  const b=st.b,oppSide=-side;
+  const movedPc=Math.abs(b[m.t]);
+  const checkerCount=countPieceAttackersOnSq(b,postOppK,side);
+  const inCheck=checkerCount>0;
+  const doubleCheck=checkerCount>=2;
+  const movedGivesCheck=inCheck&&isPieceAttackingSq(b,m.t,postOppK,side);
+  const discoveredCheck=inCheck&&!movedGivesCheck;
+
+  // Fork detection: mover directly hits >=2 valuable targets (or checks + hits undefended piece)
+  let forkHits=0,forkUndef=0;
+  for(let sq=0;sq<64;sq++){
+    const tp=b[sq];
+    if(!tp||(tp>0?1:-1)!==oppSide)continue;
+    const tv=Math.abs(tp);
+    if(tv===6){
+      if(movedGivesCheck)forkHits++;
+      continue;
+    }
+    if(tv<2)continue;
+    if(isPieceAttackingSq(b,m.t,sq,side)){
+      const isUndef=!attacked(b,sq,oppSide);
+      if(isUndef||VAL[tv]>VAL[movedPc]){forkHits++;if(isUndef)forkUndef++}
+    }
+  }
+  const isFork=forkHits>=2;
+
+  // Pin detection: sliding piece on m.t pins an enemy piece to enemy king or queen
+  let pinCount=0;
+  if(movedPc===3||movedPc===4||movedPc===5){
+    const dirs=movedPc===3?BDIR:(movedPc===4?RDIR:BDIR.concat(RDIR));
+    const mr=m.t>>3,mc=m.t&7;
+    for(let i=0;i<dirs.length;i++){
+      const dr=dirs[i][0],dc=dirs[i][1];
+      let nr=mr+dr,nc=mc+dc,blocker=0;
+      while(nr>=0&&nr<8&&nc>=0&&nc<8){
+        const v=b[nr*8+nc];
+        if(v){
+          if((v>0?1:-1)===oppSide){
+            const av=Math.abs(v);
+            if(!blocker){
+              if(av===6||av===5)break;
+              blocker=av;
+            }else{
+              if((av===6||av===5)&&av>blocker)pinCount++;
+              break;
+            }
+          }else break;
+        }
+        nr+=dr;nc+=dc;
+      }
+    }
+  }
+
+  // Discovered / line-opening toward enemy king zone from departure square m.f
+  let lineOpened=false;
+  if(movedPc!==6){
+    const fr=m.f>>3,fc=m.f&7,kr=postOppK>>3,kc=postOppK&7;
+    const dr=kr-fr,dc=kc-fc;
+    if((Math.abs(dr)===Math.abs(dc)||dr===0||dc===0)&&(dr||dc)){
+      const sr=dr===0?0:(dr>0?1:-1),sc=dc===0?0:(dc>0?1:-1);
+      // Look behind m.f for a friendly sliding piece pointing toward postOppK
+      let br=fr-sr,bc=fc-sc;
+      while(br>=0&&br<8&&bc>=0&&bc<8){
+        const bv=b[br*8+bc];
+        if(bv){
+          if((bv>0?1:-1)===side){
+            const ab=Math.abs(bv);
+            const ok=(sr===0||sc===0)?(ab===4||ab===5):(ab===3||ab===5);
+            if(ok)lineOpened=true;
+          }
+          break;
+        }
+        br-=sr;bc-=sc;
+      }
+    }
+  }
+
+  // Back-rank threat & deflection hint
+  const homeRankOpp=oppSide===1?7:0;
+  const backRankThreat=(movedPc===4||movedPc===5)&&((m.t>>3)===homeRankOpp||((m.t&7)===(postOppK&7)))&&((postOppK>>3)===homeRankOpp);
+  const targetGain=(postTargets.undef>preTargets.undef)||(postTargets.total>preTargets.total);
+  const deflectionHint=(m.cap>=100&&Math.max(Math.abs((m.t>>3)-(postOppK>>3)),Math.abs((m.t&7)-(postOppK&7)))<=2)||targetGain;
+  const hangingMover=movedPc>=2&&attacked(b,m.t,oppSide)&&!attacked(b,m.t,side);
+  const undefTargetHit=movedPc>=2&&forkUndef>0;
+
+  let score=0;
+  if(doubleCheck)score+=58;
+  else if(discoveredCheck)score+=46;
+  if(isFork)score+=38+forkUndef*16;
+  if(pinCount>0)score+=22*pinCount;
+  if(lineOpened&&!discoveredCheck)score+=18;
+  if(backRankThreat)score+=24;
+  if(deflectionHint&&m.cap>=100)score+=12;
+  if(undefTargetHit&&!isFork)score+=14;
+
+  return{
+    inCheck,doubleCheck,discoveredCheck,isFork,forkHits,forkUndef,pinCount,
+    lineOpened,deflectionHint,backRankThreat,hangingMover,score
+  };
+}
+function evaluateCheckingSequence(st,side,ctx,depthLeft,movedSq,m){
+  // Assumes move m (which gives check) is ALREADY applied to st (st.turn is now oppSide).
+  const oppSide=-side;
+  const oppK=side===1?st.bk:st.wk;
+  const oppSafe=analyzeKingSafetyAndEscapes(st.b,oppK,side,st);
+  const oppRaw=genMoves(st,false);
+  let legalCount=0,captureChecker=false,safeEsc=0;
+  const checkerVal=movedSq>=0?(VAL[Math.abs(st.b[movedSq])]||0):0;
+  const checkerDef=movedSq>=0?attacked(st.b,movedSq,side):false;
+  const forcingReplies=[];
+  for(let i=0;i<oppRaw.length;i++){
+    const om=oppRaw[i],ou=makeMove(st,om);
+    if(!attacked(st.b,oppK,side)){
+      legalCount++;
+      if(om.t===movedSq&&!checkerDef)captureChecker=true;
+      if(om.t===(side===1?st.bk:st.wk)&&Math.abs(st.b[om.t])===6)safeEsc++;
+      if(legalCount<=3)forcingReplies.push(om);
+    }
+    unmake(st,ou);
+  }
+  if(legalCount===0)return{quality:100000,isMate:true,forcing:true,empty:false,legalCount:0};
+
+  const motifs=m?detectTacticalMotifs(st,m,side,oppK,{total:0,undef:0},{total:0,undef:0}):null;
+  const tg=countAttackedValuableTargets(st.b,side);
+  const checkerHanging=(movedSq>=0&&checkerVal>=250&&captureChecker);
+
+  // Empty check: king escapes easily, no follow-up/motif, no escape squeeze, or hangs checker
+  let quality=0;
+  if(motifs&&motifs.doubleCheck)quality+=52;
+  else if(motifs&&motifs.discoveredCheck)quality+=42;
+  if(motifs&&motifs.isFork)quality+=38;
+  if(tg.undef>0&&!checkerHanging)quality+=28;
+  if(legalCount===1)quality+=32;
+  else if(legalCount===2)quality+=18;
+  else if(legalCount>=5&&!oppSafe.exposed)quality-=14;
+  if(oppSafe.exposed)quality+=20;
+  if(oppSafe.escSafe===0)quality+=26;
+  else if(oppSafe.escSafe===1)quality+=14;
+  if(oppSafe.attackers>=2)quality+=14;
+  if(m&&m.cap>=100)quality+=10;
+  if(checkerHanging&&!(motifs&&motifs.isFork)&&tg.undef===0&&legalCount>1)quality-=44;
+
+  // Shallow 1-step forcing continuation check when replies are tightly forced (<=2 legal moves)
+  if(depthLeft>0&&legalCount<=2&&ctx&&performance.now()<ctx.deadline-14){
+    let worstForMe=1e9;
+    for(let i=0;i<forcingReplies.length;i++){
+      const om=forcingReplies[i],ou=makeMove(st,om);
+      let myBestCont=-40;
+      const myRaw=genMoves(st,false);
+      for(let j=0;j<myRaw.length;j++){
+        const mm=myRaw[j],mu=makeMove(st,mm);
+        const ownK=side===1?st.wk:st.bk;
+        if(attacked(st.b,ownK,oppSide)){unmake(st,mu);continue}
+        if(attacked(st.b,oppK,side)){
+          const sub=evaluateCheckingSequence(st,side,ctx,depthLeft-1,mm.t,mm);
+          if(sub.isMate){myBestCont=100000;unmake(st,mu);break}
+          if(sub.quality>myBestCont)myBestCont=sub.quality;
+        }
+        unmake(st,mu);
+      }
+      unmake(st,ou);
+      if(myBestCont<worstForMe)worstForMe=myBestCont;
+    }
+    if(worstForMe>=90000)return{quality:95000,isMate:true,forcing:true,empty:false,legalCount};
+    if(worstForMe>15&&worstForMe<1e8)quality+=Math.min(34,Math.round(worstForMe*0.45));
+  }
+
+  const forcing=(legalCount<=2)||!!(motifs&&(motifs.doubleCheck||motifs.discoveredCheck||motifs.isFork))||oppSafe.escSafe<=1;
+  const empty=(!forcing&&quality<=6&&!oppSafe.exposed)||(checkerHanging&&quality<0);
+  return{quality,isMate:false,forcing,empty,legalCount};
+}
+function classifyAlienSacrifice(info){
+  // Explicit 4-tier sacrifice classification:
+  // "strong" | "interesting" | "speculative" | "unsound"
+  const {
+    myAfterBestDef,bestBaseSc,myAfterDecline,bestTrapSwing,
+    foundForkOrMate,oppDangerAfter,oppDangerGain,escSafe,
+    attackers,ownDangerDelta,ownDangerAfter,myMatBal,
+    movingVal,hasQuietRefutation,openW,midW
+  }=info;
+
+  const defDiff=myAfterBestDef-bestBaseSc;
+  const declineGood=myAfterDecline>=bestBaseSc-45;
+  const deficitTight=myMatBal<=-180;
+  const safeOwnKing=(ownDangerDelta<=22&&ownDangerAfter<95);
+
+  if(foundForkOrMate&&(defDiff>=-35||myAfterBestDef>=120)){
+    return{cls:"strong",bonus:Math.min(105,54+Math.round(Math.max(0,bestTrapSwing)*0.12)+(declineGood?12:0))};
+  }
+  if(defDiff>=-40&&(bestTrapSwing>=120||oppDangerGain>=24||escSafe<=1)){
+    return{cls:"strong",bonus:Math.min(92,42+Math.round(Math.max(0,bestTrapSwing)*0.10)+Math.round(Math.max(0,oppDangerGain)*0.35)+(declineGood?10:0))};
+  }
+  if(!hasQuietRefutation&&safeOwnKing&&!deficitTight&&defDiff>=-115&&
+     (oppDangerGain>=22||(oppDangerAfter>=68&&attackers>=2)||escSafe<=1)&&
+     (openW+midW>=0.38)&&myAfterBestDef>=-145){
+    return{cls:"interesting",bonus:Math.min(54,18+Math.round(Math.max(0,oppDangerGain)*0.45)+(attackers>=3?12:0)+(escSafe<=1?10:0))};
+  }
+  if(!deficitTight&&safeOwnKing&&defDiff>=-145&&bestTrapSwing>=110&&oppDangerGain>=14){
+    return{cls:"speculative",bonus:-22};
+  }
+  // Unsound sacrifice: cleanly refuted or reckless sunk-cost deficit
+  const basePen=movingVal>=900?275:(movingVal>=500?225:(movingVal>=300?185:105));
+  const deficitPen=deficitTight?45:0;
+  return{cls:"unsound",bonus:-(basePen+deficitPen)};
+}
 function evalBoard(st,agg,aiSide,persona){
   const b=st.b;
   let sc=0;
   const enemyKing=aiSide===1?st.bk:st.wk;
+  const ownKing=aiSide===1?st.wk:st.bk;
   const ekr=enemyKing>>3,ekc=enemyKing&7;
   const endMode=(persona==="endgame_titan"||persona==="classical_virtuoso");
   const initMode=(persona==="gotham_tactician");
-  const ph=(endMode||initMode)?boardPhase(b):24;
+  const alienMode=(persona==="alien_trickster");
+  const ph=(endMode||initMode||alienMode)?boardPhase(b):24;
   const isEnd=ph<=10;
   let wB=0,bB=0;
   let wDev=0,bDev=0;
+  let wMat=0,bMat=0;
   const wFileP=endMode?new Int8Array(8):null;
   const bFileP=endMode?new Int8Array(8):null;
   for(let sq=0;sq<64;sq++){
@@ -7572,10 +8031,11 @@ function evalBoard(st,agg,aiSide,persona){
     if(p>0){
       if(p===3)wB++;
       if(p===1&&wFileP)wFileP[c]++;
-      if(initMode&&(p===2||p===3)&&r<7)wDev++;
+      if((initMode||alienMode)&&(p===2||p===3)&&r<7)wDev++;
+      if(alienMode&&p<6)wMat+=VAL[p];
       const pstVal=(p===6&&isEnd)?PST_K_END[sq]:PSTS[p][sq];
       sc+=VAL[p]+pstVal;
-      if(agg&&aiSide===1&&p<6){
+      if(agg&&!alienMode&&aiSide===1&&p<6){
         const d=Math.abs(r-ekr)+Math.abs(c-ekc);
         sc+=Math.max(0,8-d)*((agg*0.4)|0);
       }
@@ -7583,13 +8043,86 @@ function evalBoard(st,agg,aiSide,persona){
       const ap=-p;
       if(ap===3)bB++;
       if(ap===1&&bFileP)bFileP[c]++;
-      if(initMode&&(ap===2||ap===3)&&r>0)bDev++;
+      if((initMode||alienMode)&&(ap===2||ap===3)&&r>0)bDev++;
+      if(alienMode&&ap<6)bMat+=VAL[ap];
       const pstVal=(ap===6&&isEnd)?PST_K_END[(7-r)*8+c]:PSTS[ap][(7-r)*8+c];
       sc-=VAL[ap]+pstVal;
-      if(agg&&aiSide===-1&&ap<6){
+      if(agg&&!alienMode&&aiSide===-1&&ap<6){
         const d=Math.abs(r-ekr)+Math.abs(c-ekc);
         sc-=Math.max(0,8-d)*((agg*0.4)|0);
       }
+    }
+  }
+  if(alienMode){
+    // Dynamic phase & king-exposure aware eval for Alien Trickster (zero extra allocations!)
+    const aiMatBal=aiSide===1?(wMat-bMat):(bMat-wMat);
+    const openFactor=Math.max(0,Math.min(1,(ph-10)/14));
+    const defFactor=(aiMatBal<=-180)?0.45:1.0;
+    const effAgg=Math.round(agg*openFactor*defFactor);
+    if(effAgg>0){
+      for(let sq=0;sq<64;sq++){
+        const p=b[sq];if(!p)continue;
+        const ap=p<0?-p:p;
+        if(ap>=6||ap===1)continue;
+        if((p>0?1:-1)===aiSide){
+          const d=Math.abs((sq>>3)-ekr)+Math.abs((sq&7)-ekc);
+          sc+=aiSide*Math.max(0,7-d)*Math.round(effAgg*0.32);
+        }
+      }
+    }
+    // Opening development & center tension
+    if(ph>10){
+      const devW=ph>=18?12:6;
+      sc+=(wDev-bDev)*devW;
+      const cSqs=[27,28,35,36];
+      for(let i=0;i<4;i++){
+        const p=b[cSqs[i]];
+        if(p===1)sc+=9;
+        else if(p===-1)sc-=9;
+      }
+    }
+    // Fast king shelter + exposure + open-file toward king evaluation for BOTH sides
+    if(ph>6){
+      const wkR=st.wk>>3,wkC=st.wk&7,bkR=st.bk>>3,bkC=st.bk&7;
+      let wSh=0,bSh=0;
+      for(let dc=-1;dc<=1;dc++){
+        const wf=wkC+dc;
+        if(wf>=0&&wf<8){
+          if(wkR>0&&b[(wkR-1)*8+wf]===1)wSh+=2;
+          else if(wkR>1&&b[(wkR-2)*8+wf]===1)wSh+=1;
+        }
+        const bf=bkC+dc;
+        if(bf>=0&&bf<8){
+          if(bkR<7&&b[(bkR+1)*8+bf]===-1)bSh+=2;
+          else if(bkR<6&&b[(bkR+2)*8+bf]===-1)bSh+=1;
+        }
+      }
+      const wOpenK=(wkR<7?18:0)+Math.max(0,4-wSh)*8+(wkR===7&&wkC>=3&&wkC<=4&&!(st.cr&3)?14:0);
+      const bOpenK=(bkR>0?18:0)+Math.max(0,4-bSh)*8+(bkR===0&&bkC>=3&&bkC<=4&&!(st.cr&12)?14:0);
+      // Weight enemy exposure higher than own unless our king is seriously exposed
+      const expScale=Math.min(1.25,0.65+openFactor*0.55);
+      sc+=Math.round((bOpenK-wOpenK)*expScale);
+      // Open file toward enemy king with rook/queen presence
+      let eFileBonus=0;
+      for(let dc=-1;dc<=1;dc++){
+        const f=ekc+dc;if(f<0||f>7)continue;
+        let hasDefP=false,hasAtkMaj=false;
+        for(let r=0;r<8;r++){
+          const p=b[r*8+f];
+          if(p===-aiSide)hasDefP=true;
+          else if(p===aiSide*4||p===aiSide*5)hasAtkMaj=true;
+        }
+        if(!hasDefP&&hasAtkMaj)eFileBonus+=14;
+        else if(!hasDefP)eFileBonus+=5;
+      }
+      sc+=aiSide*eFileBonus;
+    }
+    if(wB>=2)sc+=14;
+    if(bB>=2)sc-=14;
+    // Own king danger caution when down material (recovery discipline)
+    if(aiMatBal<=-180){
+      const okr=ownKing>>3,okc=ownKing&7;
+      if((aiSide===1&&okr<7)||(aiSide===-1&&okr>0))sc-=aiSide*14;
     }
   }
   if(initMode&&ph>10){
@@ -7708,13 +8241,22 @@ function search(st,depth,alpha,beta,ctx){
     return (bb+b.cap+(b.pr?800:0))-(ab+a.cap+(a.pr?800:0));
   });
   const side=st.turn;
+  const oppK=side===1?st.bk:st.wk;
+  const allowChkExt=(ctx.persona==="alien_trickster"&&ctx.chkExtLeft>0&&depth<=2);
   let legal=0,best=-1e9,bestCode=0;
   for(let i=0;i<ms.length;i++){
     const m=ms[i],u=makeMove(st,m);
     const ksq=side===1?st.wk:st.bk;
     if(attacked(st.b,ksq,-side)){unmake(st,u);continue}
     legal++;
-    const sc=-search(st,depth-1,-beta,-alpha,ctx);
+    let sc;
+    if(allowChkExt&&attacked(st.b,oppK,side)){
+      ctx.chkExtLeft--;
+      sc=-search(st,depth,-beta,-alpha,ctx);
+      ctx.chkExtLeft++;
+    }else{
+      sc=-search(st,depth-1,-beta,-alpha,ctx);
+    }
     unmake(st,u);
     if(sc>best){best=sc;bestCode=m.f*64+m.t}
     if(sc>alpha)alpha=sc;
@@ -7784,30 +8326,45 @@ function hasRealCheckThreat(st,atkSide){
   st.turn=savedTurn;
   return bestThreat;
 }
-function analyzeAlienTrapPotential(st,m,side,baseSc,bestBaseSc,ctx,preTargets,preKz,preOwnKz,awareness){
+function analyzeAlienTrapPotential(st,m,side,baseSc,bestBaseSc,ctx,preTargets,preKz,preOwnKz,awareness,alienPhase){
   // Response-aware trap & sacrifice engine (called with move m already applied to st).
-  // Evaluates opponent's tempting replies (accepting bait), strongest defense (declining bait),
-  // ignoring the threat, material safety, own king safety, and failed-trap pivot via awareness.
-  if(performance.now()>ctx.deadline-18)return {bonus:0,kind:"timeout"};
+  // Evaluates tempting replies (accepting bait, greedy captures, counterchecks),
+  // strongest defensive replies INCLUDING quiet moves (interpositions, king escapes,
+  // defender repositioning, declining bait), tactical motifs, checking sequence quality,
+  // 4-tier sacrifice classification, own king safety, sunk-cost deficit guard, and awareness.
+  if(performance.now()>ctx.deadline-18)return {bonus:0,kind:"timeout",sacClass:"",motifs:null};
   const drop=bestBaseSc-baseSc;
   const oppSide=-side;
   const oppK=side===1?st.bk:st.wk;
   const ownK=side===1?st.wk:st.bk;
   const movedPc=Math.abs(st.b[m.t]);
   const movingVal=VAL[movedPc]||0;
+  const phInfo=alienPhase||computeAlienPhase(st,side);
+  const myMatBal=phInfo.myMatBal;
+  const deficitTight=myMatBal<=-180;
+  const preOppDanger=phInfo.oppSafe?phInfo.oppSafe.danger:0;
+  const preOwnDanger=phInfo.ownSafe?phInfo.ownSafe.danger:0;
+  const postOppSafe=analyzeKingSafetyAndEscapes(st.b,oppK,side,st);
+  const postOwnSafe=analyzeKingSafetyAndEscapes(st.b,ownK,oppSide,st);
+  const oppDangerGain=postOppSafe.danger-preOppDanger;
+  const ownDangerDelta=postOwnSafe.danger-preOwnDanger;
+
   const kzAfter=countKingZonePressure(st.b,oppK,side);
   const kzGain=Math.max(0,kzAfter-preKz);
   const postOwnKz=countKingZonePressure(st.b,ownK,oppSide);
   const ownKzDelta=postOwnKz-preOwnKz;
-  const givesChk=attacked(st.b,oppK,side);
+  const givesChk=postOppSafe.inCheck;
   const postTargets=countAttackedValuableTargets(st.b,side);
+  const motifs=detectTacticalMotifs(st,m,side,oppK,preTargets,postTargets);
   const postKey=stateRepKey(st);
   const toStr=sqToStr(m.t);
   const fromStr=sqToStr(m.f);
   const isHangingPiece=(movingVal>=300)&&attacked(st.b,m.t,oppSide)&&!attacked(st.b,m.t,side);
   const isSac=(movingVal-m.cap>=150&&attacked(st.b,m.t,oppSide))||(drop>=95&&m.cap<movingVal-100);
 
-  if(drop>185&&!givesChk)return {bonus:-165,kind:"blunder_guard"};
+  if(drop>190&&!givesChk&&!motifs.doubleCheck&&!motifs.discoveredCheck&&!motifs.isFork){
+    return {bonus:-175,kind:"blunder_guard",sacClass:isSac?"unsound":"",motifs};
+  }
 
   const oppRaw=genMoves(st,false);
   const oppLegal=[];
@@ -7816,49 +8373,78 @@ function analyzeAlienTrapPotential(st,m,side,baseSc,bestBaseSc,ctx,preTargets,pr
     if(!attacked(st.b,oppK,side))oppLegal.push(om);
     unmake(st,ou);
   }
-  if(!oppLegal.length)return {bonus:0,kind:"terminal"};
+  if(!oppLegal.length){
+    // Checkmate or stalemate!
+    return givesChk?{bonus:50000,kind:"mate",sacClass:"strong",motifs}:{bonus:0,kind:"stalemate",sacClass:"",motifs};
+  }
 
-  // 1) Identify tempting replies (accepting bait, greedy captures, checks)
-  const tempting=oppLegal.map(om=>{
-    let s=om.cap*1.6+(om.pr?720:0);
-    if(om.t===m.t&&isSac)s+=400; // Prioritize capturing the offered bait
-    if(om.cap>0&&!attacked(st.b,om.t,side))s+=160;
+  // Evaluate checking sequence quality if this move gives check
+  const chkEval=givesChk?evaluateCheckingSequence(st,side,ctx,1,m.t,m):null;
+  if(chkEval&&chkEval.isMate)return {bonus:45000,kind:"forcing_mate",sacClass:"strong",motifs};
+
+  // Pre-compute king-zone proximity squares for quiet defensive move prioritization
+  const okr=oppK>>3,okc=oppK&7;
+  // 1) Identify tempting replies (accepting bait, greedy captures, counterchecks)
+  const oppScored=oppLegal.map(om=>{
+    const otr=om.t>>3,otc=om.t&7;
+    const pcAbs=Math.abs(st.b[om.f]);
+    let temptS=om.cap*1.5+(om.pr?720:0);
+    let defPrio=om.cap*1.15+(om.pr?620:0);
+    const isBaitCap=(om.t===m.t&&isSac);
+    if(isBaitCap){temptS+=420;defPrio+=260}
+    if(om.cap>0&&!attacked(st.b,om.t,side)){temptS+=160;defPrio+=130}
+    // Quiet defense heuristics: king escapes, interpositions near king/target, defender moves
+    const nearOppK=Math.max(Math.abs(otr-okr),Math.abs(otc-okc))<=2;
+    const isKingMove=(pcAbs===6);
+    const isCastle=(isKingMove&&Math.abs(otc-(om.f&7))===2);
+    if(isCastle)defPrio+=165;
+    if(isKingMove&&givesChk)defPrio+=130;
+    if(nearOppK&&!om.cap)defPrio+=givesChk?115:52;
+    // Moving a piece attacked by us (escaping/repositioning defender)
+    if(!om.cap&&pcAbs>=2&&attacked(st.b,om.f,side)&&!attacked(st.b,om.t,side))defPrio+=95;
+    // Checking back / counterattack
     const ou=makeMove(st,om);
-    if(attacked(st.b,ownK,oppSide))s+=210;
+    const givesCounterChk=attacked(st.b,ownK,oppSide);
+    if(givesCounterChk){temptS+=210;defPrio+=190}
     unmake(st,ou);
-    return {om,s};
-  }).sort((a,b)=>b.s-a.s).slice(0,4);
+    return {om,temptS,defPrio,isBaitCap,isQuiet:(!om.cap&&!om.pr&&!givesCounterChk)};
+  });
 
-  // 2) Identify opponent's strongest defensive response (including declining bait!)
+  const tempting=oppScored.slice().sort((a,b)=>b.temptS-a.temptS).slice(0,4);
+  const evalPool=oppScored.slice().sort((a,b)=>b.defPrio-a.defPrio).slice(0,8);
+
+  // 2) Identify opponent's strongest defensive response (including quiet refutations & declining bait!)
   let strongestDefSc=-1e9;
-  let strongestDefMove=null;
   let declineBestSc=-1e9;
+  let quietDefBestSc=-1e9;
   let acceptSc=null;
-  const evalPool=oppLegal.map(om=>{
-    let prio=om.cap*1.2+(om.pr?600:0);
-    if(om.t===m.t)prio+=180;
-    const ou=makeMove(st,om);
-    if(attacked(st.b,ownK,oppSide))prio+=160;
-    unmake(st,ou);
-    return {om,prio};
-  }).sort((a,b)=>b.prio-a.prio).slice(0,6);
-
-  const qCtx={nodes:0,deadline:ctx.deadline-8,agg:0,aiSide:oppSide,qd:2,persona:"",evalCache:ctx.evalCache,tt:ctx.tt,posCounts:ctx.posCounts};
+  const qCtx={nodes:0,deadline:ctx.deadline-8,agg:0,aiSide:oppSide,qd:2,persona:"",evalCache:ctx.evalCache,tt:ctx.tt,posCounts:ctx.posCounts,chkExtLeft:0};
+  const dCtx={nodes:0,deadline:ctx.deadline-10,agg:0,aiSide:oppSide,qd:2,persona:"",evalCache:ctx.evalCache,tt:ctx.tt,posCounts:ctx.posCounts,chkExtLeft:0};
   for(let i=0;i<evalPool.length;i++){
     if(performance.now()>ctx.deadline-12)break;
-    const om=evalPool[i].om;
+    const item=evalPool[i],om=item.om;
     const ou=makeMove(st,om);
     let oSc=0;
-    try{oSc=-quiesce(st,-1e9,1e9,2,qCtx)}catch(e){oSc=-evalBoardCached(st,qCtx)}
+    try{
+      // Use 1-ply search on top 3 candidate defenses (catches quiet refutations!) when budget permits
+      if(i<3&&performance.now()<ctx.deadline-22&&(isSac||isHangingPiece||givesChk)){
+        oSc=-search(st,1,-1e9,1e9,dCtx);
+      }else{
+        oSc=-quiesce(st,-1e9,1e9,2,qCtx);
+      }
+    }catch(e){oSc=-evalBoardCached(st,qCtx)}
     unmake(st,ou);
-    if(oSc>strongestDefSc){strongestDefSc=oSc;strongestDefMove=om}
+    if(oSc>strongestDefSc)strongestDefSc=oSc;
     if(om.t===m.t&&acceptSc===null)acceptSc=-oSc;
     if(om.t!==m.t&&om.cap<movingVal-50&&oSc>declineBestSc)declineBestSc=oSc;
+    if(item.isQuiet&&oSc>quietDefBestSc)quietDefBestSc=oSc;
   }
   const myAfterBestDef=strongestDefSc>-1e8?-strongestDefSc:baseSc;
   const myAfterDecline=declineBestSc>-1e8?-declineBestSc:myAfterBestDef;
+  const myAfterQuiet=quietDefBestSc>-1e8?-quietDefBestSc:myAfterBestDef;
+  const hasQuietRefutation=(quietDefBestSc>-1e8&&myAfterQuiet<=bestBaseSc-125&&myAfterQuiet<=-95);
 
-  // 3) Evaluate tactical swing on tempting replies (accepting bait / ignoring threat)
+  // 3) Evaluate concrete tactical swing on tempting replies (accepting bait / counterchecking)
   let trapHits=0;
   let bestTrapSwing=0;
   let foundForkOrMate=false;
@@ -7869,7 +8455,7 @@ function analyzeAlienTrapPotential(st,m,side,baseSc,bestBaseSc,ctx,preTargets,pr
     const ou=makeMove(st,om);
     const myRaw=genMoves(st,false);
     let myBest=-1e9;
-    let thisFork=false;
+    let thisTactic=false;
     for(let j=0;j<myRaw.length;j++){
       const mm=myRaw[j];
       const mu=makeMove(st,mm);
@@ -7878,82 +8464,109 @@ function analyzeAlienTrapPotential(st,m,side,baseSc,bestBaseSc,ctx,preTargets,pr
       if(!mm.cap&&!mm.pr&&!mGivesChk){unmake(st,mu);continue}
       const tg=countAttackedValuableTargets(st.b,side);
       let rSc=-evalBoardCached(st,ctx);
-      if(mGivesChk&&!attacked(st.b,mm.t,oppSide)){
-        rSc+=(tg.undef>0?170:0)+(tg.total>=2?105:0);
-        if(tg.undef>0||tg.total>=2)thisFork=true;
+      if(mGivesChk){
+        const fm=detectTacticalMotifs(st,mm,side,oppK,preTargets,tg);
+        const safeHere=!fm.hangingMover;
+        if(fm.doubleCheck||fm.discoveredCheck){rSc+=190;thisTactic=true}
+        else if(fm.isFork){rSc+=165;thisTactic=true}
+        else if(safeHere&&(tg.undef>0||tg.total>=2)){
+          rSc+=(tg.undef>0?155:0)+(tg.total>=2?95:0);
+          thisTactic=true;
+        }
       }
       if(rSc>myBest)myBest=rSc;
       unmake(st,mu);
     }
     unmake(st,ou);
     const swing=myBest-baselineStand;
-    if(thisFork||(swing>=160&&(om.cap>0||isSac))){
+    if(thisTactic||(swing>=155&&(om.cap>0||isSac))){
       trapHits++;
-      if(thisFork)foundForkOrMate=true;
+      if(thisTactic)foundForkOrMate=true;
       if(swing>bestTrapSwing)bestTrapSwing=swing;
     }
   }
 
   let bonus=0;
   let kind="build";
+  let sacClass="";
 
-  // 4) Sacrifice justification gate: require concrete compensation against strongest defense
+  // 4) Explicit 4-tier Sacrifice Classification Gate
   if(isSac||isHangingPiece){
-    const defHold=myAfterBestDef>=bestBaseSc-55;
-    const declineGood=myAfterDecline>=bestBaseSc-40;
-    const strongKingAttack=kzGain>=3&&postOwnKz<=2&&myAfterBestDef>=-140;
-    const concreteComp=foundForkOrMate||defHold||strongKingAttack;
-    if(concreteComp&&bestTrapSwing>=140){
-      bonus+=Math.min(92,42+Math.round(bestTrapSwing*0.14)+(foundForkOrMate?20:0)+(declineGood?12:0));
-      kind="sound_trap_sac";
-    }else if(defHold&&trapHits>0){
-      bonus+=38;
-      kind="sound_gambit";
-    }else{
-      // Unjustified sacrifice — opponent has a clean refutation!
-      const refPenalty=movingVal>=900?250:(movingVal>=500?215:(movingVal>=300?175:95));
-      bonus-=refPenalty;
-      kind="refuted_sac";
-    }
-  }else if(trapHits>0&&myAfterBestDef>=bestBaseSc-90){
-    // Non-sacrifice trap with sound backup if opponent finds strongest defense!
-    bonus+=Math.min(78,34+Math.round(Math.max(0,bestTrapSwing)*0.12)+(foundForkOrMate?18:0));
+    const sRes=classifyAlienSacrifice({
+      myAfterBestDef,bestBaseSc,myAfterDecline,bestTrapSwing,
+      foundForkOrMate,
+      oppDangerAfter:postOppSafe.danger,
+      oppDangerGain,
+      escSafe:postOppSafe.escSafe,
+      attackers:postOppSafe.attackers,
+      ownDangerDelta,
+      ownDangerAfter:postOwnSafe.danger,
+      myMatBal,
+      movingVal,
+      hasQuietRefutation,
+      openW:phInfo.openW,
+      midW:phInfo.midW
+    });
+    sacClass=sRes.cls;
+    bonus+=sRes.bonus;
+    kind="sac_"+sRes.cls;
+  }else if(trapHits>0&&myAfterBestDef>=bestBaseSc-90&&!hasQuietRefutation){
+    // Non-sacrifice layered trap with sound backup if opponent finds strongest defense!
+    bonus+=Math.min(78,30+Math.round(Math.max(0,bestTrapSwing)*0.11)+(foundForkOrMate?18:0)+(oppDangerGain>=15?12:0));
     kind="sound_trap";
   }
 
-  // 5) Persistent trap hunting: check threats, overloaded targets, attacking pawn breaks
-  if(!trapHits&&drop<=95&&kind!=="refuted_sac"){
+  // 5) Tactical motifs & forcing-check sequence bonus (no blind empty-check bonus!)
+  if(motifs.score>0&&sacClass!=="unsound"){
+    bonus+=Math.min(54,Math.round(motifs.score*0.65));
+    if(kind==="build"&&(motifs.doubleCheck||motifs.discoveredCheck||motifs.isFork||motifs.pinCount>0))kind="motif_tactic";
+  }
+  if(chkEval){
+    if(chkEval.empty&&!(awareness&&awareness.hasCycle)){
+      bonus-=16; // Discourage pointless checks that let opponent consolidate
+      if(kind==="build")kind="empty_check";
+    }else if(chkEval.forcing&&sacClass!=="unsound"){
+      bonus+=Math.min(40,Math.round(chkEval.quality*0.42));
+      if(kind==="build")kind="forcing_check";
+    }
+  }
+
+  // 6) Persistent trap hunting: threats, escape restriction, open lines, pawn breaks
+  if(!trapHits&&!givesChk&&drop<=95&&sacClass!=="unsound"&&!deficitTight){
     const chkThreat=hasRealCheckThreat(st,side);
     if(chkThreat>=32){
-      bonus+=Math.min(48,Math.round(chkThreat*0.62));
-      kind="check_threat";
+      bonus+=Math.min(44,Math.round(chkThreat*0.58));
+      if(kind==="build")kind="check_threat";
     }
   }
-  if(postTargets.total>preTargets.total)bonus+=18;
-  if(postTargets.undef>preTargets.undef)bonus+=26;
-  if(kzGain>0&&ownKzDelta<=1)bonus+=kzGain*16;
-  if(movedPc===1&&((side===1?(m.t<m.f):(m.t>m.f)))&&Math.abs((m.t&7)-(oppK&7))<=2&&drop<=80)bonus+=14;
+  if(postTargets.total>preTargets.total)bonus+=14;
+  if(postTargets.undef>preTargets.undef)bonus+=24;
+  if(oppDangerGain>=12&&ownDangerDelta<=14&&sacClass!=="unsound")bonus+=Math.min(34,Math.round(oppDangerGain*0.65));
+  if(kzGain>0&&ownKzDelta<=1)bonus+=kzGain*12;
+  if(movedPc===1&&((side===1?(m.t<m.f):(m.t>m.f)))&&Math.abs((m.t&7)-okc)<=2&&drop<=80&&(phInfo.openW+phInfo.midW)>=0.4)bonus+=12;
+  if(deficitTight&&!isSac&&m.cap>=100&&drop<=20)bonus+=20; // Recover material cleanly when down
 
-  // 6) Own king safety guard
-  if(ownKzDelta>=2)bonus-=ownKzDelta*28;
-  if(postOwnKz>=4&&ownKzDelta>0)bonus-=40;
+  // 7) Own king safety guard
+  if(ownDangerDelta>=24)bonus-=Math.min(68,Math.round(ownDangerDelta*0.95));
+  if(ownKzDelta>=2)bonus-=ownKzDelta*24;
+  if(postOwnKz>=4&&ownKzDelta>0)bonus-=38;
 
-  // 7) Failed trap / declined bait detection via Bot Awareness
+  // 8) Failed trap / declined bait / repetition switching via Bot Awareness
   if(awareness&&Array.isArray(awareness.botRecentMoves)){
     const seen=(awareness.posCounts&&awareness.posCounts[postKey])||0;
-    const recentSameSq=awareness.botRecentMoves.slice(-4).some(rm=>rm.to===toStr||rm.from===toStr&&rm.to===fromStr);
+    const recentSameSq=awareness.botRecentMoves.slice(-4).some(rm=>rm.to===toStr||(rm.from===toStr&&rm.to===fromStr));
     const failedTrap=awareness.failedTrapSquares&&awareness.failedTrapSquares.indexOf(toStr)>=0;
     if((seen>=1||failedTrap)&&!m.cap&&drop>-20){
-      bonus-=52;
+      bonus-=56;
       kind="switch_plan";
-    }else if(recentSameSq&&!m.cap&&!foundForkOrMate){
-      bonus-=26;
-    }else if(awareness.hasCycle&&(postTargets.undef>preTargets.undef||kzGain>0||movedPc===1)){
-      bonus+=24; // Reward switching to a fresh attacking plan when stuck in a cycle
+    }else if(recentSameSq&&!m.cap&&!foundForkOrMate&&!(chkEval&&chkEval.forcing)){
+      bonus-=28;
+    }else if(awareness.hasCycle&&(postTargets.undef>preTargets.undef||oppDangerGain>=10||movedPc===1||m.cap>0)){
+      bonus+=26; // Switch to a fresh attacking or material-recovering plan
     }
   }
-  if(drop>125&&kind!=="sound_trap_sac"&&kind!=="sound_trap")bonus-=85;
-  return {bonus,kind};
+  if(drop>125&&sacClass!=="strong"&&sacClass!=="interesting"&&kind!=="sound_trap")bonus-=88;
+  return {bonus,kind,sacClass,motifs};
 }
 function analyzeBotAwarenessMove(st,m,baseSc,bestBaseSc,bestNonRepSc,persona,side,awareness,preTargets,postTargets,preKz,postKz,givesChk){
   if(!awareness||!awareness.posCounts)return {adj:0,tag:""};
@@ -8050,7 +8663,7 @@ function analyzeBotAwarenessMove(st,m,baseSc,bestBaseSc,bestNonRepSc,persona,sid
   }
   return {adj,tag};
 }
-function scorePersonaAdjustment(st,m,baseSc,bestBaseSc,persona,side,prePh,preKz,preInChk,preTargets){
+function scorePersonaAdjustment(st,m,baseSc,bestBaseSc,persona,side,prePh,preKz,preInChk,preTargets,alienPhase){
   if(!persona||baseSc<-85000||baseSc>85000)return 0;
   const b=st.b;
   const movingVal=Math.abs(b[m.t]);
@@ -8071,23 +8684,62 @@ function scorePersonaAdjustment(st,m,baseSc,bestBaseSc,persona,side,prePh,preKz,
   let bonus=0;
 
   if(persona==="alien_trickster"){
-    // Upgraded Hard trap & gambit specialist: sound threats, king exposure, tactical pressure, zero reckless blunders
-    if(givesChk)bonus+=36;
-    if(kzGain>0)bonus+=kzGain*22;
-    if(isCap)bonus+=18;
-    if(isHomeDev)bonus+=18;
-    if(isAdvance&&movingVal<6)bonus+=10;
-    if(distToOppK<=3&&movingVal<6)bonus+=16;
-    if(isQueenTrade&&prePh>10)bonus-=28;
-    if(isCastle)bonus+=14;
-    if(movingVal===1&&isAdvance&&Math.abs(tc-(oppK&7))<=2&&prePh>10)bonus+=14;
+    // Dynamic phase-based trap & king-exposure intelligence (no blind check bonus!)
+    const phInfo=alienPhase||null;
+    const openW=phInfo?phInfo.openW:(prePh>=18?0.7:0.2);
+    const midW=phInfo?phInfo.midW:(prePh>=10&&prePh<18?0.7:0.3);
+    const endW=phInfo?phInfo.endW:(prePh<10?0.7:0.0);
+    const myMatBal=phInfo?phInfo.myMatBal:0;
+    const deficitTight=myMatBal<=-180;
     const postT=countAttackedValuableTargets(b,side);
-    if(postT.undef>preTargets.undef)bonus+=26;
-    if(drop>0&&drop<=110&&(givesChk||kzGain>=2||m.cap>=100)){
-      bonus+=Math.min(40,kzGain*14+(givesChk?20:0));
-    }else if(drop>135){
-      bonus-=125;
+    const motifs=detectTacticalMotifs(st,m,side,oppK,preTargets,postT);
+
+    // Check quality instead of blind +36 bonus
+    if(givesChk){
+      if(motifs.doubleCheck)bonus+=46;
+      else if(motifs.discoveredCheck)bonus+=38;
+      else if(motifs.isFork)bonus+=34;
+      else if(!motifs.hangingMover&&(postT.undef>0||kzGain>0||isCap))bonus+=22;
+      else if(motifs.hangingMover&&!motifs.isFork&&postT.undef===0)bonus-=24;
+      else if(drop<=40&&distToOppK<=2)bonus+=10; // Close forcing check near king
     }
+    if(motifs.pinCount>0)bonus+=16*motifs.pinCount;
+    if(motifs.lineOpened&&!motifs.discoveredCheck&&!deficitTight)bonus+=14;
+    if(motifs.backRankThreat)bonus+=18;
+    if(postT.undef>preTargets.undef)bonus+=24;
+    if(postT.total>preTargets.total)bonus+=10;
+
+    // Opening priorities: active attacking development, center control, king shelter, avoid premature queen dumps
+    if(openW>0.25){
+      if(isHomeDev)bonus+=Math.round(24*openW+10);
+      if(isCenter&&movingVal<=3)bonus+=Math.round(16*openW);
+      if(isCastle)bonus+=Math.round(22*openW+6);
+      if(movingVal===5&&st.fm<=6&&!isCap&&!givesChk&&!motifs.isFork)bonus-=14;
+    }
+    // Middlegame priorities: coordinated pressure, king baiting & open lines
+    if(midW>0.25||openW>0.35){
+      if(kzGain>0&&!deficitTight)bonus+=Math.round(kzGain*16*(0.6+midW*0.4));
+      if(distToOppK<=3&&movingVal<6&&movingVal>1&&!deficitTight)bonus+=12;
+      if(isAdvance&&movingVal<6&&movingVal>1&&!deficitTight)bonus+=8;
+      if(movingVal===1&&isAdvance&&Math.abs(tc-(oppK&7))<=2&&!deficitTight)bonus+=12;
+      if(isQueenTrade&&(phInfo?phInfo.oppExposed:false)&&!deficitTight&&bestBaseSc<180)bonus-=26;
+      else if(isQueenTrade&&prePh>12&&!deficitTight&&bestBaseSc>=-20&&bestBaseSc<140)bonus-=18;
+    }
+    // Endgame & material-deficit recovery priorities
+    if(endW>0.35){
+      if(movingVal===6){
+        const kCenter=Math.max(0,4-(Math.abs(tr-3.5)+Math.abs(tc-3.5)));
+        bonus+=Math.round(kCenter*10*endW);
+      }
+      if(bestBaseSc>=150&&isQueenTrade)bonus+=22;
+    }
+    if(deficitTight){
+      if(isCap&&m.cap>=100)bonus+=22;
+      if(isCastle)bonus+=18;
+    }else if(isCap){
+      bonus+=14;
+    }
+    if(drop>135&&!motifs.doubleCheck&&!motifs.discoveredCheck&&!motifs.isFork)bonus-=125;
     return bonus;
   }
   if(persona==="gotham_tactician"){
@@ -8188,7 +8840,8 @@ function pickMove(fen,diff,awareness){
     persona,
     evalCache:new Map(),
     tt:new Map(),
-    posCounts:aw&&aw.posCounts?aw.posCounts:null
+    posCounts:aw&&aw.posCounts?aw.posCounts:null,
+    chkExtLeft:persona==="alien_trickster"?2:0
   };
   const raw=genMoves(st,false),legal=[];
   for(let i=0;i<raw.length;i++){
@@ -8220,9 +8873,9 @@ function pickMove(fen,diff,awareness){
     return sqToStr(chosen.f)+sqToStr(chosen.t)+PCHAR[chosen.pr];
   }
 
-  /* Persona Signature Opening Repertoire (skip if position already repeated!) */
+  /* Persona Signature Opening Repertoire (skip if position already repeated or cycling!) */
   const curSeen=(aw&&aw.posCounts&&aw.posCounts[st.repKey])||0;
-  if(persona&&PERSONA_OPENINGS[persona]&&curSeen<2){
+  if(persona&&PERSONA_OPENINGS[persona]&&curSeen<2&&!(aw&&aw.hasCycle)){
     const pBook=PERSONA_OPENINGS[persona][st.bookKey];
     if(pBook&&pBook.length){
       const pCand=pBook.filter(u=>legal.some(m=>(sqToStr(m.f)+sqToStr(m.t)+PCHAR[m.pr])===u));
@@ -8246,6 +8899,7 @@ function pickMove(fen,diff,awareness){
   const preOwnKz=countKingZonePressure(st.b,side===1?st.wk:st.bk,-side);
   const preInChk=attacked(st.b,side===1?st.wk:st.bk,-side);
   const preTargets=countAttackedValuableTargets(st.b,side);
+  const alienPhase=(persona==="alien_trickster")?computeAlienPhase(st,side):null;
 
   let scored=legal.map(m=>({m,sc:0,baseSc:0,trapTag:"",awTag:""}));
   let bestBaseFinal=-1e9;
@@ -8277,7 +8931,7 @@ function pickMove(fen,diff,awareness){
         const oppK=side===1?st.bk:st.wk;
         const givesChk=attacked(st.b,oppK,side);
         if(persona){
-          bonus=scorePersonaAdjustment(st,m,item.baseSc,bestBase,persona,side,prePh,preKz,preInChk,preTargets);
+          bonus=scorePersonaAdjustment(st,m,item.baseSc,bestBase,persona,side,prePh,preKz,preInChk,preTargets,alienPhase);
         }else if(cfg.agg){
           if(givesChk)bonus+=cfg.agg;
           if(m.cap)bonus+=Math.round(cfg.agg*0.4);
@@ -8304,7 +8958,7 @@ function pickMove(fen,diff,awareness){
     for(let i=0;i<scanN;i++){
       if(performance.now()>ctx.deadline-10)break;
       const item=scored[i],u=makeMove(st,item.m);
-      const tRes=analyzeAlienTrapPotential(st,item.m,side,item.baseSc,bestBaseFinal,ctx,preTargets,preKz,preOwnKz,aw);
+      const tRes=analyzeAlienTrapPotential(st,item.m,side,item.baseSc,bestBaseFinal,ctx,preTargets,preKz,preOwnKz,aw,alienPhase);
       item.sc+=tRes.bonus;
       item.trapTag=tRes.kind;
       unmake(st,u);
@@ -8316,8 +8970,9 @@ function pickMove(fen,diff,awareness){
   const effNoise=(st.fm<=8&&scored[0].sc<9000)?Math.max(cfg.noise,persona==="classical_virtuoso"?4:10):cfg.noise;
   if(effNoise>0&&scored.length>1&&scored[0].baseSc<85000&&!(aw&&aw.hasCycle)){
     const top=scored[0].sc;
-    const baseSafety=persona==="classical_virtuoso"?28:(persona==="endgame_titan"?42:(persona==="tactical_phantom"?58:(persona==="gotham_tactician"?72:(persona==="alien_trickster"?95:9999))));
-    const pool=scored.filter((x,idx)=>idx<4&&(top-x.sc)<=effNoise&&(bestBaseFinal-x.baseSc)<=baseSafety);
+    const alienSafety=(alienPhase&&alienPhase.myMatBal<=-180)?55:88;
+    const baseSafety=persona==="classical_virtuoso"?28:(persona==="endgame_titan"?42:(persona==="tactical_phantom"?58:(persona==="gotham_tactician"?72:(persona==="alien_trickster"?alienSafety:9999))));
+    const pool=scored.filter((x,idx)=>idx<4&&(top-x.sc)<=effNoise&&(bestBaseFinal-x.baseSc)<=baseSafety&&x.trapTag!=="sac_unsound");
     if(pool.length)chosen=pool[(Math.random()*pool.length)|0].m;
   }
   return sqToStr(chosen.f)+sqToStr(chosen.t)+PCHAR[chosen.pr];
