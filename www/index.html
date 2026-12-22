@@ -8826,22 +8826,93 @@ function scorePersonaAdjustment(st,m,baseSc,bestBaseSc,persona,side,prePh,preKz,
   }
   return 0;
 }
-function pickMove(fen,diff,awareness){
+function classifyTimePressure(remMs,enabled){
+  if(!enabled||typeof remMs!=="number"||!isFinite(remMs))return "normal";
+  if(remMs>60000)return "normal";
+  if(remMs>30000)return "mild";
+  if(remMs>15000)return "panic";
+  if(remMs>5000)return "high_panic";
+  return "critical";
+}
+function getBotPressureTier(diff){
+  if(diff==="easy")return "easy";
+  if(diff==="medium")return "medium";
+  if(diff==="hard"||diff==="alien_trickster")return "hard";
+  if(diff==="nightmare"||diff==="gotham_tactician"||diff==="mittens")return "very_hard";
+  return "expert";
+}
+function getTimePressureProfile(diff,timeInfo){
   const cfg=DIFF_CFG[diff]||DIFF_CFG.hard;
+  const enabled=!!(timeInfo&&timeInfo.enabled&&typeof timeInfo.remMs==="number"&&isFinite(timeInfo.remMs));
+  const remMs=enabled?Math.max(0,timeInfo.remMs):Infinity;
+  const state=classifyTimePressure(remMs,enabled);
+  const tier=getBotPressureTier(diff);
+  if(!enabled||state==="normal"){
+    return{
+      enabled:false,state:"normal",tier,remMs,
+      maxD:cfg.maxD,qd:cfg.qd,budget:cfg.budget,noise:cfg.noise,
+      topFocus:0,scanFrac:1,trapScanCap:10,suppressEasyRandom:false,active:false
+    };
+  }
+  let maxD=cfg.maxD,qd=cfg.qd,budgetMul=1,noiseMul=1,noiseAdd=0;
+  let topFocus=0,scanFrac=1,trapScanCap=10,suppressEasyRandom=false;
+
+  if(tier==="easy"){
+    if(state==="mild"){budgetMul=0.88;noiseAdd=10}
+    else if(state==="panic"){maxD=1;qd=0;budgetMul=0.65;noiseAdd=30;scanFrac=0.75;suppressEasyRandom=true}
+    else if(state==="high_panic"){maxD=1;qd=0;budgetMul=0.45;noiseAdd=55;scanFrac=0.60;suppressEasyRandom=true}
+    else if(state==="critical"){maxD=1;qd=0;budgetMul=0.28;noiseAdd=85;scanFrac=0.45;suppressEasyRandom=true}
+  }else if(tier==="medium"){
+    if(state==="mild"){budgetMul=0.82;noiseAdd=10}
+    else if(state==="panic"){maxD=1;qd=1;budgetMul=0.48;noiseAdd=40;scanFrac=0.80}
+    else if(state==="high_panic"){maxD=1;qd=0;budgetMul=0.32;noiseAdd=75;scanFrac=0.65}
+    else if(state==="critical"){maxD=1;qd=0;budgetMul=0.18;noiseAdd=105;scanFrac=0.50}
+  }else if(tier==="hard"){
+    if(state==="mild"){budgetMul=0.82;noiseMul=1.0}
+    else if(state==="panic"){budgetMul=0.58;qd=Math.min(qd,4);noiseMul=0.85;topFocus=14;trapScanCap=7}
+    else if(state==="high_panic"){budgetMul=0.38;qd=Math.min(qd,3);noiseMul=0.75;topFocus=10;trapScanCap=5}
+    else if(state==="critical"){maxD=Math.min(maxD,2);qd=2;budgetMul=0.20;noiseMul=0.60;topFocus=8;trapScanCap=3}
+  }else if(tier==="very_hard"){
+    if(state==="mild"){budgetMul=0.86;noiseMul=1.0}
+    else if(state==="panic"){budgetMul=0.64;noiseMul=0.80;topFocus=14;trapScanCap=8}
+    else if(state==="high_panic"){budgetMul=0.44;qd=Math.min(qd,4);noiseMul=0.65;topFocus=10;trapScanCap=6}
+    else if(state==="critical"){maxD=Math.min(maxD,3);qd=3;budgetMul=0.24;noiseMul=0.50;topFocus=8;trapScanCap=4}
+  }else{
+    // expert / master / master+
+    if(state==="mild"){budgetMul=0.90;noiseMul=1.0}
+    else if(state==="panic"){budgetMul=0.68;noiseMul=0.75;topFocus=12;trapScanCap=8}
+    else if(state==="high_panic"){budgetMul=0.48;qd=Math.min(qd,4);noiseMul=0.55;topFocus=9;trapScanCap=6}
+    else if(state==="critical"){maxD=Math.min(maxD,3);qd=3;budgetMul=0.26;noiseMul=0.40;topFocus=7;trapScanCap=4}
+  }
+
+  let budget=Math.max(12,Math.round(cfg.budget*budgetMul));
+  // Never spend more than remaining time minus safety reserve
+  const reserve=Math.min(280,remMs*0.25);
+  budget=Math.max(12,Math.min(budget,Math.floor(remMs-reserve)));
+  const noise=Math.max(0,Math.round(cfg.noise*noiseMul+noiseAdd));
+  return{
+    enabled:true,state,tier,remMs,
+    maxD,qd,budget,noise,topFocus,scanFrac,trapScanCap,suppressEasyRandom,active:true
+  };
+}
+function pickMove(fen,diff,awareness,timeInfo){
+  const cfg=DIFF_CFG[diff]||DIFF_CFG.hard;
+  const tp=getTimePressureProfile(diff,timeInfo);
   const st=parseFen(fen),side=st.turn;
   const persona=cfg.persona||"";
   const aw=awareness&&typeof awareness==="object"?awareness:null;
   const ctx={
     nodes:0,
-    deadline:performance.now()+cfg.budget,
+    deadline:performance.now()+tp.budget,
     agg:cfg.agg,
     aiSide:side,
-    qd:cfg.qd,
+    qd:tp.qd,
     persona,
     evalCache:new Map(),
     tt:new Map(),
     posCounts:aw&&aw.posCounts?aw.posCounts:null,
-    chkExtLeft:persona==="alien_trickster"?2:0
+    chkExtLeft:persona==="alien_trickster"?(tp.state==="critical"?0:(tp.state==="high_panic"?1:2)):0,
+    tpState:tp.state
   };
   const raw=genMoves(st,false),legal=[];
   for(let i=0;i<raw.length;i++){
@@ -8852,24 +8923,29 @@ function pickMove(fen,diff,awareness){
   }
   if(!legal.length)return null;
 
-  /* Beginner Easy Bot: plays eccentric openings, random moves, misses captures, and blunders naturally */
+  /* Beginner Easy Bot: plays eccentric openings, misses captures, and blunders naturally.
+     Under time pressure (<=30s), suppress pure-random move picking (never intentional random blunders),
+     think noticeably faster, and evaluate a narrower slice in complicated positions. */
   if(diff==="easy"){
-    if(st.fm===1){
+    if(st.fm===1&&!tp.suppressEasyRandom){
       const pool=(side===1?EASY_OPEN_W:EASY_OPEN_B).filter(u=>legal.some(m=>(sqToStr(m.f)+sqToStr(m.t))===u));
       if(pool.length&&Math.random()<0.85)return pool[(Math.random()*pool.length)|0];
     }
-    if(Math.random()<0.38){
+    if(!tp.suppressEasyRandom&&Math.random()<0.38){
       const rm=legal[(Math.random()*legal.length)|0];
       return sqToStr(rm.f)+sqToStr(rm.t)+PCHAR[rm.pr];
     }
-    const shallow=legal.map(m=>{
+    const candList=(tp.scanFrac<1&&legal.length>=20)?legal.slice(0,Math.max(8,Math.ceil(legal.length*tp.scanFrac))):legal;
+    const shallow=candList.map(m=>{
       const u=makeMove(st,m);
-      const sc=-evalBoard(st,0,side,"")+(Math.random()*240-120);
+      const isMate=attacked(st.b,side===1?st.bk:st.wk,side)&&!legalMoves(st).length;
+      const noiseSpan=tp.suppressEasyRandom?tp.noise:240;
+      const sc=isMate?1e6:(-evalBoard(st,0,side,"")+(Math.random()*noiseSpan-noiseSpan*0.5));
       unmake(st,u);
       return{m,sc};
     }).sort((a,b)=>b.sc-a.sc);
-    const span=Math.max(1,Math.ceil(shallow.length*0.65));
-    const chosen=Math.random()<0.72?shallow[(Math.random()*span)|0].m:shallow[0].m;
+    const span=Math.max(1,Math.ceil(shallow.length*(tp.suppressEasyRandom?0.55:0.65)));
+    const chosen=(!tp.suppressEasyRandom&&Math.random()<0.72)?shallow[(Math.random()*span)|0].m:(tp.suppressEasyRandom&&shallow[0].sc<90000&&Math.random()<0.48?shallow[(Math.random()*span)|0].m:shallow[0].m);
     return sqToStr(chosen.f)+sqToStr(chosen.t)+PCHAR[chosen.pr];
   }
 
@@ -8901,18 +8977,53 @@ function pickMove(fen,diff,awareness){
   const preTargets=countAttackedValuableTargets(st.b,side);
   const alienPhase=(persona==="alien_trickster")?computeAlienPhase(st,side):null;
 
-  let scored=legal.map(m=>({m,sc:0,baseSc:0,trapTag:"",awTag:""}));
+  // Medium under time pressure naturally trims search slice in complex positions (keeps forcing checks/captures first)
+  let rootMoves=legal;
+  if(tp.tier==="medium"&&tp.scanFrac<1&&legal.length>=22){
+    const oppK0=side===1?st.bk:st.wk;
+    const scoredOrder=legal.map(m=>{
+      const u=makeMove(st,m);
+      const chk=attacked(st.b,oppK0,side)?450:0;
+      unmake(st,u);
+      return{m,o:chk+m.cap+(m.pr?800:0)};
+    }).sort((a,b)=>b.o-a.o);
+    rootMoves=scoredOrder.slice(0,Math.max(10,Math.ceil(scoredOrder.length*tp.scanFrac))).map(x=>x.m);
+  }
+
+  let scored=rootMoves.map(m=>({m,sc:0,baseSc:0,trapTag:"",awTag:"",isChk:false}));
   let bestBaseFinal=-1e9;
-  for(let d=1;d<=cfg.maxD;d++){
+  for(let d=1;d<=tp.maxD;d++){
     try{
+      // Efficient search prioritization for Hard / Very Hard / Expert under time pressure:
+      // evaluate top critical moves plus any checks, high-value captures, or promotions on deeper iterations
+      let iterPool=scored;
+      if(tp.topFocus>0&&d>=2&&scored.length>tp.topFocus){
+        const chosenSet=new Set();
+        iterPool=[];
+        for(let i=0;i<scored.length;i++){
+          const item=scored[i];
+          const isTop=i<tp.topFocus;
+          const isCritical=(item.isChk||item.m.cap>=300||item.m.pr>0);
+          if(isTop||isCritical){
+            if(!chosenSet.has(item)){chosenSet.add(item);iterPool.push(item)}
+          }
+        }
+      }
       const next=[];
       let bestBase=-1e9;
-      for(let i=0;i<scored.length;i++){
-        const m=scored[i].m,u=makeMove(st,m);
-        const baseSc=-search(st,d-1,-1e9,1e9,ctx);
+      const oppKRoot=side===1?st.bk:st.wk;
+      for(let i=0;i<iterPool.length;i++){
+        const m=iterPool[i].m,u=makeMove(st,m);
+        const isChk=attacked(st.b,oppKRoot,side);
+        let baseSc;
+        if(d===1&&isChk&&!legalMoves(st).length){
+          baseSc=100001; // Instant root mate-in-1 detection even at depth 1!
+        }else{
+          baseSc=-search(st,d-1,-1e9,1e9,ctx);
+        }
         if(baseSc>bestBase)bestBase=baseSc;
         unmake(st,u);
-        next.push({m,baseSc,sc:baseSc,trapTag:"",awTag:""});
+        next.push({m,baseSc,sc:baseSc,trapTag:"",awTag:"",isChk});
       }
       // Compute best non-repeating alternative eval for accurate forced-draw detection
       let bestNonRep=-1e9;
@@ -8954,7 +9065,7 @@ function pickMove(fen,diff,awareness){
 
   /* Dedicated Alien Trickster Response-Aware Trap-Search Layer on top candidates */
   if(persona==="alien_trickster"&&scored.length>1&&scored[0].baseSc<85000&&scored[0].baseSc>-85000){
-    const scanN=Math.min(10,scored.length);
+    const scanN=Math.min(tp.trapScanCap,scored.length);
     for(let i=0;i<scanN;i++){
       if(performance.now()>ctx.deadline-10)break;
       const item=scored[i],u=makeMove(st,item.m);
@@ -8967,11 +9078,11 @@ function pickMove(fen,diff,awareness){
   }
 
   let chosen=scored[0].m;
-  const effNoise=(st.fm<=8&&scored[0].sc<9000)?Math.max(cfg.noise,persona==="classical_virtuoso"?4:10):cfg.noise;
+  const effNoise=(st.fm<=8&&scored[0].sc<9000)?Math.max(tp.noise,persona==="classical_virtuoso"?4:10):tp.noise;
   if(effNoise>0&&scored.length>1&&scored[0].baseSc<85000&&!(aw&&aw.hasCycle)){
     const top=scored[0].sc;
     const alienSafety=(alienPhase&&alienPhase.myMatBal<=-180)?55:88;
-    const baseSafety=persona==="classical_virtuoso"?28:(persona==="endgame_titan"?42:(persona==="tactical_phantom"?58:(persona==="gotham_tactician"?72:(persona==="alien_trickster"?alienSafety:9999))));
+    const baseSafety=persona==="classical_virtuoso"?28:(persona==="endgame_titan"?42:(persona==="tactical_phantom"?58:(persona==="gotham_tactician"?72:(persona==="alien_trickster"?alienSafety:(tp.tier==="medium"&&(tp.state==="panic"||tp.state==="high_panic"||tp.state==="critical")?180:9999)))));
     const pool=scored.filter((x,idx)=>idx<4&&(top-x.sc)<=effNoise&&(bestBaseFinal-x.baseSc)<=baseSafety&&x.trapTag!=="sac_unsound");
     if(pool.length)chosen=pool[(Math.random()*pool.length)|0].m;
   }
@@ -9037,7 +9148,7 @@ function coachEval(fenBefore,fenAfter){
 self.onmessage=e=>{
   const d=e.data;
   if(d.op==="coachEval"){self.postMessage({id:d.id,res:coachEval(d.fenBefore,d.fenAfter)});return}
-  self.postMessage({id:d.id,uci:pickMove(d.fen,d.diff,d.awareness||null)});
+  self.postMessage({id:d.id,uci:pickMove(d.fen,d.diff,d.awareness||null,d.timeInfo||null)});
 };
 `;
 
@@ -9066,11 +9177,13 @@ function evalShallow(g){
   }
   return g.turn()==="w"?s:-s;
 }
-function runFallbackAsync(fen,diff,cb,awareness){
+function runFallbackAsync(fen,diff,cb,awareness,timeInfo){
   const g=new Chess(fen);
   const ms=g.moves({verbose:true});
   if(!ms.length)return cb(null);
-  if(diff==="easy"&&Math.random()<0.42){
+  const tpState=classifyTimePressureState(timeInfo&&timeInfo.enabled?timeInfo.remMs:Infinity,!!(timeInfo&&timeInfo.enabled));
+  const tpActive=tpState!=="normal";
+  if(diff==="easy"&&!tpActive&&Math.random()<0.42){
     const rm=ms[(Math.random()*ms.length)|0];
     return setTimeout(()=>cb(rm.from+rm.to+(rm.promotion||"")),0);
   }
@@ -9116,7 +9229,10 @@ function runFallbackAsync(fen,diff,cb,awareness){
   }
   let i=0,best=ms[0],bestSc=-1e9;
   const agg=(diff==="mittens"?42:diff==="nightmare"?24:diff==="alien_trickster"?24:diff==="gotham_tactician"?18:diff==="tactical_phantom"?14:diff==="hard"?11:diff==="classical_virtuoso"?7:0);
-  const endDeadline=performance.now()+260;
+  const baseFbBudget=tpState==="critical"?35:(tpState==="high_panic"?80:(tpState==="panic"?140:(tpState==="mild"?200:260)));
+  const fbReserve=timeInfo&&timeInfo.enabled?Math.min(200,Math.max(0,timeInfo.remMs)*0.25):0;
+  const cappedFbBudget=timeInfo&&timeInfo.enabled?Math.max(15,Math.min(baseFbBudget,Math.floor(timeInfo.remMs-fbReserve))):baseFbBudget;
+  const endDeadline=performance.now()+cappedFbBudget;
   const prevBot=aw&&Array.isArray(aw.botRecentMoves)&&aw.botRecentMoves.length?aw.botRecentMoves[aw.botRecentMoves.length-1]:null;
   function step(){
     const t0=performance.now();
@@ -9137,11 +9253,11 @@ function runFallbackAsync(fen,diff,cb,awareness){
         else if(seen===1&&baseE>-90)sc-=70;
         if(prevBot&&!m.captured&&prevBot.from===m.to&&prevBot.to===m.from&&baseE>-90)sc-=45;
       }
-      if(diff==="easy")sc+=(Math.random()*340-170);
-      else if(diff==="medium")sc+=Math.random()*55;
-      else if(diff==="alien_trickster")sc+=Math.random()*14;
-      else if(diff==="gotham_tactician")sc+=Math.random()*10;
-      else if(g.history().length<=8)sc+=Math.random()*6;
+      if(diff==="easy")sc+=(Math.random()*(tpActive?280:340)-(tpActive?140:170));
+      else if(diff==="medium")sc+=Math.random()*(tpState==="critical"?115:(tpState==="high_panic"?95:(tpState==="panic"?78:55)));
+      else if(diff==="alien_trickster")sc+=Math.random()*(tpActive?10:14);
+      else if(diff==="gotham_tactician")sc+=Math.random()*(tpActive?7:10);
+      else if(g.history().length<=8)sc+=Math.random()*(tpActive?4:6);
       g.undo();
       if(sc>bestSc){bestSc=sc;best=m}
       if(performance.now()>=endDeadline)break;
@@ -10535,6 +10651,7 @@ function cancelAI(){
   S.coachTok++;
   S.busy=false;
   S.pzBusy=false;
+  S.activeBotTurn=null;
   if(S.aiTimer){clearTimeout(S.aiTimer);S.aiTimer=0}
   if(S.coachHintTimer){clearTimeout(S.coachHintTimer);S.coachHintTimer=0}
   cancelFlipTimer();
@@ -10720,19 +10837,94 @@ function handleClockTimeout(loserSide){
   updateClockDOM();
   renderUIOnly();
 }
+/* ---------- Time Pressure Psychology Helpers (30s Panic Threshold) ---------- */
+function classifyTimePressureState(remMs,enabled){
+  if(!enabled||typeof remMs!=="number"||!isFinite(remMs))return "normal";
+  if(remMs>60000)return "normal";
+  if(remMs>30000)return "mild";
+  if(remMs>15000)return "panic";
+  if(remMs>5000)return "high_panic";
+  return "critical";
+}
+function getBotTimeInfo(side){
+  const c=S.clk;
+  if(!c||!c.enabled||c.timedOut||!side)return{enabled:false,remMs:Infinity,side:side||"",state:"normal"};
+  const remMs=Math.max(0,side==="w"?c.wMs:c.bMs);
+  return{enabled:true,remMs,side,state:classifyTimePressureState(remMs,true)};
+}
+function getEffectiveBotWaitMs(baseDelay,timeInfo){
+  if(!timeInfo||!timeInfo.enabled||timeInfo.state==="normal")return Math.max(0,Math.round(baseDelay));
+  // Mild pressure (60-31s): slightly brisker cadence without starving calculation
+  if(timeInfo.state==="mild"){
+    return Math.max(0,Math.min(Math.round(baseDelay*0.72),Math.floor(timeInfo.remMs*0.25)));
+  }
+  // Panic (30-16s), High Panic (15-6s), and Critical (5-1s): ZERO artificial delays!
+  return 0;
+}
+function onBotClockThresholdTick(activeSide,remMs){
+  const abt=S.activeBotTurn;
+  if(!abt||abt.side!==activeSide||abt.tok!==S.tok||S.over||S.replay)return;
+  if(!S.clk||!S.clk.enabled||S.clk.paused||S.clk.timedOut)return;
+  const newState=classifyTimePressureState(remMs,true);
+  const prevState=abt.state;
+  const stateChanged=newState!==prevState;
+  abt.state=newState;
+  abt.lastRemMs=remMs;
+
+  // Dynamic transition when crossing 60s / 30s / 15s / 5s mid-think (do NOT wait for next move!)
+  if(stateChanged){
+    // 1) If move is already computed and waiting on S.aiTimer, immediately cut/remove artificial delay!
+    if(abt.readyUci!==null&&typeof abt.commitFn==="function"){
+      const ti={enabled:true,remMs,side:activeSide,state:newState};
+      const allowedTotal=getEffectiveBotWaitMs(abt.baseDelay,ti);
+      const elapsed=performance.now()-abt.startedAt;
+      const newWait=Math.max(0,allowedTotal-elapsed);
+      if(S.aiTimer){clearTimeout(S.aiTimer);S.aiTimer=0}
+      if(newWait<=0){
+        abt.commitFn();
+        return;
+      }
+      S.aiTimer=setTimeout(()=>{S.aiTimer=0;if(typeof abt.commitFn==="function")abt.commitFn();},newWait);
+    }
+    // 2) If still searching when crossing into panic/high_panic/critical, notify worker context & monitor deadline
+    if(newState==="panic"||newState==="high_panic"||newState==="critical"){
+      abt.enteredUrgentAt=abt.enteredUrgentAt||performance.now();
+    }
+  }
+  // 3) Safety net: if the bot's worker still hasn't replied during panic/high_panic/critical and clock is running low,
+  // run fast time-bounded fallback so the bot delivers a sensible legal move instead of flagging blindly.
+  if(abt.readyUci===null&&!abt.fallbackFired&&(newState==="panic"||newState==="high_panic"||newState==="critical")){
+    const elapsed=performance.now()-abt.startedAt;
+    const hardCap=newState==="critical"?Math.min(180,remMs*0.35):(newState==="high_panic"?Math.min(480,remMs*0.25):Math.min(850,remMs*0.20));
+    if(elapsed>=hardCap||remMs<=1600){
+      abt.fallbackFired=true;
+      const tk=abt.tok,fen=abt.fen,diff=abt.diff,aw=S.botAwareness;
+      const urgTime={enabled:true,remMs,side:activeSide,state:newState};
+      runFallbackAsync(fen,diff,uci=>{
+        if(S.activeBotTurn&&S.activeBotTurn.tok===tk&&S.activeBotTurn.readyUci===null&&typeof abt.onMoveReady==="function"){
+          abt.onMoveReady(uci);
+        }
+      },aw,urgTime);
+    }
+  }
+}
 function tickGameClock(){
   const c=S.clk;
   if(!c||!c.enabled||!c.running||c.paused||c.timedOut||S.over||S.replay)return;
   const now=performance.now();
   const elapsed=Math.max(0,now-c.lastTick);
   c.lastTick=now;
+  let activeRem=0;
   if(c.active==="w"){
     c.wMs=Math.max(0,c.wMs-elapsed);
+    activeRem=c.wMs;
     if(c.wMs<=0){handleClockTimeout("w");return}
   }else if(c.active==="b"){
     c.bMs=Math.max(0,c.bMs-elapsed);
+    activeRem=c.bMs;
     if(c.bMs<=0){handleClockTimeout("b");return}
   }
+  onBotClockThresholdTick(c.active,activeRem);
   updateClockDOM();
 }
 function recordMoveTimingAndSwitchClock(mv){
@@ -10862,6 +11054,8 @@ function updateClockDOM(){
     const isCrit=!isExp&&ms<=10000&&ms>0;
     const clkBot=getBotMetaById(getClockBotId(side));
     const lpAc=(clkBot&&clkBot.legendary)?clkBot.accent:"";
+    const tpState=clkBot?classifyTimePressureState(ms,!S.replay&&!!(S.clk&&S.clk.enabled)):"normal";
+    el.dataset.tpState=tpState;
     el.className="rc-clock-row"+(isAct?" active":"")+(isPaused?" paused":"")+(isLow?" low":"")+(isCrit?" crit":"")+(isExp?" expired":"");
     el.style.boxShadow=lpAc?`inset 3px 0 0 ${lpAc}`:"";
     const lpDotHtml=lpAc?`<span class="lp-dot" style="background:${lpAc}" aria-hidden="true"></span>`:"";
@@ -13142,59 +13336,100 @@ function triggerBotMove(){
   if(S.busy||(!isBvb&&S.mode!=="bot"&&!isCoach)||S.over||(S.clk&&S.clk.paused)||(S.clk&&S.clk.timedOut))return;
   if(!isBvb&&S.g.turn()===S.col)return;
   const tk=++S.tok,fen=S.g.fen();
-  const diff=isCoach?"medium":(isBvb?(S.g.turn()==="w"?S.bvbW:S.bvbB):P.diff);
+  const botSide=S.g.turn();
+  const diff=isCoach?"medium":(isBvb?(botSide==="w"?S.bvbW:S.bvbB):P.diff);
   const awareness=buildBotAwarenessContext(S.g);
+  const timeInfo=getBotTimeInfo(botSide);
   S.botAwareness=awareness;
   const startedAt=performance.now();
   const targetDelay=getBotDelayMs(diff,isCoach);
   S.busy=true;
-  renderUIOnly();
+
+  const commitMove=uci=>{
+    if(tk!==S.tok||S.g.fen()!==fen||(S.mode!=="bot"&&S.mode!=="coach"&&S.mode!=="bvb")||(S.clk&&(S.clk.paused||S.clk.timedOut))||S.over){
+      if(S.activeBotTurn&&S.activeBotTurn.tok===tk)S.activeBotTurn=null;
+      S.busy=false;
+      return;
+    }
+    if(S.aiTimer){clearTimeout(S.aiTimer);S.aiTimer=0}
+    if(S.activeBotTurn&&S.activeBotTurn.tok===tk)S.activeBotTurn=null;
+    const ms=S.g.moves({verbose:true});
+    const mv=(uci&&ms.find(m=>(m.from+m.to+(m.promotion||""))===uci))||ms[0];
+    S.busy=false;
+    if(!mv){render();return}
+    const m=S.g.move({from:mv.from,to:mv.to,promotion:mv.promotion});
+    if(!m){render();return}
+    S.last=[m.from,m.to];
+    S.bad=false;
+    S.botAwareness=buildBotAwarenessContext(S.g);
+    setMsg("");
+    setExplain(m,S.g,isCoach?"Coach: ":(isBvb?(m.color==="w"?"Bot W: ":"Bot B: "):"Bot: "));
+    if(isCoach){
+      const tp=S.coachTrapPending;
+      if(tp&&m.to===tp.toSq&&m.captured===tp.piece&&S.g.history().length===tp.ply+1){
+        S.coachTrapArmed={piece:tp.piece,toSq:tp.toSq,ply:S.g.history().length};
+      }else{
+        S.coachTrapArmed=null;
+      }
+      S.coachTrapPending=null;
+      S.coachArrows=[];
+      S.coachPending=null;
+      if(!S.coachCat||S.coachCat==="neutral"){
+        S.coachTone="";
+        setCoachCategory("neutral",{pieceType:m.piece,to:m.to});
+      }
+    }
+    clrDraw();
+    recordMoveTimingAndSwitchClock(m);
+    endCheck();
+    saveMatchState();
+    render({m});
+    if(isBvb&&!S.over&&!(S.clk&&(S.clk.paused||S.clk.timedOut))){
+      triggerBotMove();
+    }
+  };
 
   const finishWithMove=uci=>{
     if(tk!==S.tok||S.g.fen()!==fen||(S.mode!=="bot"&&S.mode!=="coach"&&S.mode!=="bvb")||(S.clk&&(S.clk.paused||S.clk.timedOut))||S.over)return;
+    // Ignore duplicate callback if emergency fallback already committed or staged a move
+    if(S.activeBotTurn&&S.activeBotTurn.tok===tk&&S.activeBotTurn.readyUci!==null)return;
+    const liveTime=getBotTimeInfo(botSide);
     const elapsed=performance.now()-startedAt;
-    const wait=Math.max(0,targetDelay-elapsed);
+    const allowedTotal=getEffectiveBotWaitMs(targetDelay,liveTime);
+    const wait=Math.max(0,allowedTotal-elapsed);
+    const doCommit=()=>commitMove(uci);
+    if(S.activeBotTurn&&S.activeBotTurn.tok===tk){
+      S.activeBotTurn.readyUci=uci;
+      S.activeBotTurn.state=liveTime.state;
+      S.activeBotTurn.commitFn=doCommit;
+    }
+    if(wait<=0){
+      doCommit();
+      return;
+    }
     S.aiTimer=setTimeout(()=>{
       S.aiTimer=0;
-      if(tk!==S.tok||S.g.fen()!==fen||(S.mode!=="bot"&&S.mode!=="coach"&&S.mode!=="bvb")||(S.clk&&(S.clk.paused||S.clk.timedOut))||S.over){S.busy=false;return;}
-      const ms=S.g.moves({verbose:true});
-      const mv=(uci&&ms.find(m=>(m.from+m.to+(m.promotion||""))===uci))||ms[0];
-      S.busy=false;
-      if(!mv){render();return}
-      const m=S.g.move({from:mv.from,to:mv.to,promotion:mv.promotion});
-      if(!m){render();return}
-      S.last=[m.from,m.to];
-      S.bad=false;
-      S.botAwareness=buildBotAwarenessContext(S.g);
-      setMsg("");
-      setExplain(m,S.g,isCoach?"Coach: ":(isBvb?(m.color==="w"?"Bot W: ":"Bot B: "):"Bot: "));
-      if(isCoach){
-        const tp=S.coachTrapPending;
-        if(tp&&m.to===tp.toSq&&m.captured===tp.piece&&S.g.history().length===tp.ply+1){
-          S.coachTrapArmed={piece:tp.piece,toSq:tp.toSq,ply:S.g.history().length};
-        }else{
-          S.coachTrapArmed=null;
-        }
-        S.coachTrapPending=null;
-        S.coachArrows=[];
-        S.coachPending=null;
-        if(!S.coachCat||S.coachCat==="neutral"){
-          S.coachTone="";
-          setCoachCategory("neutral",{pieceType:m.piece,to:m.to});
-        }
-      }
-      clrDraw();
-      recordMoveTimingAndSwitchClock(m);
-      endCheck();
-      saveMatchState();
-      render({m});
-      if(isBvb&&!S.over&&!(S.clk&&(S.clk.paused||S.clk.timedOut))){
-        triggerBotMove();
-      }
+      doCommit();
     },wait);
   };
 
-  runWorkerOp({id:tk,fen,diff,awareness},()=>runFallbackAsync(fen,diff,uci=>finishWithMove(uci),awareness),d=>finishWithMove(d.uci));
+  S.activeBotTurn={
+    tok:tk,
+    side:botSide,
+    diff,
+    fen,
+    startedAt,
+    baseDelay:targetDelay,
+    state:timeInfo.state,
+    lastRemMs:timeInfo.remMs,
+    readyUci:null,
+    commitFn:null,
+    onMoveReady:finishWithMove,
+    fallbackFired:false
+  };
+  renderUIOnly();
+
+  runWorkerOp({id:tk,fen,diff,awareness,timeInfo},()=>runFallbackAsync(fen,diff,uci=>finishWithMove(uci),awareness,timeInfo),d=>finishWithMove(d.uci));
 }
 
 function evaluateCoachMove(fenBefore,m){
