@@ -1280,6 +1280,9 @@ body.rm .f2f-turn-side .turn-dot{
   border-color:#22c55e;
 }
 .turn-dot.thinking{animation:thinkPulse 1s ease-in-out infinite}
+.turn-dot.thinking.think-quick{animation-duration:.65s}
+.turn-dot.thinking.think-deep{animation-duration:1.55s;box-shadow:0 0 0 2px rgba(251,191,36,.32),0 0 8px rgba(251,191,36,.52)}
+.turn-dot.thinking.think-urgent{animation-duration:.45s;box-shadow:0 0 0 2px rgba(248,113,113,.38),0 0 8px rgba(248,113,113,.65)}
 @keyframes thinkPulse{
   0%,100%{transform:scale(.9);opacity:.6}
   50%{transform:scale(1.15);opacity:1}
@@ -8845,11 +8848,13 @@ function getTimePressureProfile(diff,timeInfo){
   const cfg=DIFF_CFG[diff]||DIFF_CFG.hard;
   const enabled=!!(timeInfo&&timeInfo.enabled&&typeof timeInfo.remMs==="number"&&isFinite(timeInfo.remMs));
   const remMs=enabled?Math.max(0,timeInfo.remMs):Infinity;
+  const baseMs=(enabled&&typeof timeInfo.baseMs==="number"&&timeInfo.baseMs>0)?timeInfo.baseMs:0;
+  const ratio=(enabled&&baseMs>0)?Math.max(0,Math.min(1,remMs/baseMs)):1;
   const state=classifyTimePressure(remMs,enabled);
   const tier=getBotPressureTier(diff);
   if(!enabled||state==="normal"){
     return{
-      enabled:false,state:"normal",tier,remMs,
+      enabled:false,state:"normal",tier,remMs,baseMs,ratio,
       maxD:cfg.maxD,qd:cfg.qd,budget:cfg.budget,noise:cfg.noise,
       topFocus:0,scanFrac:1,trapScanCap:10,suppressEasyRandom:false,active:false
     };
@@ -8884,6 +8889,10 @@ function getTimePressureProfile(diff,timeInfo){
     else if(state==="high_panic"){budgetMul=0.48;qd=Math.min(qd,4);noiseMul=0.55;topFocus=9;trapScanCap=6}
     else if(state==="critical"){maxD=Math.min(maxD,3);qd=3;budgetMul=0.26;noiseMul=0.40;topFocus=7;trapScanCap=4}
   }
+  // Proportional adaptation: long classical games with tiny fraction left tighten slightly more on low-value branches
+  if(baseMs>=600000&&ratio<0.06&&state!=="mild"){
+    budgetMul*=0.88;
+  }
 
   let budget=Math.max(12,Math.round(cfg.budget*budgetMul));
   // Never spend more than remaining time minus safety reserve
@@ -8891,11 +8900,11 @@ function getTimePressureProfile(diff,timeInfo){
   budget=Math.max(12,Math.min(budget,Math.floor(remMs-reserve)));
   const noise=Math.max(0,Math.round(cfg.noise*noiseMul+noiseAdd));
   return{
-    enabled:true,state,tier,remMs,
+    enabled:true,state,tier,remMs,baseMs,ratio,
     maxD,qd,budget,noise,topFocus,scanFrac,trapScanCap,suppressEasyRandom,active:true
   };
 }
-function pickMove(fen,diff,awareness,timeInfo){
+function pickMoveWithMeta(fen,diff,awareness,timeInfo){
   const cfg=DIFF_CFG[diff]||DIFF_CFG.hard;
   const tp=getTimePressureProfile(diff,timeInfo);
   const st=parseFen(fen),side=st.turn;
@@ -8921,7 +8930,17 @@ function pickMove(fen,diff,awareness,timeInfo){
     if(!attacked(st.b,ksq,-side))legal.push(m);
     unmake(st,u);
   }
-  if(!legal.length)return null;
+  if(!legal.length)return{uci:null,meta:null};
+
+  const preInChk=attacked(st.b,side===1?st.wk:st.bk,-side);
+  const prePh=boardPhase(st.b);
+  const phLabel=prePh<=0.25?"endgame":(st.fm<=10&&prePh>=0.7?"opening":"middlegame");
+  const mkMeta=(overrides)=>Object.assign({
+    fromBook:false,depth:0,candCount:legal.length,reasonableCount:1,
+    topGapCp:999,bestBase:0,bestSac:false,failedTrap:false,
+    isForced:legal.length<=1,inCheck:preInChk,phase:phLabel,
+    tpState:tp.state,timeRatio:tp.ratio
+  },overrides||{});
 
   /* Beginner Easy Bot: plays eccentric openings, misses captures, and blunders naturally.
      Under time pressure (<=30s), suppress pure-random move picking (never intentional random blunders),
@@ -8929,11 +8948,13 @@ function pickMove(fen,diff,awareness,timeInfo){
   if(diff==="easy"){
     if(st.fm===1&&!tp.suppressEasyRandom){
       const pool=(side===1?EASY_OPEN_W:EASY_OPEN_B).filter(u=>legal.some(m=>(sqToStr(m.f)+sqToStr(m.t))===u));
-      if(pool.length&&Math.random()<0.85)return pool[(Math.random()*pool.length)|0];
+      if(pool.length&&Math.random()<0.85){
+        return{uci:pool[(Math.random()*pool.length)|0],meta:mkMeta({fromBook:true,depth:0,topGapCp:40,reasonableCount:pool.length})};
+      }
     }
     if(!tp.suppressEasyRandom&&Math.random()<0.38){
       const rm=legal[(Math.random()*legal.length)|0];
-      return sqToStr(rm.f)+sqToStr(rm.t)+PCHAR[rm.pr];
+      return{uci:sqToStr(rm.f)+sqToStr(rm.t)+PCHAR[rm.pr],meta:mkMeta({depth:0,topGapCp:15,reasonableCount:Math.min(5,legal.length)})};
     }
     const candList=(tp.scanFrac<1&&legal.length>=20)?legal.slice(0,Math.max(8,Math.ceil(legal.length*tp.scanFrac))):legal;
     const shallow=candList.map(m=>{
@@ -8946,7 +8967,12 @@ function pickMove(fen,diff,awareness,timeInfo){
     }).sort((a,b)=>b.sc-a.sc);
     const span=Math.max(1,Math.ceil(shallow.length*(tp.suppressEasyRandom?0.55:0.65)));
     const chosen=(!tp.suppressEasyRandom&&Math.random()<0.72)?shallow[(Math.random()*span)|0].m:(tp.suppressEasyRandom&&shallow[0].sc<90000&&Math.random()<0.48?shallow[(Math.random()*span)|0].m:shallow[0].m);
-    return sqToStr(chosen.f)+sqToStr(chosen.t)+PCHAR[chosen.pr];
+    const gap=shallow.length>1?Math.max(0,Math.round(shallow[0].sc-shallow[1].sc)):999;
+    const reas=shallow.filter(x=>(shallow[0].sc-x.sc)<=90).length;
+    return{
+      uci:sqToStr(chosen.f)+sqToStr(chosen.t)+PCHAR[chosen.pr],
+      meta:mkMeta({depth:1,topGapCp:gap,reasonableCount:reas,bestBase:Math.round(shallow[0].sc)})
+    };
   }
 
   /* Persona Signature Opening Repertoire (skip if position already repeated or cycling!) */
@@ -8957,8 +8983,7 @@ function pickMove(fen,diff,awareness,timeInfo){
       const pCand=pBook.filter(u=>legal.some(m=>(sqToStr(m.f)+sqToStr(m.t)+PCHAR[m.pr])===u));
       if(pCand.length){
         const pickUci=pCand[(Math.random()*pCand.length)|0];
-        if(persona==="alien_trickster"&&pickUci==="g5f7")return pickUci;
-        return pickUci;
+        return{uci:pickUci,meta:mkMeta({fromBook:true,depth:0,topGapCp:60,reasonableCount:pCand.length})};
       }
     }
   }else if(!persona&&curSeen<2){
@@ -8966,14 +8991,14 @@ function pickMove(fen,diff,awareness,timeInfo){
     const book=OPEN_BOOK[st.bookKey];
     if(book&&book.length&&Math.random()<0.88){
       const cand=book.filter(u=>legal.some(m=>(sqToStr(m.f)+sqToStr(m.t)+PCHAR[m.pr])===u));
-      if(cand.length)return cand[(Math.random()*cand.length)|0];
+      if(cand.length){
+        return{uci:cand[(Math.random()*cand.length)|0],meta:mkMeta({fromBook:true,depth:0,topGapCp:60,reasonableCount:cand.length})};
+      }
     }
   }
 
-  const prePh=boardPhase(st.b);
   const preKz=countKingZonePressure(st.b,side===1?st.bk:st.wk,side);
   const preOwnKz=countKingZonePressure(st.b,side===1?st.wk:st.bk,-side);
-  const preInChk=attacked(st.b,side===1?st.wk:st.bk,-side);
   const preTargets=countAttackedValuableTargets(st.b,side);
   const alienPhase=(persona==="alien_trickster")?computeAlienPhase(st,side):null;
 
@@ -8992,6 +9017,7 @@ function pickMove(fen,diff,awareness,timeInfo){
 
   let scored=rootMoves.map(m=>({m,sc:0,baseSc:0,trapTag:"",awTag:"",isChk:false}));
   let bestBaseFinal=-1e9;
+  let reachedDepth=0;
   for(let d=1;d<=tp.maxD;d++){
     try{
       // Efficient search prioritization for Hard / Very Hard / Expert under time pressure:
@@ -9060,10 +9086,12 @@ function pickMove(fen,diff,awareness,timeInfo){
       next.sort((a,b)=>b.sc-a.sc);
       scored=next;
       bestBaseFinal=bestBase;
+      reachedDepth=d;
     }catch(e){break}
   }
 
   /* Dedicated Alien Trickster Response-Aware Trap-Search Layer on top candidates */
+  let alienSawUnsoundSac=false;
   if(persona==="alien_trickster"&&scored.length>1&&scored[0].baseSc<85000&&scored[0].baseSc>-85000){
     const scanN=Math.min(tp.trapScanCap,scored.length);
     for(let i=0;i<scanN;i++){
@@ -9072,21 +9100,45 @@ function pickMove(fen,diff,awareness,timeInfo){
       const tRes=analyzeAlienTrapPotential(st,item.m,side,item.baseSc,bestBaseFinal,ctx,preTargets,preKz,preOwnKz,aw,alienPhase);
       item.sc+=tRes.bonus;
       item.trapTag=tRes.kind;
+      if(tRes.kind==="sac_unsound")alienSawUnsoundSac=true;
       unmake(st,u);
     }
     scored.sort((a,b)=>b.sc-a.sc);
   }
 
-  let chosen=scored[0].m;
+  let chosenItem=scored[0];
+  let chosen=chosenItem.m;
   const effNoise=(st.fm<=8&&scored[0].sc<9000)?Math.max(tp.noise,persona==="classical_virtuoso"?4:10):tp.noise;
   if(effNoise>0&&scored.length>1&&scored[0].baseSc<85000&&!(aw&&aw.hasCycle)){
     const top=scored[0].sc;
     const alienSafety=(alienPhase&&alienPhase.myMatBal<=-180)?55:88;
     const baseSafety=persona==="classical_virtuoso"?28:(persona==="endgame_titan"?42:(persona==="tactical_phantom"?58:(persona==="gotham_tactician"?72:(persona==="alien_trickster"?alienSafety:(tp.tier==="medium"&&(tp.state==="panic"||tp.state==="high_panic"||tp.state==="critical")?180:9999)))));
     const pool=scored.filter((x,idx)=>idx<4&&(top-x.sc)<=effNoise&&(bestBaseFinal-x.baseSc)<=baseSafety&&x.trapTag!=="sac_unsound");
-    if(pool.length)chosen=pool[(Math.random()*pool.length)|0].m;
+    if(pool.length){
+      chosenItem=pool[(Math.random()*pool.length)|0];
+      chosen=chosenItem.m;
+    }
   }
-  return sqToStr(chosen.f)+sqToStr(chosen.t)+PCHAR[chosen.pr];
+  const topGapCp=scored.length>1?Math.max(0,Math.round(scored[0].sc-scored[1].sc)):999;
+  const reasonableCount=scored.filter(x=>(scored[0].sc-x.sc)<=90).length;
+  const failedTrap=!!(alienSawUnsoundSac||(aw&&Array.isArray(aw.failedTrapSquares)&&aw.failedTrapSquares.length>0));
+  const bestSac=!!(chosenItem.trapTag&&(chosenItem.trapTag.indexOf("sac")>=0||chosenItem.trapTag.indexOf("bait")>=0));
+  return{
+    uci:sqToStr(chosen.f)+sqToStr(chosen.t)+PCHAR[chosen.pr],
+    meta:mkMeta({
+      fromBook:false,
+      depth:reachedDepth,
+      reasonableCount,
+      topGapCp,
+      bestBase:Math.round(chosenItem.baseSc),
+      bestSac,
+      failedTrap
+    })
+  };
+}
+function pickMove(fen,diff,awareness,timeInfo){
+  const res=pickMoveWithMeta(fen,diff,awareness,timeInfo);
+  return res?res.uci:null;
 }
 
 function strToSq(s){return ((8-+s[1])<<3)|(s.charCodeAt(0)-97)}
@@ -9148,7 +9200,8 @@ function coachEval(fenBefore,fenAfter){
 self.onmessage=e=>{
   const d=e.data;
   if(d.op==="coachEval"){self.postMessage({id:d.id,res:coachEval(d.fenBefore,d.fenAfter)});return}
-  self.postMessage({id:d.id,uci:pickMove(d.fen,d.diff,d.awareness||null,d.timeInfo||null)});
+  const r=pickMoveWithMeta(d.fen,d.diff,d.awareness||null,d.timeInfo||null);
+  self.postMessage({id:d.id,uci:r?r.uci:null,meta:r?r.meta:null});
 };
 `;
 
@@ -9225,9 +9278,11 @@ function runFallbackAsync(fen,diff,cb,awareness,timeInfo){
   const curSeen=(aw&&aw.posCounts&&aw.posCounts[fen.split(" ").slice(0,4).join(" ")])||0;
   if(curSeen<2&&fbOpen[diff]&&fbOpen[diff][bkKey]){
     const cand=fbOpen[diff][bkKey].filter(u=>ms.some(m=>(m.from+m.to+(m.promotion||""))===u));
-    if(cand.length)return setTimeout(()=>cb(cand[(Math.random()*cand.length)|0]),0);
+    if(cand.length){
+      return setTimeout(()=>cb(cand[(Math.random()*cand.length)|0],{fromBook:true,depth:0,candCount:ms.length,reasonableCount:cand.length,topGapCp:60,bestBase:0,bestSac:false,failedTrap:false,isForced:ms.length<=1,inCheck:g.in_check(),tpState}),0);
+    }
   }
-  let i=0,best=ms[0],bestSc=-1e9;
+  let i=0,best=ms[0],bestSc=-1e9,secondSc=-1e9;
   const agg=(diff==="mittens"?42:diff==="nightmare"?24:diff==="alien_trickster"?24:diff==="gotham_tactician"?18:diff==="tactical_phantom"?14:diff==="hard"?11:diff==="classical_virtuoso"?7:0);
   const baseFbBudget=tpState==="critical"?35:(tpState==="high_panic"?80:(tpState==="panic"?140:(tpState==="mild"?200:260)));
   const fbReserve=timeInfo&&timeInfo.enabled?Math.min(200,Math.max(0,timeInfo.remMs)*0.25):0;
@@ -9259,11 +9314,17 @@ function runFallbackAsync(fen,diff,cb,awareness,timeInfo){
       else if(diff==="gotham_tactician")sc+=Math.random()*(tpActive?7:10);
       else if(g.history().length<=8)sc+=Math.random()*(tpActive?4:6);
       g.undo();
-      if(sc>bestSc){bestSc=sc;best=m}
+      if(sc>bestSc){secondSc=bestSc;bestSc=sc;best=m}
+      else if(sc>secondSc){secondSc=sc}
       if(performance.now()>=endDeadline)break;
     }
     if(i<ms.length&&performance.now()<endDeadline)setTimeout(step,0);
-    else cb(best.from+best.to+(best.promotion||""));
+    else cb(best.from+best.to+(best.promotion||""),{
+      fromBook:false,depth:1,candCount:ms.length,reasonableCount:Math.max(1,ms.length>1&&(bestSc-secondSc)<=90?2:1),
+      topGapCp:ms.length>1?Math.max(0,Math.round(bestSc-secondSc)):999,
+      bestBase:Math.round(bestSc),bestSac:false,failedTrap:false,
+      isForced:ms.length<=1,inCheck:g.in_check(),tpState
+    });
   }
   setTimeout(step,0);
 }
@@ -10652,6 +10713,7 @@ function cancelAI(){
   S.busy=false;
   S.pzBusy=false;
   S.activeBotTurn=null;
+  S.botThinkMood="";
   if(S.aiTimer){clearTimeout(S.aiTimer);S.aiTimer=0}
   if(S.coachHintTimer){clearTimeout(S.coachHintTimer);S.coachHintTimer=0}
   cancelFlipTimer();
@@ -10681,6 +10743,8 @@ function resetBoardState(){
   S.clk={enabled:false,wMs:0,bMs:0,active:"",running:false,paused:false,lastTick:0,turnStartTs:0,timedOut:false,rafId:0,intId:0};
   S.moveTimings=[];
   S.lastBotThinkMs={w:0,b:0};
+  S.botThinkHist={w:null,b:null};
+  S.botThinkMood="";
 }
 
 /* ---------- Modern Chess Clock Engine (Monotonic MM:SS:MS) ---------- */
@@ -10849,42 +10913,49 @@ function classifyTimePressureState(remMs,enabled){
 }
 function getBotTimeInfo(side){
   const c=S.clk;
-  if(!c||!c.enabled||c.timedOut||!side)return{enabled:false,remMs:Infinity,side:side||"",state:"normal"};
+  if(!c||!c.enabled||c.timedOut||!side)return{enabled:false,remMs:Infinity,baseMs:0,ratio:1,side:side||"",state:"normal"};
   const remMs=Math.max(0,side==="w"?c.wMs:c.bMs);
-  return{enabled:true,remMs,side,state:classifyTimePressureState(remMs,true)};
+  const baseMs=(typeof S.tcMs==="number"&&S.tcMs>0)?S.tcMs:0;
+  const ratio=baseMs>0?Math.max(0,Math.min(1,remMs/baseMs)):1;
+  return{enabled:true,remMs,baseMs,ratio,side,state:classifyTimePressureState(remMs,true)};
 }
 function getEffectiveBotWaitMs(baseDelay,timeInfo){
   const base=Math.max(0,Math.round(baseDelay||0));
   if(!timeInfo||!timeInfo.enabled||timeInfo.state==="normal"){
-    // Normal (>60s) or Infinite: allow fast realistic reflexes for easy moves and full deep thinks for hard/sacrifice moves
-    if(!timeInfo||!timeInfo.enabled)return Math.max(450,base);
-    const maxNormal=Math.max(900,Math.floor(timeInfo.remMs*0.22));
-    return Math.max(450,Math.min(base,maxNormal));
+    // Normal (>60s) or Infinite: allow crisp fast reflexes for obvious/familiar moves and full deep thinks for critical/sacrifice moves
+    if(!timeInfo||!timeInfo.enabled)return Math.max(220,base);
+    const maxNormal=Math.max(850,Math.floor(timeInfo.remMs*0.20));
+    return Math.max(220,Math.min(base,maxNormal));
   }
   const rem=Math.max(0,timeInfo.remMs);
+  const baseMs=(typeof timeInfo.baseMs==="number"&&timeInfo.baseMs>0)?timeInfo.baseMs:0;
+  const ratio=baseMs>0?Math.max(0,Math.min(1,rem/baseMs)):1;
+  // Combine explicit 30s threshold with proportional clock urgency (30s in 1m/3m vs 30m/60m game)
+  const propFactor=baseMs>0?(ratio<0.04?0.72:(ratio<0.10?0.84:(ratio<0.20?0.93:1.0))):1.0;
+
   if(timeInfo.state==="mild"){
-    // Mild pressure (60-31s): snappy on obvious moves, composed on tough/sac moves, safely capped by clock
-    const scaled=Math.round(base*0.68);
-    const maxMild=Math.max(600,Math.floor(rem*0.16));
-    return Math.max(450,Math.min(Math.max(450,scaled),maxMild));
+    // Mild awareness (60-31s): avoid unnecessary deliberation, keep normal accuracy, never risk flagging
+    const scaled=Math.round(base*0.72*propFactor);
+    const maxMild=Math.max(500,Math.floor(rem*0.15));
+    return Math.max(260,Math.min(Math.max(260,scaled),maxMild));
   }
   if(timeInfo.state==="panic"){
-    // Panic (30-16s): strictly under 3 seconds with organic rapid blitz spread scaled to the clock cap (never flat-clamped)
-    const maxPanic=Math.min(2800,Math.floor(rem*0.12));
-    const cap=Math.max(450,maxPanic);
-    const scaled=Math.min(cap,Math.max(520,Math.round(base*0.26)));
-    const target=Math.round(scaled*(0.62+Math.random()*0.38));
-    return Math.max(450,Math.min(cap,target));
+    // Panic (30-16s): strictly under 3 seconds with organic blitz spread scaled to both remaining clock and time control ratio
+    const maxPanic=Math.min(2800,Math.floor(rem*0.12*propFactor));
+    const cap=Math.max(380,maxPanic);
+    const scaled=Math.min(cap,Math.max(420,Math.round(base*0.28*propFactor)));
+    const target=Math.round(scaled*(0.60+Math.random()*0.40));
+    return Math.max(380,Math.min(cap,target));
   }
   if(timeInfo.state==="high_panic"){
     // High panic (15-6s): fast organic scramble under ~1.5s scaled to the clock cap
-    const maxHigh=Math.min(1550,Math.floor(rem*0.13));
-    const cap=Math.max(220,maxHigh);
-    const scaled=Math.min(cap,Math.max(260,Math.round(base*0.15)));
-    const target=Math.round(scaled*(0.58+Math.random()*0.42));
-    return Math.max(220,Math.min(cap,target));
+    const maxHigh=Math.min(1520,Math.floor(rem*0.13*Math.max(0.75,propFactor)));
+    const cap=Math.max(210,maxHigh);
+    const scaled=Math.min(cap,Math.max(240,Math.round(base*0.16*propFactor)));
+    const target=Math.round(scaled*(0.56+Math.random()*0.44));
+    return Math.max(210,Math.min(cap,target));
   }
-  // Critical (5-1s): bullet survival reflexes with subtle organic spread; instant when <= 2.2s
+  // Critical (5-1s): bullet survival reflexes with organic spread; instant move when <= 2.2s
   if(rem<=2200)return 0;
   const maxCrit=Math.min(440,Math.floor(rem*0.11));
   const critTarget=Math.max(90,Math.round(maxCrit*(0.42+Math.random()*0.56)));
@@ -10934,9 +11005,9 @@ function onBotClockThresholdTick(activeSide,remMs){
       abt.fallbackFired=true;
       const tk=abt.tok,fen=abt.fen,diff=abt.diff,aw=S.botAwareness;
       const urgTime={enabled:true,remMs,side:activeSide,state:newState};
-      runFallbackAsync(fen,diff,uci=>{
+      runFallbackAsync(fen,diff,(uci,meta)=>{
         if(S.activeBotTurn&&S.activeBotTurn.tok===tk&&S.activeBotTurn.readyUci===null&&typeof abt.onMoveReady==="function"){
-          abt.onMoveReady(uci);
+          abt.onMoveReady(uci,meta);
         }
       },aw,urgTime);
     }
@@ -13456,119 +13527,277 @@ function inspectChosenMoveReadability(g,uci,cx,awareness){
   info.kind="normal";
   return info;
 }
-function computeRealisticBotThinkMs(diff,isCoach,g,awareness,timeInfo,prevThinkMs,uci){
+/* ---------- Centralized Human-Like Bot Thinking Simulation Config ---------- */
+const BOT_THINK_PROFILES={
+  // Base calibration (ms): Type A/B obvious/familiar, Type C normal, Type D complicated, Type E critical/sacrifice
+  easy:{
+    obvious:[500,1500],familiar:[550,1500],normal:[1500,3000],complicated:[3000,4500],critical:[3400,5000],
+    sacrifice:[3800,5800],endgameMult:0.95,tacticalPref:0.75,positionalPref:0.65,
+    uncertaintySens:0.35,timeSens:1.25,panicThresholdMs:30000,deviationMult:1.22,failedTrapMult:1.05,
+    consistency:0.32,deepTankProb:0.06,deepTank:[4800,7200],easyMistimeProb:0.18
+  },
+  medium:{
+    obvious:[400,1200],familiar:[450,1200],normal:[1500,3500],complicated:[3000,5200],critical:[3800,6000],
+    sacrifice:[4400,7400],endgameMult:1.02,tacticalPref:0.90,positionalPref:0.85,
+    uncertaintySens:0.55,timeSens:1.12,panicThresholdMs:30000,deviationMult:1.20,failedTrapMult:1.10,
+    consistency:0.48,deepTankProb:0.08,deepTank:[6000,9000],easyMistimeProb:0.07
+  },
+  hard:{
+    obvious:[300,1000],familiar:[350,1000],normal:[1500,4000],complicated:[4000,6800],critical:[5000,8000],
+    sacrifice:[5600,9800],endgameMult:1.06,tacticalPref:1.05,positionalPref:1.00,
+    uncertaintySens:0.72,timeSens:0.96,panicThresholdMs:30000,deviationMult:1.28,failedTrapMult:1.14,
+    consistency:0.62,deepTankProb:0.12,deepTank:[8200,12500],easyMistimeProb:0.0
+  },
+  nightmare:{
+    obvious:[300,900],familiar:[320,900],normal:[1500,4500],complicated:[4000,7800],critical:[5200,10000],
+    sacrifice:[6000,11400],endgameMult:1.08,tacticalPref:1.12,positionalPref:1.02,
+    uncertaintySens:0.78,timeSens:0.90,panicThresholdMs:30000,deviationMult:1.30,failedTrapMult:1.16,
+    consistency:0.68,deepTankProb:0.14,deepTank:[9800,14800],easyMistimeProb:0.0
+  },
+  mittens:{
+    // Deceptive predator: lightning-fast intuitive snaps mixed with eerie deliberate pauses on critical traps
+    obvious:[250,820],familiar:[280,900],normal:[1050,3900],complicated:[4200,8600],critical:[5400,12000],
+    sacrifice:[6400,13600],endgameMult:1.10,tacticalPref:1.22,positionalPref:1.05,
+    uncertaintySens:0.84,timeSens:0.85,panicThresholdMs:30000,deviationMult:1.32,failedTrapMult:1.22,
+    consistency:0.38,deepTankProb:0.17,deepTank:[10800,16500],easyMistimeProb:0.0
+  },
+  alien_trickster:{
+    // Creative, deceptive, trap-oriented: highly variable rhythm, deep pauses when cooking baits/sacrifices or pivoting after failed trap
+    obvious:[320,980],familiar:[380,1050],normal:[1400,4200],complicated:[4400,9200],critical:[5600,11800],
+    sacrifice:[6800,14600],endgameMult:1.00,tacticalPref:1.25,positionalPref:0.88,
+    uncertaintySens:0.92,timeSens:0.94,panicThresholdMs:30000,deviationMult:1.36,failedTrapMult:1.34,
+    consistency:0.30,deepTankProb:0.18,deepTank:[11200,17800],easyMistimeProb:0.0
+  },
+  gotham_tactician:{
+    // Energetic pattern-recognizer: snaps familiar tactics fast, verifies rook/piece sacrifices dramatically
+    obvious:[280,900],familiar:[300,920],normal:[1250,4100],complicated:[4000,7900],critical:[4900,10600],
+    sacrifice:[6000,12600],endgameMult:1.02,tacticalPref:1.20,positionalPref:0.94,
+    uncertaintySens:0.78,timeSens:0.88,panicThresholdMs:30000,deviationMult:1.28,failedTrapMult:1.18,
+    consistency:0.60,deepTankProb:0.14,deepTank:[9600,15200],easyMistimeProb:0.0
+  },
+  tactical_phantom:{
+    // Calculation-heavy forcing-move specialist: spends longer than Gotham when concrete tactical branches multiply
+    obvious:[260,850],familiar:[300,880],normal:[1450,4600],complicated:[4800,9600],critical:[5600,12200],
+    sacrifice:[6400,14000],endgameMult:1.06,tacticalPref:1.28,positionalPref:0.96,
+    uncertaintySens:0.85,timeSens:0.86,panicThresholdMs:30000,deviationMult:1.30,failedTrapMult:1.18,
+    consistency:0.66,deepTankProb:0.16,deepTank:[10500,16800],easyMistimeProb:0.0
+  },
+  endgame_titan:{
+    // Calm, patient, technically precise: fast opening, measured middlegame, extra-thorough technical endgame
+    obvious:[260,840],familiar:[280,860],normal:[1500,4800],complicated:[4800,9400],critical:[5400,12600],
+    sacrifice:[6000,13200],endgameMult:1.30,tacticalPref:0.98,positionalPref:1.28,
+    uncertaintySens:0.74,timeSens:0.84,panicThresholdMs:30000,deviationMult:1.24,failedTrapMult:1.12,
+    consistency:0.82,deepTankProb:0.15,deepTank:[11000,17500],easyMistimeProb:0.0
+  },
+  classical_virtuoso:{
+    // Master / Master+: rapid book recognition, steady disciplined rhythm, deepest classical calculation when critical
+    obvious:[220,780],familiar:[250,820],normal:[1100,4900],complicated:[5000,10400],critical:[5800,14800],
+    sacrifice:[6800,15200],endgameMult:1.18,tacticalPref:1.08,positionalPref:1.24,
+    uncertaintySens:0.80,timeSens:0.82,panicThresholdMs:30000,deviationMult:1.32,failedTrapMult:1.14,
+    consistency:0.86,deepTankProb:0.17,deepTank:[12000,19200],easyMistimeProb:0.0
+  },
+  coach:{
+    obvious:[380,1150],familiar:[420,1200],normal:[1300,3200],complicated:[2800,5000],critical:[3400,6200],
+    sacrifice:[4200,7200],endgameMult:1.00,tacticalPref:0.92,positionalPref:0.92,
+    uncertaintySens:0.55,timeSens:1.00,panicThresholdMs:30000,deviationMult:1.15,failedTrapMult:1.08,
+    consistency:0.70,deepTankProb:0.05,deepTank:[5500,8200],easyMistimeProb:0.0
+  }
+};
+function getBotThinkProfile(diff,isCoach){
+  if(isCoach)return BOT_THINK_PROFILES.coach;
+  return BOT_THINK_PROFILES[diff]||BOT_THINK_PROFILES.hard;
+}
+function _humanLongTailRand(consistency){
+  // Realistic human long-tailed distribution in [0,1]: lower consistency widens spread, high consistency stays measured
+  const c=Math.max(0.15,Math.min(0.95,consistency==null?0.6:consistency));
+  const avg=(Math.random()+Math.random()+Math.random())/3;
+  const exp=1.05+c*0.55;
+  return Math.pow(avg,exp);
+}
+function classifyThinkingType(cx,mvInfo,meta,prof,hist){
+  // Returns Type A_obvious | B_familiar | C_normal | D_complicated | E_critical + real uncertainty [0..1]
+  const fromBook=!!(meta&&meta.fromBook);
+  const topGapCp=(meta&&typeof meta.topGapCp==="number")?meta.topGapCp:120;
+  const reasCount=(meta&&typeof meta.reasonableCount==="number")?meta.reasonableCount:2;
+  const bestSac=!!((mvInfo&&mvInfo.isSacrifice)||(meta&&meta.bestSac));
+  const failedTrap=!!((meta&&meta.failedTrap)||(hist&&hist.lastFailedTrap));
+  const isForced=!!((meta&&meta.isForced)||(cx&&cx.legalCount<=1));
+  const inCheck=!!((cx&&cx.inCheck)||(meta&&meta.inCheck));
+
+  // Positional uncertainty derived strictly from engine eval gap & tactical complexity (not random waiting!)
+  let uncertainty=0;
+  if(isForced)uncertainty=0;
+  else if(fromBook)uncertainty=0.06;
+  else{
+    if(topGapCp<20)uncertainty+=0.48;
+    else if(topGapCp<45)uncertainty+=0.34;
+    else if(topGapCp<85)uncertainty+=0.20;
+    else if(topGapCp>240)uncertainty-=0.20;
+    if(reasCount>=4)uncertainty+=0.24;
+    else if(reasCount===3)uncertainty+=0.14;
+    if(bestSac)uncertainty+=0.28;
+    if(cx&&cx.criticality>=0.60)uncertainty+=0.14;
+    if(cx&&cx.hasCycle)uncertainty+=0.12;
+  }
+  uncertainty=Math.max(0,Math.min(1,uncertainty));
+
+  // Detect unexpected opponent move / opening deviation / sudden eval swing
+  const bookDeviation=!!(hist&&hist.lastInBook&&!fromBook&&cx&&cx.ply<=18);
+  let evalSwing=0;
+  if(hist&&typeof hist.lastEvalCp==="number"&&meta&&typeof meta.bestBase==="number"&&Math.abs(meta.bestBase)<50000&&Math.abs(hist.lastEvalCp)<50000){
+    evalSwing=Math.abs(meta.bestBase-hist.lastEvalCp);
+  }
+  const unexpectedShift=bookDeviation||evalSwing>=140;
+
+  let type="C_normal";
+  if(isForced||(mvInfo&&(mvInfo.kind==="mate_easy"||mvInfo.kind==="recapture"||mvInfo.kind==="free_capture"))||(cx&&cx.legalCount<=1)){
+    type="A_obvious";
+  }else if(bestSac||(mvInfo&&mvInfo.kind==="mate_sac")||(cx&&cx.promoCount>0&&cx.criticality>=0.52)||(inCheck&&cx.legalCount>=4&&uncertainty>=0.38)||(cx&&cx.criticality>=0.78&&uncertainty>=0.42)){
+    type="E_critical";
+  }else if(fromBook||(mvInfo&&(mvInfo.kind==="castle"||mvInfo.kind==="opening_easy"||mvInfo.kind==="escape_easy"))||(mvInfo&&mvInfo.kind==="simple_pos"&&!unexpectedShift&&uncertainty<0.28)){
+    type="B_familiar";
+  }else if((mvInfo&&mvInfo.kind==="hard")||(cx&&(cx.criticality>=0.58||inCheck||cx.hasCycle))||uncertainty>=0.52||failedTrap){
+    type="D_complicated";
+  }else if(cx&&cx.phase==="endgame"&&cx.nonPawnPieces<=4&&(prof&&prof.endgameMult>=1.15)&&uncertainty>=0.30){
+    type="D_complicated";
+  }else{
+    type="C_normal";
+  }
+  return{type,uncertainty,bestSac,failedTrap,fromBook,bookDeviation,evalSwing,unexpectedShift,isForced,inCheck};
+}
+function updateBotThinkHistory(side,entry){
+  if(!side)return;
+  if(!S.botThinkHist||typeof S.botThinkHist!=="object")S.botThinkHist={w:null,b:null};
+  const prev=S.botThinkHist[side];
+  const recent=prev&&Array.isArray(prev.recentMs)?prev.recentMs.slice(-5):[];
+  recent.push(entry.ms);
+  const isFast=entry.type==="A_obvious"||entry.type==="B_familiar"||entry.ms<1500;
+  S.botThinkHist[side]={
+    lastMs:entry.ms,
+    lastType:entry.type,
+    lastWasForced:!!entry.isForced,
+    lastInBook:!!entry.fromBook,
+    lastEvalCp:(typeof entry.bestBase==="number"&&isFinite(entry.bestBase))?entry.bestBase:null,
+    lastFailedTrap:!!entry.failedTrap,
+    streakFast:isFast?((prev?prev.streakFast:0)+1):0,
+    recentMs:recent
+  };
+}
+function computeRealisticBotThinkMs(diff,isCoach,g,awareness,timeInfo,prevThinkMs,uci,meta,outDetail){
+  const prof=getBotThinkProfile(diff,isCoach);
   const cx=analyzeThinkingComplexity(g,awareness,diff,timeInfo&&timeInfo.side);
   const mvInfo=uci?inspectChosenMoveReadability(g,uci,cx,awareness):null;
+  const side=(timeInfo&&timeInfo.side)||(g&&typeof g.turn==="function"?g.turn():"w");
+  const hist=(S.botThinkHist&&S.botThinkHist[side])||null;
+  const prev=(typeof prevThinkMs==="number"&&prevThinkMs>0)?prevThinkMs:(hist?hist.lastMs:0);
   const state=(timeInfo&&timeInfo.enabled)?timeInfo.state:"normal";
-  const r=_humanUnitRand();
-  const prev=Number(prevThinkMs)||0;
 
-  // Personality tempo profile (in ms): crisp & quick on readable moves, genuinely deep on hard positions & sacrifices
-  const profiles={
-    easy:              {easy:[650,1850],  open:[750,2100],  recap:[600,1550],  mid:[1450,3650], crit:[3100,7200],  sac:[4800,9800],   end:[1100,2950], tankProb:0.12, tank:[8200,13500]},
-    medium:            {easy:[700,1950],  open:[800,2200],  recap:[650,1650],  mid:[1650,4100], crit:[3600,8400],  sac:[5400,11500],  end:[1250,3400], tankProb:0.16, tank:[9500,15500]},
-    hard:              {easy:[700,2050],  open:[850,2350],  recap:[650,1750],  mid:[1850,4600], crit:[4200,9800],  sac:[6200,13500],  end:[1450,3950], tankProb:0.20, tank:[11000,18500]},
-    alien_trickster:   {easy:[620,1750],  open:[750,2150],  recap:[580,1550],  mid:[1750,4400], crit:[4600,10800], sac:[6800,15200],  end:[1400,3800], tankProb:0.24, tank:[12500,21500]},
-    gotham_tactician:  {easy:[650,1850],  open:[800,2250],  recap:[600,1600],  mid:[1750,4400], crit:[4100,9600],  sac:[6000,13200],  end:[1400,3850], tankProb:0.19, tank:[10800,18000]},
-    nightmare:         {easy:[680,1950],  open:[820,2300],  recap:[620,1650],  mid:[1800,4500], crit:[4100,9500],  sac:[6000,13000],  end:[1350,3700], tankProb:0.18, tank:[10500,17800]},
-    mittens:           {easy:[600,1700],  open:[750,2100],  recap:[560,1500],  mid:[1750,4350], crit:[4200,9900],  sac:[6200,13800],  end:[1400,3900], tankProb:0.20, tank:[11200,19000]},
-    tactical_phantom:  {easy:[720,2100],  open:[850,2400],  recap:[680,1750],  mid:[2050,5100], crit:[4800,11400], sac:[7000,15800],  end:[1600,4300], tankProb:0.24, tank:[12800,22000]},
-    endgame_titan:     {easy:[750,2200],  open:[900,2550],  recap:[700,1850],  mid:[2150,5200], crit:[4500,10600], sac:[6400,14200],  end:[2100,6200], tankProb:0.22, tank:[12200,21500]},
-    classical_virtuoso:{easy:[780,2250],  open:[950,2650],  recap:[720,1900],  mid:[2300,5600], crit:[5000,11800], sac:[7200,16200],  end:[2000,5800], tankProb:0.25, tank:[13500,23500]}
-  };
-  const prof=isCoach
-    ?{easy:[680,1750],open:[780,2050],recap:[620,1550],mid:[1550,3600],crit:[3200,7200],sac:[4900,10200],end:[1250,3100],tankProb:0.10,tank:[8000,12500]}
-    :(profiles[diff]||profiles.hard);
+  const cls=classifyThinkingType(cx,mvInfo,meta,prof,hist);
+  const r=_humanLongTailRand(prof.consistency);
 
-  let range=prof.mid;
+  let range=prof.normal;
   let allowDeepTank=false;
-  if(mvInfo){
-    if(mvInfo.kind==="forced"){
-      // Only one legal reply: instant natural human move
-      range=[500,1150];
-    }else if(mvInfo.kind==="mate_easy"){
-      // Clear forced checkmate in 1: quick confident finish
-      range=[650,1650];
-    }else if(mvInfo.kind==="mate_sac"){
-      // Sacrifice delivering mate: brief dramatic pause before snapping it
-      range=[2200,4600];
-    }else if(mvInfo.isSacrifice){
-      // Real sacrifice / gambit / bait: calculate deeply before committing!
-      range=mvInfo.isCheck?[prof.sac[0]+700,prof.sac[1]+1600]:prof.sac;
-      allowDeepTank=true;
-    }else if(mvInfo.kind==="recapture"){
-      range=prof.recap;
-    }else if(mvInfo.kind==="free_capture"){
-      range=[Math.max(550,prof.recap[0]-60),Math.min(1850,prof.easy[1])];
-    }else if(mvInfo.kind==="castle"||mvInfo.kind==="escape_easy"){
-      range=prof.easy;
-    }else if(mvInfo.kind==="opening_easy"){
-      const plyScale=cx.ply<=2?0.0:(cx.ply<=6?0.25:0.5);
-      range=[prof.open[0],Math.round(prof.open[0]+(prof.open[1]-prof.open[0])*(0.5+plyScale*0.5))];
-    }else if(mvInfo.kind==="simple_pos"){
-      range=(cx.phase==="endgame")?[Math.max(650,prof.easy[0]),Math.min(2450,prof.end[1])]:[prof.easy[0],Math.min(2500,prof.mid[0]+650)];
-    }else if(mvInfo.kind==="hard"||cx.criticality>=0.60||cx.inCheck||cx.promoCount>0){
-      range=prof.crit;
-      allowDeepTank=true;
-    }else if(cx.phase==="endgame"){
-      range=prof.end;
-      allowDeepTank=cx.nonPawnPieces<=4&&cx.criticality>=0.48;
-    }else{
-      range=prof.mid;
-      allowDeepTank=cx.criticality>=0.52;
+  if(cls.type==="A_obvious"){
+    range=prof.obvious;
+    if(mvInfo&&mvInfo.kind==="mate_easy")range=[Math.max(260,prof.obvious[0]),Math.min(1300,prof.obvious[1]+150)];
+  }else if(cls.type==="B_familiar"){
+    range=prof.familiar;
+    if(cls.fromBook&&hist&&hist.streakFast>=2){
+      range=[Math.max(200,Math.round(range[0]*0.82)),Math.max(520,Math.round(range[1]*0.86))];
     }
+  }else if(cls.type==="E_critical"){
+    if(mvInfo&&mvInfo.kind==="mate_sac"){
+      range=[Math.max(1800,Math.round(prof.critical[0]*0.65)),Math.round(prof.critical[1]*0.75)];
+    }else if(cls.bestSac){
+      range=prof.sacrifice;
+      allowDeepTank=true;
+    }else{
+      range=prof.critical;
+      allowDeepTank=true;
+    }
+  }else if(cls.type==="D_complicated"){
+    range=prof.complicated;
+    allowDeepTank=cls.uncertainty>=0.48||cls.failedTrap;
   }else{
-    // Pre-worker position-only estimate (refined once the worker returns the actual chosen move!)
-    if(cx.legalCount<=1){
-      range=[500,1150];
-    }else if(cx.phase==="opening"&&cx.ply<=8&&cx.tension<0.45&&!cx.inCheck){
-      range=prof.open;
-    }else if(cx.isRecapture&&cx.captureCount<=2&&!cx.inCheck&&cx.criticality<0.55){
-      range=prof.recap;
-    }else if(cx.criticality>=0.60||cx.inCheck||cx.promoCount>0){
-      range=prof.crit;
-      allowDeepTank=true;
-    }else if(cx.phase==="endgame"){
-      range=prof.end;
-    }else{
-      range=prof.mid;
-      allowDeepTank=cx.criticality>=0.55;
-    }
+    range=prof.normal;
+    allowDeepTank=cls.uncertainty>=0.60;
   }
 
   let ms=range[0]+(range[1]-range[0])*r;
 
-  // Genuine grandmaster "deep tank" ONLY on hard / critical / sacrifice turning points (never on easy moves!)
-  const plentyOfTime=!timeInfo||!timeInfo.enabled||timeInfo.remMs>90000;
-  const tankChance=mvInfo&&mvInfo.isSacrifice?Math.min(0.42,prof.tankProb+0.18):prof.tankProb;
-  if(allowDeepTank&&plentyOfTime&&state==="normal"&&cx.legalCount>=6&&Math.random()<tankChance){
-    ms=prof.tank[0]+(prof.tank[1]-prof.tank[0])*_humanUnitRand();
+  // Beginner / Easy occasionally hesitates on an unimportant simple move (authentic novice pacing!)
+  if(prof.easyMistimeProb>0&&cls.type==="B_familiar"&&Math.random()<prof.easyMistimeProb){
+    ms=prof.normal[0]+(prof.normal[1]-prof.normal[0])*0.65;
   }
-
-  // Subtle anti-template rhythm so consecutive similar moves don't share identical ms
-  if(prev>=500&&Math.abs(ms-prev)<320){
-    const nudge=(mvInfo&&mvInfo.isEasy)
-      ?((ms<prev)?-(180+Math.round(Math.random()*180)):(220+Math.round(Math.random()*280)))
-      :((ms<prev)?-(380+Math.round(Math.random()*360)):(460+Math.round(Math.random()*720)));
+  // Technical endgame patience (Endgame Titan shines here without rushing simple-looking pawn races)
+  if(cx.phase==="endgame"&&cls.type!=="A_obvious"&&!cls.fromBook){
+    ms*=prof.endgameMult;
+  }
+  // Tactical vs positional preference shaping
+  if(cls.type==="D_complicated"||cls.type==="E_critical"){
+    const bias=(cx.captureCount+cx.checkCount>=4||cls.bestSac)?prof.tacticalPref:prof.positionalPref;
+    ms*=Math.max(0.86,Math.min(1.22,bias));
+  }
+  // Uncertainty factor derived from actual engine candidate eval gap
+  if(cls.type!=="A_obvious"&&!cls.fromBook){
+    ms*=(1+(cls.uncertainty-0.30)*0.32*prof.uncertaintySens);
+  }
+  // Continuity: opening deviation or sudden unexpected tactical swing triggers genuine reassessment
+  if(cls.bookDeviation){
+    ms*=prof.deviationMult;
+  }else if(cls.unexpectedShift&&cls.type!=="A_obvious"){
+    ms*=1.16;
+  }
+  // Failed trap reassessment (especially Alien Trickster pivoting to a new plan)
+  if(cls.failedTrap&&cls.type!=="A_obvious"&&!cls.fromBook){
+    ms*=prof.failedTrapMult;
+  }
+  // Position simplification naturally speeds up follow-up move after a long deep tank
+  if(prev>8500&&(cls.type==="A_obvious"||cls.type==="B_familiar")){
+    ms=Math.max(240,Math.min(ms,prof.familiar[1]+250));
+  }
+  // Genuine long-tailed deep deliberation ONLY on hard/critical/sacrifice positions with plenty of time
+  const plentyOfTime=!timeInfo||!timeInfo.enabled||timeInfo.remMs>90000;
+  const tankProb=cls.bestSac?Math.min(0.42,prof.deepTankProb+0.18):prof.deepTankProb;
+  if(allowDeepTank&&plentyOfTime&&state==="normal"&&cx.legalCount>=6&&Math.random()<tankProb){
+    ms=prof.deepTank[0]+(prof.deepTank[1]-prof.deepTank[0])*_humanLongTailRand(prof.consistency);
+  }
+  // Subtle anti-template rhythm so consecutive similar moves never repeat exact same ms
+  if(prev>=250&&Math.abs(ms-prev)<240){
+    const nudge=(cls.type==="A_obvious"||cls.type==="B_familiar")
+      ?((ms<prev)?-(110+Math.round(Math.random()*130)):(130+Math.round(Math.random()*190)))
+      :((ms<prev)?-(320+Math.round(Math.random()*280)):(360+Math.round(Math.random()*580)));
     ms+=nudge;
   }
-  // After a deep sacrifice/critical tank (>10s), an easy follow-up move naturally feels crisp and decisive
-  if(prev>10000&&mvInfo&&mvInfo.isEasy){
-    ms=Math.max(550,Math.min(ms,1900));
-  }
-  // Micro-jitter for natural human variance
-  ms+=Math.round((Math.random()*340)-160);
+  // Subtle organic micro-jitter
+  ms+=Math.round((Math.random()*220)-110);
 
+  let finalMs;
   if(state==="normal"){
-    // Normal/Infinite: natural range from crisp 0.48s easy replies up to deep 23s+ GM sacrifice tanks
-    const floor=(mvInfo&&mvInfo.isSacrifice)?3600:((mvInfo&&mvInfo.kind==="hard")?2400:480);
-    return Math.max(floor,Math.round(ms));
+    const floor=cls.type==="A_obvious"?220:(cls.type==="B_familiar"?240:(cls.bestSac?Math.max(3400,prof.sacrifice[0]*0.65):(cls.type==="E_critical"?Math.max(2600,prof.critical[0]*0.55):420)));
+    finalMs=Math.max(Math.round(floor),Math.round(ms));
+  }else{
+    finalMs=getEffectiveBotWaitMs(Math.round(ms),timeInfo);
   }
-  // Mild / panic / high_panic / critical: apply dynamic time-pressure shaping immediately
-  return getEffectiveBotWaitMs(Math.round(ms),timeInfo);
+
+  const mood=(state==="panic"||state==="high_panic"||state==="critical")?"urgent":((cls.type==="E_critical"||cls.bestSac||finalMs>=5200)?"deep":((cls.type==="A_obvious"||cls.type==="B_familiar"||finalMs<=1450)?"quick":"normal"));
+  if(outDetail&&typeof outDetail==="object"){
+    outDetail.type=cls.type;
+    outDetail.uncertainty=cls.uncertainty;
+    outDetail.fromBook=cls.fromBook;
+    outDetail.bestSac=cls.bestSac;
+    outDetail.failedTrap=cls.failedTrap;
+    outDetail.bookDeviation=cls.bookDeviation;
+    outDetail.unexpectedShift=cls.unexpectedShift;
+    outDetail.isForced=cls.isForced;
+    outDetail.mood=mood;
+    outDetail.bestBase=(meta&&typeof meta.bestBase==="number")?meta.bestBase:null;
+    outDetail.finalMs=finalMs;
+  }
+  return finalMs;
 }
-function getBotDelayMs(diff,isCoach,g,awareness,timeInfo,prevThinkMs,uci){
-  return computeRealisticBotThinkMs(diff,isCoach,g||S.g,awareness||S.botAwareness,timeInfo||null,prevThinkMs||0,uci||null);
+function getBotDelayMs(diff,isCoach,g,awareness,timeInfo,prevThinkMs,uci,meta){
+  return computeRealisticBotThinkMs(diff,isCoach,g||S.g,awareness||S.botAwareness,timeInfo||null,prevThinkMs||0,uci||null,meta||null);
 }
 
 function triggerSandboxBotMove(){
@@ -13704,18 +13933,31 @@ function triggerBotMove(){
   S.botAwareness=awareness;
   if(!S.lastBotThinkMs||typeof S.lastBotThinkMs!=="object")S.lastBotThinkMs={w:0,b:0};
   const prevThink=S.lastBotThinkMs[botSide]||0;
+  const preDetail={};
   const startedAt=performance.now();
-  const targetDelay=computeRealisticBotThinkMs(diff,isCoach,S.g,awareness,timeInfo,prevThink);
+  const targetDelay=computeRealisticBotThinkMs(diff,isCoach,S.g,awareness,timeInfo,prevThink,null,null,preDetail);
+  S.botThinkMood=preDetail.mood||"normal";
+  let lastDetail=preDetail;
   S.busy=true;
 
   const commitMove=uci=>{
     if(tk!==S.tok||S.g.fen()!==fen||(S.mode!=="bot"&&S.mode!=="coach"&&S.mode!=="bvb")||(S.clk&&(S.clk.paused||S.clk.timedOut))||S.over){
       if(S.activeBotTurn&&S.activeBotTurn.tok===tk)S.activeBotTurn=null;
       S.busy=false;
+      S.botThinkMood="";
       return;
     }
     const actualThinkMs=Math.max(0,Math.round(performance.now()-startedAt));
     if(S.lastBotThinkMs&&typeof S.lastBotThinkMs==="object")S.lastBotThinkMs[botSide]=actualThinkMs;
+    updateBotThinkHistory(botSide,{
+      ms:actualThinkMs,
+      type:lastDetail.type||"C_normal",
+      isForced:!!lastDetail.isForced,
+      fromBook:!!lastDetail.fromBook,
+      bestBase:lastDetail.bestBase,
+      failedTrap:!!lastDetail.failedTrap
+    });
+    S.botThinkMood="";
     if(S.aiTimer){clearTimeout(S.aiTimer);S.aiTimer=0}
     if(S.activeBotTurn&&S.activeBotTurn.tok===tk)S.activeBotTurn=null;
     const ms=S.g.moves({verbose:true});
@@ -13754,15 +13996,18 @@ function triggerBotMove(){
     }
   };
 
-  const finishWithMove=uci=>{
+  const finishWithMove=(uci,meta)=>{
     if(tk!==S.tok||S.g.fen()!==fen||(S.mode!=="bot"&&S.mode!=="coach"&&S.mode!=="bvb")||(S.clk&&(S.clk.paused||S.clk.timedOut))||S.over)return;
     // Ignore duplicate callback if emergency fallback already committed or staged a move
     if(S.activeBotTurn&&S.activeBotTurn.tok===tk&&S.activeBotTurn.readyUci!==null)return;
     const liveTime=getBotTimeInfo(botSide);
     const nowTs=performance.now();
     const elapsed=nowTs-startedAt;
-    // Refine thinking time based on the ACTUAL chosen move (fast on obvious/recapture/freebie moves, deep on hard/sacrifice moves!)
-    const refinedDelay=computeRealisticBotThinkMs(diff,isCoach,S.g,awareness,liveTime,prevThink,uci);
+    // Refine thinking presentation using BOTH real engine search metadata AND actual chosen move readability
+    const detail={};
+    const refinedDelay=computeRealisticBotThinkMs(diff,isCoach,S.g,awareness,liveTime,prevThink,uci,meta||null,detail);
+    lastDetail=detail;
+    S.botThinkMood=detail.mood||"normal";
     const allowedTotal=getEffectiveBotWaitMs(refinedDelay,liveTime);
     const wait=Math.max(0,allowedTotal-elapsed);
     const doCommit=()=>commitMove(uci);
@@ -13777,6 +14022,7 @@ function triggerBotMove(){
       doCommit();
       return;
     }
+    renderUIOnly();
     S.aiTimer=setTimeout(()=>{
       S.aiTimer=0;
       doCommit();
@@ -13800,7 +14046,7 @@ function triggerBotMove(){
   };
   renderUIOnly();
 
-  runWorkerOp({id:tk,fen,diff,awareness,timeInfo},()=>runFallbackAsync(fen,diff,uci=>finishWithMove(uci),awareness,timeInfo),d=>finishWithMove(d.uci));
+  runWorkerOp({id:tk,fen,diff,awareness,timeInfo},()=>runFallbackAsync(fen,diff,(uci,meta)=>finishWithMove(uci,meta),awareness,timeInfo),d=>finishWithMove(d.uci,d.meta||null));
 }
 
 function evaluateCoachMove(fenBefore,m){
@@ -14694,7 +14940,7 @@ function renderStatusAndBanner(){
     pvEl.classList.toggle("face-layout",isFaceTurn);
   }
   setHtmlIfChanged(sbEl,
-    `<div class="status-main"><span class="turn-dot ${turnW?"w":"b"} ${S.busy?"thinking":""}"></span><span class="status-txt">${stText}</span></div>`+
+    `<div class="status-main"><span class="turn-dot ${turnW?"w":"b"} ${S.busy?("thinking"+(S.botThinkMood==="quick"?" think-quick":(S.botThinkMood==="deep"?" think-deep":(S.botThinkMood==="urgent"?" think-urgent":"")))):""}"></span><span class="status-txt">${stText}</span></div>`+
     `${stSub?`<span class="status-sub">${stSub}</span>`:""}`+
     `${showExpandBtn?`<button type="button" data-a="show-postgame" class="pg-expand-btn">Actions</button>`:""}`
   );
