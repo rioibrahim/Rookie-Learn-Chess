@@ -1019,14 +1019,139 @@ main{
   flex-direction:column;
   gap:8px;
 }
+#play-view.face-layout{gap:5px}
+#play-view.face-layout #clock-top{order:0}
+#play-view.face-layout #f2f-turn-top{order:1;--f2f-rot:180deg}
 #play-view.face-layout #cap-top{order:2}
 #play-view.face-layout #bwrap{order:3}
 #play-view.face-layout #banner{order:4}
 #play-view.face-layout #cap-tray{order:5}
-#play-view.face-layout #status-bar{order:6;transform:rotate(0deg)}
-#play-view.face-layout #status-bar.face-top{order:1;transform:rotate(180deg)}
-#play-view.face-layout #draw-bar{order:7}
-#play-view.face-layout #bctl{order:8}
+#play-view.face-layout #f2f-turn-bot{order:6;--f2f-rot:0deg}
+#play-view.face-layout #clock-bot{order:7}
+#play-view.face-layout #status-bar{order:8;transform:none}
+#play-view.face-layout #postgame-bar{order:9}
+#play-view.face-layout #draw-bar{order:10}
+#play-view.face-layout #bctl{order:11}
+#play-view.face-layout #status-bar.face-hidden{display:none}
+/* Slim Fixed-Height Face-to-Face Turn Strips (Zero Board Shift) */
+.f2f-turn-strip{
+  --f2f-rot:0deg;
+  flex:0 0 24px;
+  height:24px;
+  min-height:24px;
+  max-height:24px;
+  padding:0 10px;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);
+  background:color-mix(in srgb,var(--pn) 80%,transparent);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  overflow:hidden;
+  pointer-events:none;
+  user-select:none;
+  opacity:.42;
+  transform:rotate(var(--f2f-rot)) scale(.985);
+  transition:opacity .24s cubic-bezier(.22,1,.36,1),transform .24s cubic-bezier(.22,1,.36,1),background-color .22s ease,border-color .22s ease;
+  will-change:transform,opacity;
+}
+.f2f-turn-strip[hidden]{display:none!important}
+.f2f-turn-strip.active{
+  opacity:1;
+  background:color-mix(in srgb,var(--ac) 16%,var(--pn));
+  border-color:color-mix(in srgb,var(--ac) 74%,var(--bd));
+  transform:rotate(var(--f2f-rot)) scale(1);
+}
+.f2f-turn-strip.active.in-check{
+  background:color-mix(in srgb,#ef4444 16%,var(--pn));
+  border-color:rgba(239,68,68,.78);
+}
+.f2f-turn-side{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  font-size:11px;
+  font-weight:600;
+  line-height:1;
+  color:var(--mu);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  transition:color .2s ease;
+}
+.f2f-turn-strip.active .f2f-turn-side{
+  color:var(--tx);
+  font-weight:700;
+}
+.f2f-turn-side .turn-dot{
+  width:8px;
+  height:8px;
+  border-width:1px;
+  transition:background-color .2s ease,border-color .2s ease,transform .22s cubic-bezier(.22,1,.36,1),opacity .2s ease;
+}
+.f2f-turn-strip.active .f2f-turn-side .turn-dot{
+  transform:scale(1.12);
+}
+.f2f-turn-strip.active .f2f-turn-side .turn-dot::after{
+  content:"";
+  display:none;
+}
+.f2f-turn-pill{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  line-height:1;
+  color:var(--mu);
+  white-space:nowrap;
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  transition:color .2s ease,opacity .22s ease,transform .24s cubic-bezier(.22,1,.36,1);
+  transform:translateX(3px);
+}
+.f2f-turn-strip.active .f2f-turn-pill{
+  color:var(--ac-hi);
+  transform:translateX(0);
+}
+.f2f-turn-strip.active.in-check .f2f-turn-pill{
+  color:#f87171;
+}
+.f2f-live-pip{
+  width:6px;
+  height:6px;
+  border-radius:999px;
+  background:currentColor;
+  opacity:0;
+  transform:scale(.4);
+  transition:opacity .2s ease,transform .22s cubic-bezier(.22,1,.36,1);
+}
+.f2f-turn-strip.active .f2f-live-pip{
+  opacity:1;
+  transform:scale(1);
+  animation:f2fPipPulse 1.6s ease-in-out infinite;
+}
+@keyframes f2fPipPulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.48;transform:scale(.76)}
+}
+:root[data-theme="light"] .f2f-turn-strip.active .f2f-turn-pill{color:#15803d}
+:root[data-theme="light"] .f2f-turn-strip.active.in-check .f2f-turn-pill{color:#b91c1c}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) .f2f-turn-strip.active .f2f-turn-pill{color:#15803d}
+  :root:not([data-theme="dark"]) .f2f-turn-strip.active.in-check .f2f-turn-pill{color:#b91c1c}
+}
+body.rm .f2f-turn-strip,
+body.rm .f2f-turn-side,
+body.rm .f2f-turn-pill,
+body.rm .f2f-live-pip,
+body.rm .f2f-turn-side .turn-dot{
+  transition:none!important;
+  animation:none!important;
+}
 #status-bar{
   flex:0 0 auto;
   display:flex;
@@ -4146,6 +4271,9 @@ button.sb-start-btn:disabled{opacity:.48;cursor:default}
     gap:6px 12px;
   }
   #play-view.face-layout > *{order:unset!important}
+  #play-view.face-layout #f2f-turn-top,
+  #play-view.face-layout #f2f-turn-bot{display:none!important}
+  #play-view.face-layout #status-bar.face-hidden{display:flex!important}
   #bwrap{grid-area:board}
   #status-bar{grid-area:status}
   #cap-top{grid-area:captop}
@@ -4280,11 +4408,15 @@ button.sb-start-btn:disabled{opacity:.48;cursor:default}
 }
 #play-view.replay-active #status-bar,
 #play-view.replay-active #clock-top,
+#play-view.replay-active #f2f-turn-top,
 #play-view.replay-active #cap-top,
 #play-view.replay-active #cap-tray,
+#play-view.replay-active #f2f-turn-bot,
 #play-view.replay-active #clock-bot{
   flex:0 0 auto;
 }
+#play-view.replay-active #f2f-turn-top,
+#play-view.replay-active #f2f-turn-bot{display:none!important}
 #play-view.replay-active #bwrap{
   container-type:normal;
   flex:0 0 auto;
@@ -4483,6 +4615,7 @@ button.sb-start-btn:disabled{opacity:.48;cursor:default}
     <div id="banner" hidden></div>
     <div id="coach-box" hidden></div>
     <div id="clock-top" class="rc-clock-row" aria-label="Opponent clock" hidden></div>
+    <div id="f2f-turn-top" class="f2f-turn-strip" aria-hidden="true" hidden></div>
     <div id="cap-top" aria-label="Top player captured pieces" hidden></div>
     <div id="bwrap">
       <div id="bw">
@@ -4492,6 +4625,7 @@ button.sb-start-btn:disabled{opacity:.48;cursor:default}
       </div>
     </div>
     <div id="cap-tray" aria-label="Captured pieces"></div>
+    <div id="f2f-turn-bot" class="f2f-turn-strip" aria-hidden="true" hidden></div>
     <div id="clock-bot" class="rc-clock-row" aria-label="Player clock" hidden></div>
     <div id="postgame-bar" role="region" aria-label="Post-game actions" hidden></div>
     <div id="coach-prompt" hidden></div>
@@ -4903,7 +5037,7 @@ const I18N={
     animTheme:"Animation Speed & Theme",slow:"Slow",fast:"Fast",system:"System",dark:"Dark",light:"Light",
     whiteToMove:"White to move",blackToMove:"Black to move",check:"CHECK",gameOver:"Game Over",
     coachThinking:"AI Trainer is thinking…",botThinking:"Bot is thinking…",
-    yourTurn:"Your turn",coachTurn:"AI Trainer’s turn",botTurn:"Bot’s turn",
+    yourTurn:"Your turn",waitingTurn:"Waiting",coachTurn:"AI Trainer’s turn",botTurn:"Bot’s turn",
     solved:"Solved ✓",white:"White",black:"Black",
     nextStep:"Next step →",learningHub:"Learning Hub",
     nextPuzzlesIn:"Next puzzles in",nextLevel:"Next Level ({lvl}/3) →",allDailies:"All dailies",
@@ -5144,7 +5278,7 @@ const I18N={
     animTheme:"Kecepatan & Tema",slow:"Lambat",fast:"Cepat",system:"Sistem",dark:"Gelap",light:"Terang",
     whiteToMove:"Giliran Putih",blackToMove:"Giliran Hitam",check:"SKAK",gameOver:"Permainan Selesai",
     coachThinking:"AI Trainer sedang berpikir…",botThinking:"Bot sedang berpikir…",
-    yourTurn:"Giliranmu",coachTurn:"Giliran AI Trainer",botTurn:"Giliran Bot",
+    yourTurn:"Giliranmu",waitingTurn:"Menunggu",coachTurn:"Giliran AI Trainer",botTurn:"Giliran Bot",
     solved:"Selesai ✓",white:"Putih",black:"Hitam",
     nextStep:"Langkah berikut →",learningHub:"Pusat Belajar",
     nextPuzzlesIn:"Teka-teki baru dalam",nextLevel:"Level Berikut ({lvl}/3) →",allDailies:"Semua harian",
@@ -13159,12 +13293,48 @@ function renderStatusAndBanner(){
     stSub=S.solved?t("solved"):(turnW?t("white"):t("black"));
   }
   const isFaceTurn=isFaceToFaceMode()&&!S.replay;
-  const isFaceTopTurn=isFaceTurn&&!S.over&&(turnW===S.flip);
+  const isFaceActive=isFaceTurn&&!S.over;
+  const isFaceTopTurn=isFaceActive&&(turnW===S.flip);
+  const f2fTopEl=$("#f2f-turn-top"),f2fBotEl=$("#f2f-turn-bot");
+  const updateF2fStrip=(el,side,isAct)=>{
+    if(!el)return;
+    el.hidden=!isFaceActive;
+    if(!isFaceActive){
+      el.classList.remove("active","in-check");
+      return;
+    }
+    const inChk=isAct&&g.in_check();
+    if(!el.querySelector(".f2f-turn-side")){
+      el.innerHTML=
+        `<span class="f2f-turn-side"><span class="turn-dot ${side}"></span><span class="f2f-side-name"></span></span>`+
+        `<span class="f2f-turn-pill"><span class="f2f-live-pip" aria-hidden="true"></span><span class="f2f-pill-txt"></span></span>`;
+    }
+    const dotEl=el.querySelector(".turn-dot");
+    if(dotEl){
+      const nextDotCls=`turn-dot ${side}`;
+      if(dotEl.className!==nextDotCls)dotEl.className=nextDotCls;
+    }
+    const sideEl=el.querySelector(".f2f-side-name");
+    const sideTxt=colName(side);
+    if(sideEl&&sideEl.textContent!==sideTxt)sideEl.textContent=sideTxt;
+    const pillEl=el.querySelector(".f2f-pill-txt");
+    const pillTxt=isAct?(inChk?`${t("yourTurn")} · ${t("check")}`:t("yourTurn")):t("waitingTurn");
+    if(pillEl&&pillEl.textContent!==pillTxt)pillEl.textContent=pillTxt;
+    el.classList.toggle("active",isAct);
+    el.classList.toggle("in-check",inChk);
+  };
+  const topSide=S.flip?"w":"b";
+  const botSide=topSide==="w"?"b":"w";
+  updateF2fStrip(f2fTopEl,topSide,isFaceTopTurn);
+  updateF2fStrip(f2fBotEl,botSide,isFaceActive&&!isFaceTopTurn);
+
+  const hideSbInFace=isFaceActive&&S.mode!=="sandbox";
   const sbEl=$("#status-bar");
   if(sbEl){
     sbEl.classList.toggle("turn-live",!S.over&&!S.replay);
-    sbEl.classList.toggle("turn-face",!S.over&&isFaceTurn);
-    sbEl.classList.toggle("face-top",isFaceTopTurn);
+    sbEl.classList.toggle("turn-face",isFaceActive);
+    sbEl.classList.toggle("face-top",false);
+    sbEl.classList.toggle("face-hidden",hideSbInFace);
     sbEl.classList.toggle("in-check",!S.over&&g.in_check());
     sbEl.classList.toggle("result-win",resultCls==="result-win");
     sbEl.classList.toggle("result-lose",resultCls==="result-lose");
