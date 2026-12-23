@@ -2524,6 +2524,40 @@ code{
   color:var(--ac);
 }
 
+/* Redesigned Daily Puzzle Card & History */
+.dp-card-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.dp-card-title{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.dp-card-date{font-size:12px;color:var(--mu);font-weight:600;margin-top:2px}
+.dp-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.dp-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--bd);background:var(--sf2);color:var(--fg)}
+.dp-pill.theme{border-color:var(--ac-ring);background:var(--ac-soft);color:var(--ac)}
+.dp-pill.d-beg{border-color:rgba(134,239,172,.35);background:rgba(34,197,94,.12);color:#86efac}
+.dp-pill.d-easy{border-color:rgba(125,211,252,.35);background:rgba(56,189,248,.12);color:#7dd3fc}
+.dp-pill.d-med{border-color:rgba(253,224,71,.35);background:rgba(234,179,8,.12);color:#fde047}
+.dp-pill.d-hard{border-color:rgba(253,186,116,.38);background:rgba(249,115,22,.14);color:#fdba74}
+.dp-pill.d-exp{border-color:rgba(252,165,165,.4);background:rgba(239,68,68,.15);color:#fca5a5}
+.dp-prompt{font-size:13.5px;line-height:1.45;color:var(--fg);margin-bottom:10px;padding:10px 12px;border-radius:11px;background:var(--sf2);border:1px solid var(--bd)}
+.dp-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mu);font-weight:600;margin-bottom:6px;flex-wrap:wrap}
+.dp-prog{height:6px;border-radius:999px;background:var(--sf2);border:1px solid var(--bd);overflow:hidden;margin-bottom:12px}
+.dp-prog>i{display:block;height:100%;background:var(--ac);border-radius:999px;transition:width .25s ease}
+.dp-cta-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dp-cta-row button{flex:1 1 140px;min-height:48px;font-size:13.5px;font-weight:700;border-radius:11px}
+.dp-hist-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--bd);font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.dp-hist-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:260px;overflow-y:auto}
+.dp-hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 11px;min-height:48px;border-radius:10px;background:var(--sf2);border:1px solid var(--bd);color:var(--fg);cursor:pointer}
+.dp-hist-item:active{transform:scale(.99)}
+.dp-hist-left{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.dp-hist-top{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dp-hist-sub{font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dp-hist-empty{font-size:12.5px;color:var(--mu);padding:10px 4px;text-align:center}
+.dp-sol-line{margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(129,182,76,.1);border:1px solid var(--ac-ring);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:700;color:var(--ac)}
+.dp-err-box{padding:12px;border-radius:11px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);font-size:13px;color:var(--fg)}
+.dp-stat-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.dp-mini-stat{background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:7px 8px;text-align:center}
+.dp-mini-stat b{display:block;font-size:15px;font-weight:800;line-height:1.15}
+.dp-mini-stat span{font-size:11px;color:var(--mu);font-weight:600}
+.badge.rev{background:rgba(249,115,22,.16);color:#fdba74;border-color:rgba(249,115,22,.4)}
+
 .rm *,.rm *::before,.rm *::after,body.no-anim .pp,body.no-anim .pp svg,body.no-anim .sq,body.no-anim .sq::before,body.no-anim .sq .ind{animation:none!important;transition:none!important}
 
 /* Profile Name Edit Button */
@@ -4779,6 +4813,7 @@ button.sb-start-btn:disabled{opacity:.48;cursor:default}
 <audio id="aud-sfx" preload="auto" playsinline></audio>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="daily_puzzles_db.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -4944,7 +4979,7 @@ function botAccentPillHtml(id,labelOverride){
 const def={
   name:"",
   done:{},
-  pz:{s:0,a:0,r:800,st:0,lastDay:"",cat:{},ok:{},daily:{}},
+  pz:{s:0,a:0,r:800,st:0,bestSt:0,lastDay:"",cat:{},dayMap:{},usedIds:[],rotation:1,prevTail:[],history:[],activeDay:"",ok:{},daily:{}},
   g:{w:0,d:0,l:0},
   vol:.65,
   mute:false,
@@ -5024,7 +5059,14 @@ let P;
 try{P=Object.assign({},def,JSON.parse(localStorage.getItem("rookie")||"{}"))}catch(e){P=Object.assign({},def)}
 P.name=typeof P.name==="string"?P.name.trim().slice(0,24):"";
 P.pz=Object.assign({},def.pz,P.pz||{});
-P.pz.cat=P.pz.cat||{};P.pz.ok=P.pz.ok||{};P.pz.daily=P.pz.daily||{};
+P.pz.cat=(P.pz.cat&&typeof P.pz.cat==="object")?P.pz.cat:{};
+P.pz.dayMap=(P.pz.dayMap&&typeof P.pz.dayMap==="object")?P.pz.dayMap:{};
+P.pz.usedIds=Array.isArray(P.pz.usedIds)?P.pz.usedIds.filter(x=>typeof x==="string"):[];
+P.pz.prevTail=Array.isArray(P.pz.prevTail)?P.pz.prevTail.filter(x=>typeof x==="string"):[];
+P.pz.history=Array.isArray(P.pz.history)?P.pz.history.filter(x=>x&&typeof x==="object"&&x.id):[];
+P.pz.rotation=Math.max(1,Math.floor(Number(P.pz.rotation)||1));
+P.pz.bestSt=Math.max(Number(P.pz.bestSt)||0,Number(P.pz.st)||0);
+P.pz.ok=P.pz.ok||{};P.pz.daily=P.pz.daily||{};
 P.g=Object.assign({},def.g,P.g||{});
 P.fx=Object.assign({},def.fx,P.fx||{});
 P.board=normalizeBoardPrefs(P.board);
@@ -5106,7 +5148,7 @@ const I18N={
     modeCoachHdr:"AI Trainer · Live Mentor",
     modeSandboxHdr:"Sandbox · Custom Rules",
     modeLearnHdr:"Learn · {title} {step}/{total}",
-    modeDailyHdr:"Daily Lv.{lvl}/3 · {diff}",
+    modeDailyHdr:"Daily Puzzle · {diff}",
     language:"Language",langEn:"English",langId:"Indonesia",
     gameMode:"Game Mode",play2p:"2-Player",playBot:"Bot",basic2p:"2-Player",botVsAi:"Bot",coachGemini:"AI Trainer",sandboxMode:"Sandbox",
     moreModesTitle:"Tools & History",coachGeminiSub:"Interactive coaching with move hints & feedback",sandboxModeSub:"Customize piece rosters and break movement rules",
@@ -5121,7 +5163,7 @@ const I18N={
     yourTurn:"Your turn",waitingTurn:"Waiting",coachTurn:"AI Trainer’s turn",botTurn:"Bot’s turn",
     solved:"Solved ✓",white:"White",black:"Black",
     nextStep:"Next step →",learningHub:"Learning Hub",
-    nextPuzzlesIn:"Next puzzles in",nextLevel:"Next Level ({lvl}/3) →",allDailies:"All dailies",
+    nextPuzzlesIn:"Next puzzle in",nextLevel:"Daily Hub",allDailies:"Daily Hub",
     newCoachGame:"New AI Trainer Game",newBotMatch:"New Bot Match",newSandboxMatch:"New Sandbox Match",playAgain:"Play again?",
     restart:"Restart",undo:"Undo",redo:"Redo",draw:"Draw",flip:"Flip",hint:"Hint",moves:"Moves",
     clear:"Clear",done:"Done",
@@ -5247,13 +5289,27 @@ const I18N={
     ghYesDelete:"Delete",ghYesClear:"Clear All",ghBack:"Back",ghClose:"Close",
     ghSavedToast:"Match saved to Game History",ghDeletedToast:"Match deleted",ghClearedToast:"Game History cleared",
     ghExportedToast:"PGN exported",ghNoMoves:"No moves recorded.",
-    heroSub:"{dn} of {tot} lesson steps · {sc}/3 Today’s Dailies · Rating {r}",
+    heroSub:"{dn} of {tot} lesson steps · Daily {dpStatus} · Rating {r}",
     yourStats:"Your Statistics",puzzleRating:"Puzzle Rating",dailyStreak:"Daily Streak",accuracy:"Accuracy",botWdl:"Bot W / D / L",
-    dailyPuzzles:"Daily Puzzles · {day} ({sc}/3)",playLv:"Play Lv.{lvl}",lockedToday:"Locked Today",
-    dailySolvedAll:"All 3 daily puzzles solved! New puzzles unlock in",
-    dailySyncInfo:"Synced to your device date ({day}). Solve Lv.1 → Lv.2 → Lv.3 before midnight.",
-    levelLabel:"Level {lvl} ({diff}) · {cat}",
-    completedToday:"Completed for today",solvePrevFirst:"Solve Level {prev} first to unlock",
+    dailyPuzzles:"Daily Puzzle",playLv:"Solve Today's Puzzle",replayDaily:"Replay Puzzle",lockedToday:"Solved Today",
+    dailyRevealedBadge:"Revealed",dailyReadyBadge:"Today",dailyPracticeBadge:"Practice",
+    dailySolvedAll:"Today's puzzle solved! Next puzzle in",
+    dailyRevealedAll:"Solution viewed. Next puzzle in",
+    dailySyncInfo:"{used} / {tot} unique puzzles · Cycle #{rot}",
+    dailyBestStreak:"Best Streak",dailyUniqueProg:"Unique Played",dailyCycleLbl:"Cycle",
+    dailyResetBtn:"Reset",dailyRevealBtn:"Reveal Solution",dailyHistoryTitle:"Previous Daily Puzzles",
+    dailyHistoryEmpty:"Solved and reviewed daily puzzles will appear here.",
+    dailyHistoryToggleAll:"Show all ({n})",dailyHistoryToggleLess:"Show recent",
+    dailyDbMissing:"Daily Puzzle database could not be loaded offline.",
+    dailySideWhite:"White to move",dailySideBlack:"Black to move",
+    dailyStepProgress:"Move {step}/{tot}",dailyMovesOne:"1 move",dailyMovesMany:"{n} moves",
+    dailySolutionLbl:"Solution",dailyAlreadySolved:"Already solved for today — practice freely!",
+    dailyPracticeNotice:"Reviewing past puzzle {id} · Today's streak unaffected.",
+    dailySolvedNow:"Puzzle solved! {why}",dailyRevealedMsg:"Solution revealed: {line}. {why}",
+    dailyPromptFallback:"Find the best tactical move.",
+    dailyStatusSolved:"Solved ✓",dailyStatusRevealed:"Revealed",dailyStatusFirstTry:"First try",
+    levelLabel:"{diff} · {cat}",
+    completedToday:"Completed for today",solvePrevFirst:"",
     locked:"Locked",continueBtn:"Continue",doneBadge:"Done ✓",
     stepsCount:"{n} interactive steps",stepCount:"{n} interactive step",
     errKingCheck:"Your King is in check! Defend or move the King",
@@ -5262,13 +5318,13 @@ const I18N={
     errLessonPiece:"Legal move, but try moving the lesson’s target piece instead.",
     errLessonGoal:"Legal move, but not the goal of this step — check the prompt or tap Hint.",
     lessonComplete:" Lesson complete!",
-    puzGreatStart:"Great start! Forced response incoming…",
-    puzFinishCombo:"Finish the combination now!",
-    puzWrongCombo:"{san} isn’t the combination move. Try again or tap Hint.",
-    puzWrongSol:"{san} isn’t the solution. Try again or tap Hint.",
+    puzGreatStart:"Correct! Forced response incoming…",
+    puzFinishCombo:"Keep going — find the next forcing move ({step}/{tot})!",
+    puzWrongCombo:"{san} isn’t the best move. Try again, use Hint, or Reveal Solution.",
+    puzWrongSol:"{san} isn’t the solution. Try again, use Hint, or Reveal Solution.",
     puzDefaultMate:"{san} is checkmate!",
     hintSuggested:"Suggested move: {san} ({piece} to {to}).",
-    hintIdeaCombo:"Look for a forcing move (check or sacrifice) that strips away a defender.",
+    hintIdeaCombo:"Look for a forcing sequence (check, capture, or threat) with no escape.",
     hintIdeaTactic:"Look closely for the decisive tactical blow.",
     hintIdeaMate:"Start with checks — which check leaves the king zero escape squares?",
     hintPiece:"Look at the highlighted piece — that’s the one to move.",
@@ -5347,7 +5403,7 @@ const I18N={
     modeCoachHdr:"AI Trainer · Mentor Langsung",
     modeSandboxHdr:"Sandbox · Aturan Bebas",
     modeLearnHdr:"Belajar · {title} {step}/{total}",
-    modeDailyHdr:"Harian Lv.{lvl}/3 · {diff}",
+    modeDailyHdr:"Teka-teki Harian · {diff}",
     language:"Bahasa",langEn:"English",langId:"Indonesia",
     gameMode:"Mode Main",play2p:"2 Pemain",playBot:"Bot",basic2p:"2 Pemain",botVsAi:"Bot",coachGemini:"AI Trainer",sandboxMode:"Sandbox",
     moreModesTitle:"Alat & Riwayat",coachGeminiSub:"Pelatih interaktif dengan saran & umpan balik",sandboxModeSub:"Atur susunan bidak & gabungkan aturan bebas",
@@ -5362,7 +5418,7 @@ const I18N={
     yourTurn:"Giliranmu",waitingTurn:"Menunggu",coachTurn:"Giliran AI Trainer",botTurn:"Giliran Bot",
     solved:"Selesai ✓",white:"Putih",black:"Hitam",
     nextStep:"Langkah berikut →",learningHub:"Pusat Belajar",
-    nextPuzzlesIn:"Teka-teki baru dalam",nextLevel:"Level Berikut ({lvl}/3) →",allDailies:"Semua harian",
+    nextPuzzlesIn:"Teka-teki berikutnya dalam",nextLevel:"Pusat Harian",allDailies:"Pusat Harian",
     newCoachGame:"Main AI Trainer Baru",newBotMatch:"Lawan Bot Baru",newSandboxMatch:"Main Sandbox Baru",playAgain:"Main lagi?",
     restart:"Ulang",undo:"Undo",redo:"Redo",draw:"Gambar",flip:"Balik",hint:"Petunjuk",moves:"Langkah",
     clear:"Hapus",done:"Selesai",
@@ -5488,13 +5544,27 @@ const I18N={
     ghYesDelete:"Hapus",ghYesClear:"Hapus Semua",ghBack:"Kembali",ghClose:"Tutup",
     ghSavedToast:"Pertandingan disimpan ke Riwayat",ghDeletedToast:"Pertandingan dihapus",ghClearedToast:"Riwayat dikosongkan",
     ghExportedToast:"PGN diekspor",ghNoMoves:"Tidak ada langkah.",
-    heroSub:"{dn} dari {tot} langkah belajar · {sc}/3 Harian · Rating {r}",
+    heroSub:"{dn} dari {tot} langkah belajar · Harian {dpStatus} · Rating {r}",
     yourStats:"Statistik Kamu",puzzleRating:"Rating Teka-teki",dailyStreak:"Streak Harian",accuracy:"Akurasi",botWdl:"Bot M / S / K",
-    dailyPuzzles:"Teka-teki Harian · {day} ({sc}/3)",playLv:"Main Lv.{lvl}",lockedToday:"Selesai Hari Ini",
-    dailySolvedAll:"Semua 3 teka-teki harian selesai! Teka-teki baru terbuka dalam",
-    dailySyncInfo:"Tersinkron dengan tanggal perangkat ({day}). Selesaikan Lv.1 → Lv.2 → Lv.3 sebelum tengah malam.",
-    levelLabel:"Level {lvl} ({diff}) · {cat}",
-    completedToday:"Selesai untuk hari ini",solvePrevFirst:"Selesaikan Level {prev} dulu untuk membuka",
+    dailyPuzzles:"Teka-teki Harian",playLv:"Main Teka-teki Hari Ini",replayDaily:"Main Ulang",lockedToday:"Selesai Hari Ini",
+    dailyRevealedBadge:"Terbuka",dailyReadyBadge:"Hari Ini",dailyPracticeBadge:"Latihan",
+    dailySolvedAll:"Teka-teki hari ini selesai! Teka-teki baru dalam",
+    dailyRevealedAll:"Solusi dibuka. Teka-teki baru dalam",
+    dailySyncInfo:"{used} / {tot} teka-teki unik · Siklus #{rot}",
+    dailyBestStreak:"Streak Terbaik",dailyUniqueProg:"Unik Dimainkan",dailyCycleLbl:"Siklus",
+    dailyResetBtn:"Reset",dailyRevealBtn:"Lihat Solusi",dailyHistoryTitle:"Riwayat Teka-teki Harian",
+    dailyHistoryEmpty:"Teka-teki yang selesai atau ditinjau akan tampil di sini.",
+    dailyHistoryToggleAll:"Tampilkan semua ({n})",dailyHistoryToggleLess:"Tampilkan terbaru",
+    dailyDbMissing:"Database Teka-teki Harian gagal dimuat secara offline.",
+    dailySideWhite:"Giliran Putih",dailySideBlack:"Giliran Hitam",
+    dailyStepProgress:"Langkah {step}/{tot}",dailyMovesOne:"1 langkah",dailyMovesMany:"{n} langkah",
+    dailySolutionLbl:"Solusi",dailyAlreadySolved:"Sudah selesai hari ini — bebas latihan ulang!",
+    dailyPracticeNotice:"Meninjau teka-teki lama {id} · Streak hari ini tidak berubah.",
+    dailySolvedNow:"Teka-teki selesai! {why}",dailyRevealedMsg:"Solusi: {line}. {why}",
+    dailyPromptFallback:"Temukan langkah taktis terbaik.",
+    dailyStatusSolved:"Selesai ✓",dailyStatusRevealed:"Terbuka",dailyStatusFirstTry:"Percobaan ke-1",
+    levelLabel:"{diff} · {cat}",
+    completedToday:"Selesai untuk hari ini",solvePrevFirst:"",
     locked:"Terkunci",continueBtn:"Lanjut",doneBadge:"Tuntas ✓",
     stepsCount:"{n} langkah interaktif",stepCount:"{n} langkah interaktif",
     errKingCheck:"Raja kamu lagi skak! Lindungi atau geser Raja",
@@ -5503,13 +5573,13 @@ const I18N={
     errLessonPiece:"Langkah sah, tapi coba gerakkan bidak target pelajaran ini.",
     errLessonGoal:"Langkah sah, tapi belum sesuai tujuan langkah ini — cek arahan atau ketuk Petunjuk.",
     lessonComplete:" Pelajaran selesai!",
-    puzGreatStart:"Awal yang bagus! Lawan wajib membalas…",
-    puzFinishCombo:"Selesaikan kombinasinya sekarang!",
-    puzWrongCombo:"{san} bukan langkah kombinasinya. Coba lagi atau ketuk Petunjuk.",
-    puzWrongSol:"{san} bukan jawabannya. Coba lagi atau ketuk Petunjuk.",
+    puzGreatStart:"Benar! Lawan wajib membalas…",
+    puzFinishCombo:"Lanjutkan — temukan langkah paksa berikutnya ({step}/{tot})!",
+    puzWrongCombo:"{san} bukan langkah terbaik. Coba lagi, gunakan Petunjuk, atau Lihat Solusi.",
+    puzWrongSol:"{san} bukan jawabannya. Coba lagi, gunakan Petunjuk, atau Lihat Solusi.",
     puzDefaultMate:"{san} adalah skakmat!",
     hintSuggested:"Saran langkah: {san} ({piece} ke {to}).",
-    hintIdeaCombo:"Cari langkah paksa (skak atau pengorbanan) yang menyingkirkan penjaga lawan.",
+    hintIdeaCombo:"Cari rangkaian langkah paksa (skak, makan, atau ancaman) tanpa celah.",
     hintIdeaTactic:"Perhatikan baik-baik pukulan taktis yang menentukan.",
     hintIdeaMate:"Mulai dari langkah skak — skak mana yang menutup semua jalan kabur raja?",
     hintPiece:"Lihat bidak yang disorot — bidak itu yang perlu digerakkan.",
@@ -6901,30 +6971,7 @@ const LS=[
   ]}
 ];
 
-/* ---------- Device-Synced Daily Puzzles (3 Escalating Levels Per Day) ---------- */
-const PZ_L1=[
-  {lvl:1,diff:"Easy",c:"Back-Rank Mate",fen:"6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1",t:"Level 1 (Easy): Deliver back-rank checkmate in 1 move.",why:"Ra8# delivers checkmate along the trapped back rank."},
-  {lvl:1,diff:"Easy",c:"Queen Edge Mate",fen:"7k/8/6K1/8/8/8/8/5Q2 w - - 0 1",t:"Level 1 (Easy): Checkmate the cornered king in 1 move.",why:"Qf8# seals the 8th rank while your king guards g7 and h7."},
-  {lvl:1,diff:"Easy",c:"Smothered Mate",fen:"6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",t:"Level 1 (Easy): Strike with your knight for mate in 1.",why:"Nf7# is smothered mate — the black king is boxed in by its own pieces."},
-  {lvl:1,diff:"Easy",c:"Arabian Mate",fen:"7k/2R5/5N2/8/8/8/8/6K1 w - - 0 1",t:"Level 1 (Easy): Knight and rook combine for mate in 1.",why:"Rh7# is classic Arabian checkmate supported by the f6 knight."},
-  {lvl:1,diff:"Easy",c:"Back-Rank Mate",fen:"4r1k1/8/8/8/8/8/5PPP/6K1 b - - 0 1",t:"Level 1 (Easy): Black to move — checkmate in 1 move.",why:"Re1# hits the undefended back rank."},
-  {lvl:1,diff:"Easy",c:"Scholar’s Mate",fen:"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",t:"Level 1 (Easy): Target Black’s weakest square (f7) for mate in 1.",why:"Qxf7# wins instantly with the bishop backing up the queen."},
-  {lvl:1,diff:"Easy",c:"Battery Mate",fen:"5rk1/5ppp/8/8/8/2Q5/1B6/6K1 w - - 0 1",t:"Level 1 (Easy): Queen & Bishop battery — checkmate in 1.",why:"Qxg7# mates on the long diagonal defended by the b2 bishop."}
-];
-const PZ_L2=[
-  {lvl:2,diff:"Medium",c:"Royal Fork",fen:"r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1",sol:"d5c7",t:"Level 2 (Medium): Fork the enemy King and Rook with one jump.",why:"Nc7+ forks e8 and a8; after the king moves, Nxa8 wins the rook."},
-  {lvl:2,diff:"Medium",c:"Absolute Pin",fen:"4k3/8/4q3/8/8/8/5B2/R5K1 w - - 0 1",sol:"a1e1",t:"Level 2 (Medium): Pin Black’s Queen to its King on the e-file.",why:"Re1 pins the queen (defended by Bf2), winning material cleanly."},
-  {lvl:2,diff:"Medium",c:"Diagonal Skewer",fen:"7r/8/8/4k3/8/8/8/4B1K1 w - - 0 1",sol:"e1c3",t:"Level 2 (Medium): Skewer the King to win the corner Rook.",why:"Bc3+ forces the king off the diagonal so Bxh8 captures the rook."},
-  {lvl:2,diff:"Medium",c:"Queen Fork",fen:"r3k3/8/8/8/1Q6/8/8/4K3 w - - 0 1",sol:"b4e4",t:"Level 2 (Medium): Deliver check while attacking the corner Rook.",why:"Qe4+ checks the e8 king and attacks a8 simultaneously."},
-  {lvl:2,diff:"Medium",c:"Knight Fork",fen:"4k3/8/8/3q4/4N3/8/8/4K3 w - - 0 1",sol:"e4f6",t:"Level 2 (Medium): Leap your Knight to fork King and Queen.",why:"Nf6+ forks the e8 king and d5 queen."},
-  {lvl:2,diff:"Medium",c:"Back-Rank Skewer",fen:"4k2q/8/8/8/8/8/R7/4K3 w - - 0 1",sol:"a2a8",t:"Level 2 (Medium): Skewer the King and Queen along the 8th rank.",why:"Ra8+ forces the king aside, winning the h8 queen."}
-];
-const PZ_L3=[
-  {lvl:3,diff:"Hard",c:"Queen Decoy (2 Moves)",fen:"3r2k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1",seq:["e2e8","d8e8","e1e8"],t:"Level 3 (Hard): Sacrificing your Queen forces a back-rank mate in 2.",why:"Qe8+! deflects Rxe8 off the back rank, allowing Rxe8#."},
-  {lvl:3,diff:"Hard",c:"Corner Sac (2 Moves)",fen:"6rk/4Nppp/8/8/8/7Q/3R1PP1/6K1 w - - 0 1",seq:["h3h7","h8h7","d2h2"],t:"Level 3 (Hard): Sacrifice the Queen to rip open the h-file (Mate in 2).",why:"Qxh7+! forces Kxh7, and Rh2# is mate (Ne7 guards g6)."},
-  {lvl:3,diff:"Hard",c:"Corner Trap (2 Moves)",fen:"6k1/5ppp/8/6N1/8/8/5Q2/6K1 w - - 0 1",seq:["f2f7","g8h8","f7f8"],t:"Level 3 (Hard): Drive the King into the corner for Mate in 2.",why:"Qf7+ forces Kh8, then Qf8# seals the back rank."},
-  {lvl:3,diff:"Hard",c:"Philidor Mate (2 Moves)",fen:"5r1k/6pp/8/6N1/8/1Q6/B7/6K1 w - - 0 1",seq:["b3g8","f8g8","g5f7"],t:"Level 3 (Hard): Classic Smothered Mate combination in 2 moves.",why:"Qg8+! (protected by Ba2) forces Rxg8, trapping the king for Nf7#."}
-];
+/* Obsolete 17-puzzle banks removed — replaced by offline www/daily_puzzles_db.js (1,004 verified puzzles) */
 
 const LS_ID=[
   {mod:"1. Penguasaan Bidak & Aturan Khusus",t:"Pion & Promosi",s:[
@@ -6971,91 +7018,266 @@ const LS_ID=[
     {tx:"Outpost adalah kotak yang tak bisa diserang pion lawan. Tanamkan Kudamu di kotak outpost d5.",idea:"Lompatkan Kuda ke d5 dengan dukungan pion e4.",why:"Nd5 mendominasi papan karena Hitam tak punya pion c atau e lagi untuk mengusirnya."}
   ]}
 ];
-const PZ_ID={
-  "Back-Rank Mate":"Skakmat Baris Belakang","Queen Edge Mate":"Skakmat Tepi Menteri","Smothered Mate":"Skakmat Tercekik",
-  "Arabian Mate":"Skakmat Arab","Scholar’s Mate":"Skakmat Pelajar","Battery Mate":"Skakmat Baterai",
-  "Royal Fork":"Garpuan Raja","Absolute Pin":"Pin Mutlak","Diagonal Skewer":"Skewer Diagonal",
-  "Queen Fork":"Garpuan Menteri","Knight Fork":"Garpuan Kuda","Back-Rank Skewer":"Skewer Baris Belakang",
-  "Queen Decoy (2 Moves)":"Umpan Menteri (2 Langkah)","Corner Sac (2 Moves)":"Korban Pojok (2 Langkah)",
-  "Corner Trap (2 Moves)":"Jebakan Pojok (2 Langkah)","Philidor Mate (2 Moves)":"Skakmat Philidor (2 Langkah)",
-  Easy:"Mudah",Medium:"Sedang",Hard:"Sulit"
+/* =========================================================================
+   Daily Puzzle Subsystem (Offline Database · 1,004 Verified Unique Puzzles)
+   ========================================================================= */
+const DP_DIFF_ID={
+  Beginner:"Pemula",Easy:"Mudah",Medium:"Sedang",Hard:"Sulit",Expert:"Ahli"
 };
-const PZ_STEP_ID={
-  "6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1":["Level 1 (Mudah): Beri skakmat baris belakang dalam 1 langkah.","Ra8# memberi skakmat di baris belakang yang terkurung."],
-  "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1":["Level 1 (Mudah): Skakmat raja yang terpojok dalam 1 langkah.","Qf8# menutup baris ke-8 sementara rajamu menjaga g7 dan h7."],
-  "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1":["Level 1 (Mudah): Serang dengan kudamu untuk skakmat dalam 1 langkah.","Nf7# adalah skakmat tercekik — raja hitam terkepung bidaknya sendiri."],
-  "7k/2R5/5N2/8/8/8/8/6K1 w - - 0 1":["Level 1 (Mudah): Kuda dan benteng bekerja sama untuk skakmat dalam 1 langkah.","Rh7# adalah skakmat Arab klasik dengan dukungan kuda f6."],
-  "4r1k1/8/8/8/8/8/5PPP/6K1 b - - 0 1":["Level 1 (Mudah): Giliran Hitam — skakmat dalam 1 langkah.","Re1# menghantam baris belakang yang tak terjaga."],
-  "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4":["Level 1 (Mudah): Incar titik terlemah Hitam (f7) untuk skakmat 1 langkah.","Qxf7# langsung menang dengan dukungan gajah c4."],
-  "5rk1/5ppp/8/8/8/2Q5/1B6/6K1 w - - 0 1":["Level 1 (Mudah): Baterai Menteri & Gajah — skakmat dalam 1 langkah.","Qxg7# skakmat di diagonal panjang dengan bantuan gajah b2."],
-  "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1":["Level 2 (Sedang): Garpu Raja dan Benteng lawan dengan satu lompatan.","Nc7+ menggaruk e8 dan a8; setelah raja pindah, Nxa8 merebut benteng."],
-  "4k3/8/4q3/8/8/8/5B2/R5K1 w - - 0 1":["Level 2 (Sedang): Pin Menteri Hitam ke Rajanya di lajur-e.","Re1 mem-pin menteri (dijaga Bf2), menang materi dengan bersih."],
-  "7r/8/8/4k3/8/8/8/4B1K1 w - - 0 1":["Level 2 (Sedang): Skewer Raja untuk merebut Benteng di pojok.","Bc3+ memaksa raja menyingkir dari diagonal sehingga Bxh8 memakan benteng."],
-  "r3k3/8/8/8/1Q6/8/8/4K3 w - - 0 1":["Level 2 (Sedang): Beri skak sekaligus menyerang Benteng di pojok.","Qe4+ menskak raja e8 dan mengancam a8 secara bersamaan."],
-  "4k3/8/8/3q4/4N3/8/8/4K3 w - - 0 1":["Level 2 (Sedang): Lompatkan Kuda untuk menggaruk Raja dan Menteri.","Nf6+ menggaruk raja e8 dan menteri d5."],
-  "4k2q/8/8/8/8/8/R7/4K3 w - - 0 1":["Level 2 (Sedang): Skewer Raja dan Menteri di sepanjang baris ke-8.","Ra8+ memaksa raja bergeser, memenangkan menteri h8."],
-  "3r2k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1":["Level 3 (Sulit): Mengorbankan Menteri memaksa skakmat baris belakang dalam 2 langkah.","Qe8+! mengalihkan Rxe8 dari baris belakang sehingga Rxe8# menamatkan game."],
-  "6rk/4Nppp/8/8/8/7Q/3R1PP1/6K1 w - - 0 1":["Level 3 (Sulit): Korbankan Menteri untuk membuka lajur-h (Skakmat 2 Langkah).","Qxh7+! memaksa Kxh7, lalu Rh2# skakmat (Ne7 menjaga g6)."],
-  "6k1/5ppp/8/6N1/8/8/5Q2/6K1 w - - 0 1":["Level 3 (Sulit): Desak Raja ke pojok untuk Skakmat dalam 2 Langkah.","Qf7+ memaksa Kh8, lalu Qf8# menutup baris belakang."],
-  "5r1k/6pp/8/6N1/8/1Q6/B7/6K1 w - - 0 1":["Level 3 (Sulit): Kombinasi Skakmat Tercekik klasik dalam 2 langkah.","Qg8+! (dilindungi Ba2) memaksa Rxg8, mengurung raja untuk Nf7#."]
+const DP_THEME_ID={
+  "Checkmate in One":"Skakmat 1 Langkah",
+  "Checkmate in Two":"Skakmat 2 Langkah",
+  "Checkmate in Three+":"Skakmat 3+ Langkah",
+  "Fork":"Garpuan (Fork)",
+  "Pin":"Pin",
+  "Skewer":"Skewer",
+  "Discovered Attack":"Serangan Terungkap",
+  "Double Check":"Skak Ganda",
+  "Deflection":"Pengalihan (Deflection)",
+  "Decoy":"Umpan (Decoy)",
+  "Overloading":"Beban Ganda (Overloading)",
+  "Removing the Defender":"Singkirkan Penjaga",
+  "Zwischenzug":"Langkah Antara",
+  "Interference":"Interferensi",
+  "Back-Rank Tactics":"Taktik Baris Belakang",
+  "Trapped Piece":"Bidak Terjebak",
+  "Promotion Tactics":"Taktik Promosi",
+  "Endgame Tactics":"Taktik Akhir",
+  "Defensive Resource":"Pertahanan Kritis",
+  "Winning Material":"Menang Materi",
+  "Positional Combination":"Kombinasi Posisional"
+};
+const DP_DIFF_CLS={
+  Beginner:"d-beg",Easy:"d-easy",Medium:"d-med",Hard:"d-hard",Expert:"d-exp"
+};
+const DP_DIFF_RATING={
+  Beginner:10,Easy:14,Medium:20,Hard:26,Expert:34
 };
 const lMod=i=>P.lang==="id"?LS_ID[i].mod:LS[i].mod;
 const lTitle=i=>P.lang==="id"?LS_ID[i].t:LS[i].t;
 const lStep=(li,si)=>P.lang==="id"?Object.assign({},LS[li].s[si],LS_ID[li].s[si]):LS[li].s[si];
-const pDiff=p=>P.lang==="id"?(PZ_ID[p.diff]||p.diff):p.diff;
-const pCat=p=>P.lang==="id"?(PZ_ID[p.c]||p.c):p.c;
-const pText=p=>P.lang==="id"&&PZ_STEP_ID[p.fen]?PZ_STEP_ID[p.fen][0]:p.t;
-const pWhy=p=>P.lang==="id"&&PZ_STEP_ID[p.fen]?PZ_STEP_ID[p.fen][1]:p.why;
 
 if(typeof Chess!=="function"){
   $("#status-bar").innerHTML=`<span class="status-txt" style="color:var(--err)">chess.js failed to load from CDN.</span>`;
   return;
 }
 
-const mateMove=fen=>{const g=new Chess(fen);return g.moves({verbose:true}).find(m=>{g.move(m);const r=g.in_checkmate();g.undo();return r})};
-const PZ_POOLS=[
-  PZ_L1.filter(p=>!!mateMove(p.fen)),
-  PZ_L2.filter(p=>new Chess(p.fen).moves({verbose:true}).some(m=>m.from+m.to===p.sol)),
-  PZ_L3.filter(p=>p.seq&&p.seq.length===3)
-];
-let activeDailyDay=todayKey();
-function getTodayPuzzles(){
-  const n=localDayNumber();
-  return [
-    PZ_POOLS[0][((n%PZ_POOLS[0].length)+PZ_POOLS[0].length)%PZ_POOLS[0].length],
-    PZ_POOLS[1][(((n*3+1)%PZ_POOLS[1].length)+PZ_POOLS[1].length)%PZ_POOLS[1].length],
-    PZ_POOLS[2][(((n*2+2)%PZ_POOLS[2].length)+PZ_POOLS[2].length)%PZ_POOLS[2].length]
-  ];
-}
-function getDailyState(){
-  const day=todayKey(),yest=yesterdayKey();
-  let changed=false;
-  if(P.pz.lastDay&&P.pz.lastDay!==day&&P.pz.lastDay!==yest&&P.pz.st!==0){
-    P.pz.st=0;changed=true;
+const mateMove=fen=>{
+  try{
+    const g=new Chess(fen);
+    return g.moves({verbose:true}).find(m=>{g.move(m);const r=g.in_checkmate();g.undo();return r})||null;
+  }catch(e){return null}
+};
+
+function dpValidateEntry(p){
+  if(!p||typeof p!=="object")return false;
+  if(typeof p.id!=="string"||!p.id)return false;
+  if(typeof p.fen!=="string"||p.fen.split(/\s+/).length<4)return false;
+  if(!Array.isArray(p.moves)||p.moves.length===0||p.moves.length%2===0)return false;
+  for(let i=0;i<p.moves.length;i++){
+    if(typeof p.moves[i]!=="string"||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(p.moves[i]))return false;
   }
-  const cur=P.pz.daily[day];
-  if(!cur||!Array.isArray(cur.done)||cur.done.length!==3){
-    P.pz.daily={[day]:{done:[false,false,false]}};
-    changed=true;
+  return true;
+}
+
+let _dpListCache=null,_dpMapCache=null;
+function dpLoadDatabase(){
+  if(_dpListCache)return _dpListCache;
+  const raw=(typeof window!=="undefined"&&Array.isArray(window.ROOKIE_DAILY_PUZZLES))?window.ROOKIE_DAILY_PUZZLES:[];
+  const valid=[];
+  const map=new Map();
+  const seenIds=new Set();
+  for(let i=0;i<raw.length;i++){
+    const p=raw[i];
+    if(!dpValidateEntry(p)||seenIds.has(p.id))continue;
+    seenIds.add(p.id);
+    valid.push(p);
+    map.set(p.id,p);
+  }
+  _dpListCache=valid;
+  _dpMapCache=map;
+  return _dpListCache;
+}
+function dpGetById(id){
+  dpLoadDatabase();
+  return (_dpMapCache&&_dpMapCache.get(id))||null;
+}
+function dpTotalCount(){return dpLoadDatabase().length}
+function dpDiffLabel(p){const d=(p&&p.difficulty)||"Easy";return P.lang==="id"?(DP_DIFF_ID[d]||d):d}
+function dpThemeLabel(p){const th=(p&&p.theme)||"Tactics";return P.lang==="id"?(DP_THEME_ID[th]||th):th}
+function dpDiffCls(p){return DP_DIFF_CLS[(p&&p.difficulty)||"Easy"]||"d-easy"}
+function dpPlayerMoveCount(p){return p&&Array.isArray(p.moves)?Math.ceil(p.moves.length/2):1}
+function dpPromptText(p){
+  if(!p)return t("dailyPromptFallback");
+  if(P.lang==="id"){
+    const side=p.turn==="b"?"Hitam":"Putih";
+    const mc=dpPlayerMoveCount(p);
+    const th=dpThemeLabel(p);
+    if(p.mate>=1)return `Giliran ${side} — temukan skakmat dalam ${p.mate} langkah.`;
+    if(mc>1)return `Giliran ${side} — temukan kombinasi ${mc} langkah (${th}).`;
+    return `Giliran ${side} — temukan langkah terbaik (${th}).`;
+  }
+  return p.prompt||t("dailyPromptFallback");
+}
+function dpWhyText(p){
+  if(!p)return "";
+  if(P.lang==="id"){
+    const th=dpThemeLabel(p);
+    if(p.mate>=1)return `Pola ${th} memaksa skakmat tanpa jalan kabur bagi raja lawan.`;
+    return `Langkah ini mengeksekusi taktik ${th} untuk keunggulan yang menentukan.`;
+  }
+  return p.why||"";
+}
+const pDiff=p=>dpDiffLabel(p);
+const pCat=p=>dpThemeLabel(p);
+const pText=p=>dpPromptText(p);
+const pWhy=p=>dpWhyText(p);
+
+function dpHashStr(s){
+  let h=0x811c9dc5;
+  const str=String(s||"");
+  for(let i=0;i<str.length;i++){
+    h^=str.charCodeAt(i);
+    h=Math.imul(h,0x01000193)>>>0;
+  }
+  return h>>>0;
+}
+function dpFormatDateLabel(dayStr){
+  if(!dayStr||!/^\d{4}-\d{2}-\d{2}$/.test(dayStr))return String(dayStr||"");
+  const [y,m,d]=dayStr.split("-").map(Number);
+  try{
+    const dt=new Date(y,m-1,d);
+    return dt.toLocaleDateString(P.lang==="id"?"id-ID":"en-US",{weekday:"short",year:"numeric",month:"short",day:"numeric"});
+  }catch(e){return dayStr}
+}
+function dpGetSolutionSanLine(p){
+  if(!p||!Array.isArray(p.moves))return "";
+  try{
+    const g=new Chess(p.fen);
+    const parts=[];
+    for(let i=0;i<p.moves.length;i++){
+      const u=p.moves[i];
+      const mv=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});
+      if(!mv)break;
+      if(i%2===0){
+        const mn=Math.floor(i/2)+1;
+        parts.push(`${mn}. ${mv.san}`);
+      }else{
+        parts.push(mv.san);
+      }
+    }
+    return parts.join(" ");
+  }catch(e){return (p.moves||[]).join(" ")}
+}
+function dpEnsureValidStreak(){
+  const day=todayKey(),yest=yesterdayKey(),z=P.pz;
+  let changed=false;
+  if(z.lastDay&&z.lastDay!==day&&z.lastDay!==yest&&z.st!==0){
+    z.st=0;changed=true;
+  }
+  if(z.activeDay!==day){
+    z.activeDay=day;changed=true;
   }
   if(changed)save();
-  return P.pz.daily[day];
 }
-function allDoneToday(){return getDailyState().done.every(Boolean)}
-function dailyUnlockedCount(){
-  const d=getDailyState().done;
-  if(!d[0])return 1;
-  if(!d[1])return 2;
-  return 3;
+function dpPickNextPuzzleId(dayStr){
+  const db=dpLoadDatabase();
+  if(!db.length)return null;
+  const z=P.pz;
+  const validSet=new Set(db.map(p=>p.id));
+  // Prune any retired IDs if DB changed
+  let used=Array.isArray(z.usedIds)?z.usedIds.filter(id=>validSet.has(id)):[];
+  let prevTail=Array.isArray(z.prevTail)?z.prevTail.filter(id=>validSet.has(id)):[];
+  const usedSet=new Set(used);
+
+  // Full rotation exhaustion -> start a fresh cycle while avoiding previous rotation's tail
+  if(usedSet.size>=db.length){
+    prevTail=used.slice(-Math.min(35,Math.floor(db.length/4)));
+    used=[];
+    usedSet.clear();
+    z.rotation=(z.rotation||1)+1;
+    z.prevTail=prevTail;
+  }
+
+  let pool=db.filter(p=>!usedSet.has(p.id));
+  if(prevTail.length&&pool.length>prevTail.length){
+    const tailSet=new Set(prevTail);
+    const filtered=pool.filter(p=>!tailSet.has(p.id));
+    if(filtered.length)pool=filtered;
+  }
+  if(!pool.length)return db[0].id;
+
+  // Deterministic pseudo-random pick based on date + rotation + progress
+  const idx=dpHashStr(`${dayStr}|rot:${z.rotation||1}|u:${used.length}`)%pool.length;
+  const chosen=pool[idx];
+  used.push(chosen.id);
+  z.usedIds=used;
+  return chosen.id;
 }
-function isPuzzleUnlocked(i){
-  const d=getDailyState().done;
-  if(allDoneToday())return false;
-  if(i===0)return !d[0];
-  if(i===1)return d[0]&&!d[1];
-  if(i===2)return d[1]&&!d[2];
-  return false;
+function getDailyPuzzleForDate(dayStr){
+  const db=dpLoadDatabase();
+  if(!db.length)return null;
+  const day=dayStr||todayKey();
+  const z=P.pz;
+  z.dayMap=(z.dayMap&&typeof z.dayMap==="object")?z.dayMap:{};
+  const mappedId=z.dayMap[day];
+  if(mappedId){
+    const found=dpGetById(mappedId);
+    if(found){
+      if(!z.usedIds.includes(found.id)){z.usedIds.push(found.id);save();}
+      return found;
+    }
+  }
+  const pickedId=dpPickNextPuzzleId(day);
+  if(!pickedId)return null;
+  z.dayMap[day]=pickedId;
+  save();
+  return dpGetById(pickedId);
 }
+function getTodayDailyPuzzle(){
+  dpEnsureValidStreak();
+  return getDailyPuzzleForDate(todayKey());
+}
+function getDailyHistoryEntry(dayStr,puzzleId){
+  const hist=Array.isArray(P.pz.history)?P.pz.history:[];
+  if(dayStr){
+    const byDay=hist.find(h=>h.date===dayStr);
+    if(byDay)return byDay;
+  }
+  if(puzzleId)return hist.find(h=>h.id===puzzleId)||null;
+  return null;
+}
+function getDailyProgressMeta(){
+  dpEnsureValidStreak();
+  const day=todayKey();
+  const totalCount=dpTotalCount();
+  const puzzle=getTodayDailyPuzzle();
+  const entry=puzzle?getDailyHistoryEntry(day,puzzle.id):null;
+  const usedCount=Math.min(totalCount,(P.pz.usedIds||[]).length);
+  const solvedToday=!!(entry&&entry.status==="solved");
+  const revealedToday=!!(entry&&entry.status==="revealed");
+  return {
+    day,
+    puzzle,
+    entry,
+    totalCount,
+    usedCount,
+    remaining:Math.max(0,totalCount-usedCount),
+    rotation:P.pz.rotation||1,
+    solvedToday,
+    revealedToday,
+    streak:P.pz.st||0,
+    bestStreak:Math.max(P.pz.bestSt||0,P.pz.st||0)
+  };
+}
+function getActiveDailyPuzzle(){
+  if(S.pzActiveId){
+    const byId=dpGetById(S.pzActiveId);
+    if(byId)return byId;
+  }
+  return getTodayDailyPuzzle();
+}
+let activeDailyDay=todayKey();
 
 /* ---------- Non-Blocking 5-Tier Minimax Web Worker AI + Opening Book ---------- */
 const AI_WORKER_SRC=`
@@ -9768,6 +9990,12 @@ const S={
   pi:0,
   pzStep:0,
   pzBusy:false,
+  pzActiveId:"",
+  pzActiveDay:"",
+  pzPractice:false,
+  pzRevealed:false,
+  pzAttempts:0,
+  pzHistAll:false,
   tried:false,
   over:"",
   overSpec:null,
@@ -9952,7 +10180,7 @@ function sideOK(){
   if(S.mode==="bvb")return false;
   if(S.mode==="bot"||S.mode==="coach")return !S.busy&&!S.over&&!S.coachPending&&S.g.turn()===S.col;
   if(S.mode==="sandbox")return !S.busy&&!S.over;
-  if(S.mode==="puz")return !S.solved&&!S.over&&!S.pzBusy;
+  if(S.mode==="puz")return !S.solved&&!S.pzRevealed&&!S.over&&!S.pzBusy;
   if(S.mode==="learn")return !S.solved&&!S.over;
   return !S.over;
 }
@@ -10731,7 +10959,7 @@ function resetBoardState(){
   S.sel=null;S.legal=[];S.last=null;
   S.h=0;S.hint=null;S.hintArrow=null;S.hm="";S.hmSpec=null;
   S.redo=[];S.solved=false;
-  S.pzStep=0;S.pzBusy=false;
+  S.pzStep=0;S.pzBusy=false;S.pzRevealed=false;S.pzAttempts=0;
   S.bad=false;S.msgSpec=null;S.ex="";S.exSpec=null;S.tried=false;S.over="";S.overSpec=null;
   S.mateWin="";S.mateReason="";S.mateModalOpen=false;S.postgameCollapsed=false;
   S.coachArrows=[];S.coachPending=null;S.coachPreFen="";
@@ -12071,22 +12299,56 @@ function startLesson(li,si){
   S.msg=cur().tx;
   render();
 }
-function startPuzzle(pi){
-  const list=getTodayPuzzles();
+function startPuzzle(puzzleId,practiceMode){
+  let p=null,isPractice=false;
+  if(typeof puzzleId==="string"&&puzzleId){
+    p=dpGetById(puzzleId);
+    isPractice=!!practiceMode;
+  }
+  if(!p){
+    p=getTodayDailyPuzzle();
+    isPractice=false;
+  }
+  if(!p){
+    S.mode="puz";S.tab="me";
+    toast(t("dailyDbMissing"));
+    render();
+    return;
+  }
   S.mode="puz";S.tab="play";
-  if(pi!==undefined)S.pi=pi;
-  const p=list[S.pi];
+  S.pzActiveId=p.id;
+  S.pzActiveDay=todayKey();
+  S.pzPractice=isPractice;
   loadFen(p.fen);
   S.flip=S.g.turn()==="b";
+  S.pzStep=0;S.pzBusy=false;S.pzRevealed=false;S.pzAttempts=0;S.solved=false;S.tried=false;
   S.msgSpec={type:"puzPrompt"};
   S.msg=pText(p);
+  render();
+}
+function revealDailySolution(){
+  if(S.mode!=="puz")return;
+  const p=getActiveDailyPuzzle();
+  if(!p||!Array.isArray(p.moves)||!p.moves.length)return;
+  cancelAI();
+  loadFen(p.fen);
+  S.flip=S.g.turn()==="b";
+  S.pzStep=0;S.pzBusy=false;S.pzRevealed=true;S.solved=false;S.bad=false;
+  const first=p.moves[0];
+  S.hint=[first.slice(0,2),first.slice(2,4)];
+  S.hintArrow={a:first.slice(0,2),b:first.slice(2,4),c:"var(--ac)",hint:1};
+  const line=dpGetSolutionSanLine(p);
+  S.msgSpec={type:"puzRevealed",line};
+  S.msg=t("dailyRevealedMsg",{line,why:pWhy(p)});
+  if(!S.pzPractice)recordDailyReveal(p);
+  SND.click();
   render();
 }
 function restartCurrent(){
   S.botAwareness=null;
   if(S.replay)exitReplayMode(true);
   if(S.mode==="learn")startLesson();
-  else if(S.mode==="puz")startPuzzle();
+  else if(S.mode==="puz")startPuzzle(S.pzActiveId||undefined,S.pzPractice);
   else if(S.mode==="bot"){S.colorModalOpen=true;render()}
   else if(S.mode==="bvb")startBotVsBot();
   else if(S.mode==="coach")startCoach();
@@ -14203,56 +14465,49 @@ function doMove(f,t,pr,fromDrag){
       SND.err();
     }
   }else if(S.mode==="puz"){
-    const pzList=getTodayPuzzles(),p=pzList[S.pi];
-    if(p.seq){
-      const exp=p.seq[S.pzStep*2];
-      if(f+t===exp){
-        if(S.pzStep===0){
-          S.pzStep=1;S.pzBusy=true;
-          setMsg("puzGreatStart");
-          clrDraw();render(animObj);
-          const tk=S.tok;
-          setTimeout(()=>{
-            if(tk!==S.tok||S.mode!=="puz"||!S.pzBusy)return;
-            const r=p.seq[1];
-            const om=S.g.move({from:r.slice(0,2),to:r.slice(2,4),promotion:"q"});
-            S.pzBusy=false;
-            if(om){
-              S.last=[om.from,om.to];
-              setMsg("puzFinishCombo");
-              render({m:om});
-            }else renderUIOnly();
-          },360);
-          return;
-        }else{
-          S.msgSpec={type:"puzSolved",san:m.san};
-          S.msg=pWhy(p)+" ✓";
-          S.solved=true;
-          recordPz(true);
-          animObj.sfx=false;
-          SND.ok();
-        }
-      }else{
-        g.undo();S.last=null;setExplain(null);S.bad=true;animObj=null;
-        setMsg("puzWrongCombo",{san:m.san});
-        SND.err();
-        recordPz(false);
+    const p=getActiveDailyPuzzle();
+    if(!p){g.undo();return;}
+    const moves=p.moves||[];
+    const totalPlayerMoves=Math.ceil(moves.length/2);
+    const exp=moves[S.pzStep*2]||"";
+    const uciPlayed=f+t+(pr||"");
+    const isPromoMatch=exp.length===5?uciPlayed===exp:(f+t===exp.slice(0,4));
+    const altMateOk=(moves.length===1&&(p.allowAnyMate1||p.mate===1)&&g.in_checkmate());
+    if(isPromoMatch||altMateOk){
+      const nextPlyIdx=S.pzStep*2+1;
+      if(nextPlyIdx<moves.length&&!g.in_checkmate()){
+        S.pzStep++;
+        S.pzBusy=true;
+        setMsg("puzGreatStart");
+        clrDraw();render(animObj);
+        const tk=S.tok;
+        const replyUci=moves[nextPlyIdx];
+        setTimeout(()=>{
+          if(tk!==S.tok||S.mode!=="puz"||!S.pzBusy)return;
+          const om=S.g.move({from:replyUci.slice(0,2),to:replyUci.slice(2,4),promotion:replyUci[4]||"q"});
+          S.pzBusy=false;
+          if(om){
+            S.last=[om.from,om.to];
+            setExplain(om,S.g,"");
+            S.msgSpec={type:"puzStep",step:S.pzStep+1,tot:totalPlayerMoves};
+            S.msg=t("puzFinishCombo",{step:S.pzStep+1,tot:totalPlayerMoves});
+            render({m:om});
+          }else renderUIOnly();
+        },380);
+        return;
       }
+      S.msgSpec={type:"puzSolved",san:m.san};
+      S.msg=t("dailySolvedNow",{why:pWhy(p)||t("puzDefaultMate",{san:m.san})})+" ✓";
+      S.solved=true;
+      recordPz(true,p);
+      animObj.sfx=false;
+      SND.ok();
     }else{
-      const ok=p.sol?(f+t===p.sol):m.san.endsWith("#");
-      if(ok){
-        S.msgSpec={type:"puzSolved",san:m.san};
-        S.msg=(pWhy(p)||t("puzDefaultMate",{san:m.san}))+" ✓";
-        S.solved=true;
-        recordPz(true);
-        animObj.sfx=false;
-        SND.ok();
-      }else{
-        g.undo();S.last=null;setExplain(null);S.bad=true;animObj=null;
-        setMsg("puzWrongSol",{san:m.san});
-        SND.err();
-        recordPz(false);
-      }
+      g.undo();S.last=null;setExplain(null);S.bad=true;animObj=null;
+      S.pzAttempts=(S.pzAttempts||0)+1;
+      setMsg(moves.length>1?"puzWrongCombo":"puzWrongSol",{san:m.san});
+      SND.err();
+      recordPz(false,p);
     }
   }else{
     if(S.mode==="basic"||S.mode==="bot"||S.mode==="coach"||S.mode==="sandbox"){
@@ -14305,26 +14560,77 @@ function shakeSq(sq){
   ],{duration:240});
 }
 
-function recordPz(ok){
-  const pzList=getTodayPuzzles(),p=pzList[S.pi],z=P.pz,ds=getDailyState(),day=todayKey();
-  if(ok){
-    if(!ds.done[S.pi])ds.done[S.pi]=true;
-    if(allDoneToday()&&z.lastDay!==day){
-      const prevDay=z.lastDay;
-      z.lastDay=day;
-      z.st=(prevDay===yesterdayKey())?(z.st||0)+1:1;
+function dpUpsertHistory(dayStr,p,status,attempts,firstTry,ratingDelta){
+  const z=P.pz;
+  z.history=Array.isArray(z.history)?z.history:[];
+  const existing=z.history.find(h=>h.date===dayStr&&h.id===p.id);
+  if(existing){
+    // Never downgrade a solved puzzle back to revealed
+    if(existing.status==="solved")return;
+    existing.status=status;
+    existing.attempts=Math.max(existing.attempts||0,attempts||0);
+    if(status==="solved"){
+      existing.firstTry=!!firstTry;
+      existing.ratingDelta=ratingDelta||0;
     }
-    if(!S.tried){
-      z.a++;z.cat[p.c]=z.cat[p.c]||{a:0,s:0};z.cat[p.c].a++;
-      z.s++;z.cat[p.c].s++;
-      z.r+=12;
+    return;
+  }
+  z.history.unshift({
+    id:p.id,
+    date:dayStr,
+    theme:p.theme,
+    difficulty:p.difficulty,
+    status,
+    attempts:Math.max(1,attempts||1),
+    firstTry:!!firstTry,
+    ratingDelta:ratingDelta||0
+  });
+  if(z.history.length>1500)z.history.length=1500;
+}
+function recordDailyReveal(p){
+  if(!p||S.pzPractice)return;
+  const day=todayKey();
+  const prev=getDailyHistoryEntry(day,p.id);
+  if(prev&&prev.status==="solved")return;
+  dpUpsertHistory(day,p,"revealed",Math.max(1,S.pzAttempts||1),false,0);
+  save();
+}
+function recordPz(ok,pArg){
+  const p=pArg||getActiveDailyPuzzle();
+  if(!p||S.pzPractice)return;
+  const z=P.pz,day=todayKey();
+  const themeKey=p.theme||"Tactics";
+  const prev=getDailyHistoryEntry(day,p.id);
+  const alreadyCompleted=!!(prev&&(prev.status==="solved"||prev.status==="revealed"));
+
+  if(ok){
+    const firstTry=!S.tried&&!S.pzRevealed&&(S.pzAttempts||0)===0;
+    let delta=0;
+    if(!alreadyCompleted){
+      // Update daily streak only on first real solve of today's puzzle (not after reveal)
+      if(z.lastDay!==day){
+        const prevDay=z.lastDay;
+        z.lastDay=day;
+        z.st=(prevDay===yesterdayKey())?(z.st||0)+1:1;
+        if(z.st>(z.bestSt||0))z.bestSt=z.st;
+      }
+      z.cat[themeKey]=z.cat[themeKey]||{a:0,s:0};
+      if(!S.tried){
+        z.a++;z.cat[themeKey].a++;
+      }
+      z.s++;z.cat[themeKey].s++;
+      delta=firstTry?(DP_DIFF_RATING[p.difficulty]||14):Math.max(4,Math.round((DP_DIFF_RATING[p.difficulty]||14)*0.35));
+      z.r=(z.r||800)+delta;
+      dpUpsertHistory(day,p,"solved",(S.pzAttempts||0)+1,firstTry,delta);
     }
     S.tried=true;save();
     return;
   }
-  if(S.tried)return;
-  z.a++;z.cat[p.c]=z.cat[p.c]||{a:0,s:0};z.cat[p.c].a++;
-  z.r=Math.max(400,z.r-8);
+  if(alreadyCompleted||S.tried)return;
+  z.a++;
+  z.cat[themeKey]=z.cat[themeKey]||{a:0,s:0};
+  z.cat[themeKey].a++;
+  z.r=Math.max(400,(z.r||800)-8);
   S.tried=true;save();
 }
 
@@ -14384,7 +14690,7 @@ function undo(){
   if(!g.history().length)return;
   const vsAiTurn=(S.mode==="bot"||S.mode==="coach")&&g.turn()===S.col&&g.history().length>=2;
   let n=vsAiTurn?2:1;
-  if(S.mode==="puz"&&S.pzStep===1&&g.history().length>=2){n=2;S.pzStep=0}
+  if(S.mode==="puz"&&S.pzStep>0&&g.history().length>=2){n=2;S.pzStep--}
   S.over="";S.overSpec=null;
   let lastAnim=null,undone=0;
   if(!Array.isArray(S.redoTimings))S.redoTimings=[];
@@ -14403,7 +14709,7 @@ function undo(){
   if(isAutoFlipTurn())S.flip=g.turn()==="b";
   S.solved=false;S.sel=null;S.legal=[];S.hint=null;S.hintArrow=null;S.hm="";S.hmSpec=null;S.bad=false;
   if(S.mode==="learn"){S.msgSpec={type:"lessonStep"};S.msg=cur().tx;}
-  else if(S.mode==="puz"){S.msgSpec={type:"puzPrompt"};S.msg=pText(getTodayPuzzles()[S.pi]);}
+  else if(S.mode==="puz"){const p=getActiveDailyPuzzle();S.msgSpec={type:"puzPrompt"};S.msg=pText(p);}
   else if(S.mode==="coach"){setMsg("");setCoach("coachUndone");}
   else setMsg("");
   clrDraw();
@@ -14449,8 +14755,12 @@ function redo(){
     const s=cur();
     S.solved=(lastM.from===s.best.slice(0,2)&&s.acc.includes(lastM.to))||(!!s.accMate&&g.in_checkmate());
   }else if(S.mode==="puz"){
-    const p=getTodayPuzzles()[S.pi];
-    S.solved=p.seq?(lastM.from+lastM.to===p.seq[p.seq.length-1]):(p.sol?(lastM.from+lastM.to===p.sol):lastM.san.endsWith("#"));
+    const p=getActiveDailyPuzzle();
+    const moves=(p&&p.moves)||[];
+    const played=lastM.from+lastM.to+(lastM.promotion||"");
+    const lastExp=moves[moves.length-1]||"";
+    const mMatch=lastExp.length===5?played===lastExp:(lastM.from+lastM.to===lastExp.slice(0,4));
+    S.solved=!!p&&(mMatch||(moves.length===1&&(p.allowAnyMate1||p.mate===1)&&g.in_checkmate()));
   }
   endCheck();
   clrDraw();
@@ -14538,21 +14848,17 @@ function hint(){
   let b,ideaKey,ideaText,whyText;
   if(S.mode==="learn"){const s=cur();b=[s.best.slice(0,2),s.best.slice(2)];ideaText=s.idea;whyText=s.why}
   else{
-    const p=getTodayPuzzles()[S.pi];
-    if(p.seq){
-      const mv=p.seq[S.pzStep*2];
-      b=[mv.slice(0,2),mv.slice(2)];
-      ideaKey="hintIdeaCombo";
-      whyText=pWhy(p);
-    }else if(p.sol){
-      b=[p.sol.slice(0,2),p.sol.slice(2)];
-      ideaKey="hintIdeaTactic";
+    const p=getActiveDailyPuzzle();
+    const moves=(p&&p.moves)||[];
+    const mv=moves[S.pzStep*2]||moves[0];
+    if(mv){
+      b=[mv.slice(0,2),mv.slice(2,4)];
+      ideaKey=(p&&p.mate===1)?"hintIdeaMate":(moves.length>1?"hintIdeaCombo":"hintIdeaTactic");
       whyText=pWhy(p);
     }else{
-      const m=mateMove(p.fen);
-      b=[m.from,m.to];
-      ideaKey="hintIdeaMate";
-      whyText=pWhy(p)||t("puzDefaultMate",{san:m.san});
+      const m=p?mateMove(p.fen):null;
+      if(m){b=[m.from,m.to];ideaKey="hintIdeaMate";whyText=pWhy(p)||t("puzDefaultMate",{san:m.san});}
+      else return;
     }
   }
   S.h=Math.min(4,S.h+1);
@@ -14571,14 +14877,16 @@ function refreshTranslatedState(){
   if(S.msgSpec){
     if(S.msgSpec.type==="lessonStep")S.msg=cur().tx;
     else if(S.msgSpec.type==="lessonSolved")S.msg=cur().why+" ✓"+(S.msgSpec.allDone?t("lessonComplete"):"");
-    else if(S.msgSpec.type==="puzPrompt")S.msg=pText(getTodayPuzzles()[S.pi]);
-    else if(S.msgSpec.type==="puzSolved"){const p=getTodayPuzzles()[S.pi];S.msg=(pWhy(p)||t("puzDefaultMate",{san:S.msgSpec.san}))+" ✓";}
+    else if(S.msgSpec.type==="puzPrompt")S.msg=pText(getActiveDailyPuzzle());
+    else if(S.msgSpec.type==="puzStep")S.msg=t("puzFinishCombo",{step:S.msgSpec.step,tot:S.msgSpec.tot});
+    else if(S.msgSpec.type==="puzSolved"){const p=getActiveDailyPuzzle();S.msg=t("dailySolvedNow",{why:pWhy(p)||t("puzDefaultMate",{san:S.msgSpec.san})})+" ✓";}
+    else if(S.msgSpec.type==="puzRevealed"){const p=getActiveDailyPuzzle();S.msg=t("dailyRevealedMsg",{line:S.msgSpec.line,why:pWhy(p)});}
     else if(S.msgSpec.key)S.msg=t(S.msgSpec.key,S.msgSpec.vars);
   }
   if(S.hmSpec){
     if(S.hmSpec.type==="std")S.hm=t("hintSuggested",{san:S.hmSpec.san,piece:pcName(S.hmSpec.piece),to:S.hmSpec.to});
     else if(S.hmSpec.type==="lp"){
-      const p=S.mode==="puz"?getTodayPuzzles()[S.pi]:null;
+      const p=S.mode==="puz"?getActiveDailyPuzzle():null;
       const whyText=S.mode==="learn"?cur().why:(pWhy(p)||"");
       const idea=S.hmSpec.ideaKey?t(S.hmSpec.ideaKey):cur().idea;
       S.hm=["",idea,t("hintPiece"),t("hintSquares"),t("hintSolution",{why:whyText})][S.hmSpec.h];
@@ -14610,7 +14918,7 @@ function modeLabel(){
     return cnt?`${t("modeSandboxHdr")} (${cnt})`:t("modeSandboxHdr");
   }
   if(S.mode==="learn")return t("modeLearnHdr",{title:lTitle(S.li),step:S.si+1,total:LS[S.li].s.length});
-  if(S.mode==="puz"){const list=getTodayPuzzles();return t("modeDailyHdr",{lvl:S.pi+1,diff:pDiff(list[S.pi])})}
+  if(S.mode==="puz"){const p=getActiveDailyPuzzle();return t("modeDailyHdr",{diff:p?pDiff(p):"Easy"})}
   return t(S.basicP2==="face"?"modeBasicFaceHdr":"modeBasicSameHdr");
 }
 
@@ -14873,9 +15181,10 @@ function renderStatusAndBanner(){
     stText=`${lTitle(S.li)} · ${S.si+1}/${LS[S.li].s.length}`;
     stSub=S.solved?t("solved"):"";
   }else if(S.mode==="puz"){
-    const p=getTodayPuzzles()[S.pi];
-    stText=`${t("levelLabel",{lvl:S.pi+1,diff:pDiff(p),cat:pCat(p)})}`;
-    stSub=S.solved?t("solved"):(turnW?t("white"):t("black"));
+    const p=getActiveDailyPuzzle();
+    stText=p?`${t("levelLabel",{diff:pDiff(p),cat:pCat(p)})}`:t("dailyPuzzles");
+    const totMv=p?dpPlayerMoveCount(p):1;
+    stSub=S.solved?t("solved"):(S.pzRevealed?t("dailyRevealedBadge"):(totMv>1?t("dailyStepProgress",{step:Math.min(totMv,S.pzStep+1),tot:totMv}):(turnW?t("white"):t("black"))));
   }
   const isFaceTurn=isFaceToFaceMode()&&!S.replay;
   const isFaceActive=isFaceTurn&&!S.over;
@@ -14979,15 +15288,21 @@ function renderStatusAndBanner(){
     acts+=`<button data-a="next" class="${S.solved?"pri":""}" ${S.solved?"":"disabled"}>${t("nextStep")}</button>`+
           `<button data-a="go-me">${t("learningHub")}</button>`;
   }else if(S.mode==="puz"){
-    const doneAll=allDoneToday();
-    const nxt=S.pi+1;
-    const canNext=nxt<3&&(S.solved||isPuzzleUnlocked(nxt));
-    if(doneAll){
-      acts+=`<span class="mu" style="font-weight:700;align-self:center">${t("nextPuzzlesIn")} <b id="banner-cd" style="color:var(--ac)">${formatMidnightCountdown()}</b></span>`;
-    }else if(nxt<3){
-      acts+=`<button data-a="npz" class="${S.solved?"pri":""}" ${canNext?"":"disabled"}>${t("nextLevel",{lvl:nxt+1})}</button>`;
+    const p=getActiveDailyPuzzle();
+    const meta=getDailyProgressMeta();
+    acts+=`<button type="button" data-a="dp-reset" data-testid="dp_reset_btn">${t("dailyResetBtn")}</button>`;
+    if(!S.solved&&!S.pzRevealed&&p){
+      acts+=`<button type="button" data-a="dp-reveal" data-testid="dp_reveal_btn">${t("dailyRevealBtn")}</button>`;
     }
-    acts+=`<button data-a="go-me">${t("allDailies")}</button>`;
+    if(meta.solvedToday||meta.revealedToday){
+      acts+=`<span class="mu" style="font-weight:700;align-self:center;font-size:12px">${t("nextPuzzlesIn")} <b id="banner-cd" style="color:var(--ac)">${formatMidnightCountdown()}</b></span>`;
+    }
+    acts+=`<button type="button" data-a="go-me" class="${S.solved?"pri":""}">${t("allDailies")}</button>`;
+    if(S.pzRevealed&&p){
+      const solLine=dpGetSolutionSanLine(p);
+      setHtmlIfChanged(ban,`<div class="banner-top"><span>${text}</span></div><div class="dp-sol-line">${t("dailySolutionLbl")}: ${escHtmlSafe(solLine)}</div><div class="banner-actions">${acts}</div>`);
+      return;
+    }
   }else if(S.over&&(S.mode==="basic"||S.mode==="bot"||S.mode==="coach"||S.mode==="sandbox")){
     if(S.g.history().length>0)acts+=`<button data-a="start-replay" class="pri">${t("replayMatch")}</button>`;
     acts+=`<button data-a="restart" class="${S.g.history().length>0?"":"pri"}">${S.mode==="coach"?t("newCoachGame"):(S.mode==="sandbox"?t("newSandboxMatch"):(S.mode==="basic"?t("restartGame"):t("newBotMatch")))}</button>`;
@@ -15107,12 +15422,12 @@ function renderActionBar(){
 function renderMeView(){
   const tot=LS.reduce((a,l)=>a+l.s.length,0),dn=Object.keys(P.done).length,z=P.pz;
   const nxL=LS.findIndex((l,i)=>!l.s.every((_,j)=>P.done[i+"-"+j]));
-  const pzList=getTodayPuzzles();
-  const ds=getDailyState();
-  const solvedCount=ds.done.filter(Boolean).length;
-  const doneAll=allDoneToday();
-  const nextIdx=ds.done.findIndex(x=>!x);
-  const day=todayKey();
+  const dpMeta=getDailyProgressMeta();
+  const dpP=dpMeta.puzzle;
+  const dpStatusShort=dpMeta.solvedToday?t("dailyStatusSolved"):(dpMeta.revealedToday?t("dailyStatusRevealed"):t("dailyReadyBadge"));
+  const dpPct=dpMeta.totalCount?Math.min(100,Math.round(dpMeta.usedCount/dpMeta.totalCount*1000)/10):0;
+  const dpHist=Array.isArray(z.history)?z.history:[];
+  const dpHistShown=S.pzHistAll?dpHist:dpHist.slice(0,10);
 
   const mods=[];
   LS.forEach((l,i)=>{
@@ -15125,6 +15440,62 @@ function renderMeView(){
   const playerName=P.name||t("defaultPlayerName");
   const escHtml=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 
+  let dpCardInner="";
+  if(!dpP){
+    dpCardInner=`<div class="dp-card-hdr"><div><div class="dp-card-title">${t("dailyPuzzles")}</div><div class="dp-card-date">${escHtml(dpFormatDateLabel(dpMeta.day))}</div></div></div>`+
+      `<div class="dp-err-box">${t("dailyDbMissing")}</div>`;
+  }else{
+    const mvCnt=dpPlayerMoveCount(dpP);
+    const mvLabel=mvCnt===1?t("dailyMovesOne"):t("dailyMovesMany",{n:mvCnt});
+    const badgeCls=dpMeta.solvedToday?"done":(dpMeta.revealedToday?"rev":"today");
+    const badgeTxt=dpMeta.solvedToday?t("lockedToday"):(dpMeta.revealedToday?t("dailyRevealedBadge"):t("dailyReadyBadge"));
+    const sideLbl=dpP.turn==="b"?t("dailySideBlack"):t("dailySideWhite");
+    dpCardInner=
+      `<div class="dp-card-hdr">`+
+        `<div>`+
+          `<div class="dp-card-title">${t("dailyPuzzles")} · ${escHtml(dpP.id)}</div>`+
+          `<div class="dp-card-date">${escHtml(dpFormatDateLabel(dpMeta.day))} (${escHtml(dpMeta.day)})</div>`+
+        `</div>`+
+        `<span class="badge ${badgeCls}">${badgeTxt}</span>`+
+      `</div>`+
+      `<div class="dp-pills">`+
+        `<span class="dp-pill ${dpDiffCls(dpP)}">${escHtml(pDiff(dpP))}</span>`+
+        `<span class="dp-pill theme">${escHtml(pCat(dpP))}</span>`+
+        `<span class="dp-pill"><span class="turn-dot ${dpP.turn==="b"?"b":"w"}" style="width:8px;height:8px"></span>${sideLbl}</span>`+
+        `<span class="dp-pill">${escHtml(mvLabel)}</span>`+
+      `</div>`+
+      `<div class="dp-prompt">${escHtml(pText(dpP))}</div>`+
+      `<div class="dp-stat-strip">`+
+        `<div class="dp-mini-stat"><b>${dpMeta.streak}</b><span>${t("dailyStreak")}</span></div>`+
+        `<div class="dp-mini-stat"><b>${dpMeta.bestStreak}</b><span>${t("dailyBestStreak")}</span></div>`+
+        `<div class="dp-mini-stat"><b>#${dpMeta.rotation}</b><span>${t("dailyCycleLbl")}</span></div>`+
+      `</div>`+
+      `<div class="dp-meta-bar"><span>${t("dailyUniqueProg")}</span><span>${t("dailySyncInfo",{used:dpMeta.usedCount,tot:dpMeta.totalCount,rot:dpMeta.rotation})}</span></div>`+
+      `<div class="dp-prog"><i style="width:${dpPct}%"></i></div>`+
+      `<div class="dp-cta-row">`+
+        `<button type="button" data-a="puzzle" data-id="${escHtml(dpP.id)}" class="pri">${dpMeta.solvedToday||dpMeta.revealedToday?t("replayDaily"):t("playLv")}</button>`+
+      `</div>`+
+      ((dpMeta.solvedToday||dpMeta.revealedToday)
+        ?`<div class="cd-box" style="margin-bottom:0"><span>${dpMeta.solvedToday?t("dailySolvedAll"):t("dailyRevealedAll")}</span><span id="daily-cd" class="cd-time">${formatMidnightCountdown()}</span></div>`
+        :"")+
+      `<div class="dp-hist-hdr"><span>${t("dailyHistoryTitle")} (${dpHist.length})</span>`+
+        (dpHist.length>10?`<button type="button" data-a="dp-hist-toggle" style="min-height:36px;padding:0 10px;font-size:11.5px;border-radius:8px">${S.pzHistAll?t("dailyHistoryToggleLess"):t("dailyHistoryToggleAll",{n:dpHist.length})}</button>`:"")+
+      `</div>`+
+      (dpHistShown.length
+        ?`<div class="dp-hist-list">${dpHistShown.map(h=>{
+            const hP=dpGetById(h.id)||{id:h.id,theme:h.theme,difficulty:h.difficulty};
+            const isSol=h.status==="solved";
+            return `<button type="button" class="dp-hist-item" data-a="dp-replay-hist" data-id="${escHtml(h.id)}">`+
+              `<span class="dp-hist-left">`+
+                `<span class="dp-hist-top">${escHtml(h.date)} · ${escHtml(pCat(hP))}</span>`+
+                `<span class="dp-hist-sub">${escHtml(h.id)} · ${escHtml(pDiff(hP))}${isSol&&h.firstTry?` · ${t("dailyStatusFirstTry")}`:""}</span>`+
+              `</span>`+
+              `<span class="badge ${isSol?"done":"rev"}">${isSol?t("dailyStatusSolved"):t("dailyStatusRevealed")}</span>`+
+            `</button>`;
+          }).join("")}</div>`
+        :`<div class="dp-hist-empty">${t("dailyHistoryEmpty")}</div>`);
+  }
+
   $("#me-view").innerHTML=`<div class="me-wrap">
     <div class="card">
       <div class="me-hero">
@@ -15134,7 +15505,7 @@ function renderMeView(){
             <div class="me-hero-title">${escHtml(playerName)}</div>
             <button data-a="rename-player" class="name-edit-btn">${t("editName")}</button>
           </div>
-          <div class="mu">${t("heroSub",{dn,tot,sc:solvedCount,r:z.r})}</div>
+          <div class="mu">${t("heroSub",{dn,tot,dpStatus:dpStatusShort,r:z.r})}</div>
           <div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div>
         </div>
       </div>
@@ -15162,28 +15533,13 @@ function renderMeView(){
       <h3><span>${t("yourStats")}</span></h3>
       <div class="stats-grid">
         <div class="stat"><b>${z.r}</b>${t("puzzleRating")}</div>
-        <div class="stat"><b>${z.st}</b>${t("dailyStreak")}</div>
+        <div class="stat"><b>${dpMeta.streak}</b>${t("dailyStreak")}</div>
         <div class="stat"><b>${z.a?Math.round(z.s/z.a*100):0}%</b>${t("accuracy")}</div>
         <div class="stat"><b>${P.g.w}/${P.g.d}/${P.g.l}</b>${t("botWdl")}</div>
       </div>
     </div>
 
-    <div class="card">
-      <h3><span>${t("dailyPuzzles",{day,sc:solvedCount})}</span>${!doneAll&&nextIdx>=0?`<button data-a="puzzle" data-i="${nextIdx}" class="pri" style="min-height:36px;padding:0 12px;font-size:12.5px">${t("playLv",{lvl:nextIdx+1})}</button>`:`<span class="badge done">${t("lockedToday")}</span>`}</h3>
-      ${doneAll
-        ?`<div class="cd-box"><span>${t("dailySolvedAll")}</span><span id="daily-cd" class="cd-time">${formatMidnightCountdown()}</span></div>`
-        :`<div class="mu" style="margin-bottom:10px">${t("dailySyncInfo",{day})}</div>`}
-      <div class="item-list">
-        ${pzList.map((p,i)=>{
-          const solved=!!ds.done[i];
-          const open=isPuzzleUnlocked(i);
-          return `<button class="list-btn" data-a="puzzle" data-i="${i}" ${open?"":"disabled"}>`+
-            `<span class="l-left"><span class="l-title">${t("levelLabel",{lvl:i+1,diff:pDiff(p),cat:pCat(p)})}</span><span class="l-sub">${solved?t("completedToday"):(open?pText(p):t("solvePrevFirst",{prev:i}))}</span></span>`+
-            `<span class="badge ${solved?"done":(open?"today":"")}">${solved?t("solved"):(open?t("play"):t("locked"))}</span>`+
-          `</button>`;
-        }).join("")}
-      </div>
-    </div>
+    <div class="card" id="dp-hub-card">${dpCardInner}</div>
 
     <div class="card">
       <h3><span>${t("learningHub")} (${dn}/${tot})</span>${nxL>=0?`<button data-a="lesson" data-i="${nxL}" class="pri" style="min-height:36px;padding:0 12px;font-size:12.5px">${t("continueBtn")}</button>`:""}</h3>
@@ -16892,10 +17248,12 @@ document.addEventListener("click",e=>{
   else if(a==="drawer"){S.drawerOpen=!S.drawerOpen;renderUIOnly()}
   else if(a==="close-drawer"){S.drawerOpen=false;renderUIOnly()}
   else if(a==="lesson"){startLesson(+d.i,0)}
-  else if(a==="puzzle"){const idx=+d.i;if(isPuzzleUnlocked(idx))startPuzzle(idx)}
+  else if(a==="puzzle"){const dp=getTodayDailyPuzzle();startPuzzle(d.id||(dp&&dp.id),false)}
+  else if(a==="dp-replay-hist"){if(d.id){const td=getTodayDailyPuzzle();startPuzzle(d.id,!(td&&td.id===d.id))}}
+  else if(a==="dp-reset"){startPuzzle(S.pzActiveId||undefined,S.pzPractice)}
+  else if(a==="dp-reveal"){revealDailySolution()}
+  else if(a==="dp-hist-toggle"){S.pzHistAll=!S.pzHistAll;renderMeView()}
   else if(a==="next"){if(S.si<LS[S.li].s.length-1)S.si++;else{S.li=(S.li+1)%LS.length;S.si=0}startLesson()}
-  else if(a==="npz"){const nx=S.pi+1;if(nx<3&&isPuzzleUnlocked(nx))startPuzzle(nx)}
-  else if(a==="ppz"){S.pi=Math.max(0,S.pi-1);startPuzzle()}
   else if(a==="pro"){e.stopPropagation();const p=S.pp;S.pp=null;if(p)doMove(p.f,p.t,d.p||"q",false)}
   else if(a==="pcancel"){if(performance.now()-S.ppAt<250)return;S.pp=null;renderUIOnly()}
   else if(a==="dm"){S.dm=!S.dm;S.ds=null;renderUIOnly()}
@@ -17486,8 +17844,9 @@ setInterval(()=>{
   const nowDay=todayKey();
   if(nowDay!==activeDailyDay){
     activeDailyDay=nowDay;
-    getDailyState();
-    if(S.mode==="puz")startPuzzle(0);
+    dpEnsureValidStreak();
+    getTodayDailyPuzzle();
+    if(S.mode==="puz"&&!S.pzPractice)startPuzzle();
     else renderUIOnly();
     return;
   }
